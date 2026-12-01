@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F4F3F1">
+<title>¿Qué está sucediendo con Asadito de Mar?</title>
+<link rel="icon" href="img/favicon.png">
+<link rel="preload" href="fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/instrument-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="js/vendor/lenis.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="veil"><i></i></div>
+<div id="bar"></div>
+<nav id="rail" aria-label="Capítulos"></nav>
+<div id="lob" aria-hidden="true"></div>
+<div id="src"><span class="t"></span><a href="#" target="_blank" rel="noopener" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M2 6h12M6 6v8"/></svg>Ver datos</a></div>
+<div id="hud" role="toolbar" aria-label="Controles">
+  <button id="hPrev" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <span class="lbl"></span>
+  <button id="hNext" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  <button id="hPres" aria-label="Vista de presentador" title="Vista de presentador (P)"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="13" height="10" rx="1.5"/><path d="M19 8v9H8M8 20h8"/></svg></button>
+  <button id="hFull" aria-label="Pantalla completa" title="Pantalla completa (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</div>
+
+<main>
+
+<!-- ============ APERTURA ============ -->
+<section class="scene" id="s-intro" data-scene="intro" data-ch="apertura" data-ch-name="Apertura">
+ <div class="stage paper">
+  <div class="layer" data-on="0" data-fx="fade">
+   <div class="center">
+    <div class="logo-wrap st" style="position:relative">
+     <svg class="logo" id="logo" viewBox="0 0 977 463" aria-label="Asadito de Mar"></svg>
+     <div id="logoLob" data-lob="0" data-lob-w="fit" style="position:absolute;left:4.5%;top:50.3%;width:32.7%;height:49.7%"></div>
+    </div>
+    <h1 class="t1 st" style="max-width:15ch;margin-top:2vh">¿Qué está sucediendo con Asadito de Mar?</h1>
+    <div class="meta-line st"><span>Corte del análisis<b>31 de octubre de 2026</b></span><span>Diagnóstico de demanda<b>Dirección</b></span><span>Grupo Zeru - Marketing<b>2 de diciembre de 2026</b></span></div>
+   </div>
+   <div class="scroll-hint"><i></i>Desliza o usa las flechas</div>
+  </div>
+  <div class="layer" data-on="1">
+   <div data-lob="1" data-lob-w="150" data-lob-rot="-12" style="position:absolute;right:2vw;top:2vh;width:150px;height:110px"></div>
+   <div class="col" style="height:100%;justify-content:center;gap:4vh">
+    <div class="col" style="gap:10px">
+     <p class="kick st">Dos sucursales, la misma propuesta</p>
+     <h2 class="t2 st" style="max-width:22ch">Una marisquería Casual Dining en dos plazas de la ciudad</h2>
+    </div>
+    <div class="g2 st" style="grid-template-columns:1fr 1fr;height:auto;gap:3vw" id="sucursales"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ LA META ============ -->
+<section class="scene" data-scene="op" data-ch="meta" data-ch-name="La meta" data-t="Capítulo: La meta" data-note="Empezamos por la meta: por qué existe este proyecto y cuánta gente necesitamos cada día.">
+ <div class="stage dark opener"><img class="bg-lob" src="img/langosta_grande_blanca.webp" alt="">
+  <div class="layer" data-on="0" data-fx="blur"><div class="col" style="justify-content:center;height:100%">
+   <p class="n st">Capítulo uno</p><h2 class="st">La meta</h2><p class="lead st">Por qué existe este proyecto y cuánta gente necesitamos cada día.</p>
+   <div class="st" data-lob="0" data-lob-w="190" data-lob-rot="-14" style="width:200px;height:140px;margin-top:4vh"></div>
+  </div></div>
+ </div>
+</section>
+
+<section class="scene" id="s-meta" data-scene="meta" data-ch="meta">
+ <div class="stage">
+  <div class="layer" data-on="0">
+   <div class="col" style="height:100%;justify-content:center;max-width:980px;gap:4vh">
+    <p class="kick st">Por qué existe el proyecto</p>
+    <h2 class="t1 st" style="color:var(--azul)">Este proyecto existe para entender por qué Asadito de Mar no ha llegado a su punto de equilibrio.</h2>
+    <div class="col" style="gap:10px" id="qs">
+     <p class="lead st it">¿Es un problema de concepto?</p>
+     <p class="lead st it">¿De alcance? ¿De precio?</p>
+     <p class="lead st it">¿De a quién le hablamos?</p>
+     <p class="lead st it">¿O de que quien viene no regresa?</p>
+    </div>
+   </div>
+  </div>
+  <div class="layer" data-on="1-3" data-fx="fade"><div class="g2"><div></div><div class="fig" id="metaField"><canvas class="field"></canvas></div></div></div>
+  <div class="layer" data-on="1"><div class="g2"><div class="col">
+   <p class="kick st">La meta, en una sola imagen</p>
+   <div class="num big st az" data-count>3,000</div>
+   <p class="t3 st">comensales al mes en cada sucursal</p>
+   <p class="small st">Cada punto de la derecha es una persona.</p>
+  </div><div></div></div></div>
+  <div class="layer" data-on="2"><div class="g2"><div class="col">
+   <p class="kick st">Repartida en el mes</p>
+   <div class="num big st az" data-count>99</div>
+   <p class="t3 st">personas por día, todos los días, de lunes a domingo</p>
+   <p class="small st">3,000 entre 30.4 días del mes = 98.7</p>
+  </div><div></div></div></div>
+  <div class="layer" data-on="3"><div class="g2"><div class="col">
+   <p class="kick st">Lo que faltaba</p>
+   <div class="num big st cb">unas <span data-count>33</span></div>
+   <p class="t3 st">personas al día</p>
+   <p class="lead st">Es lo que, en promedio, el equipo de Marketing estimaba que faltaba en cada sucursal.</p>
+   <p class="small st">Cada punto es una persona sentada a comer en un día cualquiera.</p>
+  </div><div></div></div></div>
+  <div data-lob="0" data-lob-w="90" data-lob-rot="8" style="position:absolute;right:calc(var(--pad) + var(--railw) + 40px);top:14vh;width:90px;height:66px"></div>
+ </div>
+</section>
+
+<!-- ============ CÓMO VENDEMOS ============ -->
+<section class="scene" data-scene="op" data-ch="vendemos" data-ch-name="Cómo vendemos" data-t="Capítulo: Cómo vendemos" data-note="Ahora el contexto de ventas: cuánto vende cada sucursal, qué se vende y cuándo llega la gente.">
+ <div class="stage dark opener"><img class="bg-lob" src="img/langosta_grande_blanca.webp" alt="">
+  <div class="layer" data-on="0" data-fx="blur"><div class="col" style="justify-content:center;height:100%">
+   <p class="n st">Capítulo dos</p><h2 class="st">Cómo vendemos</h2><p class="lead st">Cuánto vende cada sucursal, qué se vende y cuándo llega la gente.</p>
+   <div class="st" data-lob="0" data-lob-w="190" data-lob-rot="10" style="width:200px;height:140px;margin-top:4vh"></div>
+  </div></div>
+ </div>
+</section>
+
+<section class="scene" id="s-ventas" data-scene="ventas" data-ch="vendemos">
+ <div class="stage">
+  <div class="layer" data-on="0-1" data-fx="fade"><div class="g2"><div></div><div class="col" style="height:100%;justify-content:center">
+   <div class="legend"><span><i style="background:var(--azul)"></i>San Jerónimo</span><span><i style="background:var(--cobre)"></i>Satélite</span><span id="vLegMeta" style="opacity:0"><i style="background:none;border-top:2px dashed var(--tinta);border-radius:0;height:0;width:16px"></i>meta 3,000</span></div>
+   <div class="fig" id="chVentas" style="height:62vh"></div>
+  </div></div></div>
+  <div class="layer" data-on="0"><div class="g2"><div class="col">
+   <p class="kick st">Contexto de ventas</p>
+   <h2 class="t2 st">Cada sucursal vende alrededor de $1.1 millones al mes</h2>
+   <p class="small st">Promedio de abril a octubre de 2026, sin IVA y sin ventas internas a CEDIS.</p>
+   <div class="kpis st">
+    <div class="kpi"><div class="bar-top" style="background:var(--azul)"></div><b>San Jerónimo</b><div class="num" data-count>$1.11 M</div><div class="lab">venta al mes</div></div>
+    <div class="kpi"><div class="bar-top" style="background:var(--cobre)"></div><b>Satélite</b><div class="num" data-count>$1.09 M</div><div class="lab">venta al mes</div></div>
+    <div class="kpi sm"><div class="num az" data-count>$590</div><div class="lab">ticket por persona</div></div>
+    <div class="kpi sm"><div class="num cb" data-count>$543</div><div class="lab">ticket por persona</div></div>
+    <div class="kpi sm"><div class="num az" data-count>1,887</div><div class="lab">comensales al mes</div></div>
+    <div class="kpi sm"><div class="num cb" data-count>2,013</div><div class="lab">comensales al mes</div></div>
+   </div>
+   <p class="note st">Ticket = venta sin IVA entre comensales. San Jerónimo además factura ventas internas a CEDIS, unos $0.5 M al mes de junio a septiembre, que no cuentan aquí.</p>
+  </div><div></div></div></div>
+  <div class="layer" data-on="1"><div class="g2"><div class="col">
+   <p class="kick st">El año, mes por mes</p>
+   <h2 class="t2 st">Ningún mes ha llegado a 3,000 comensales</h2>
+   <p class="lead st">El mejor mes fue mayo en San Jerónimo, con 2,481, y julio en Satélite, con 2,339.</p>
+   <p class="small st">Satélite abrió el 26 de diciembre: ese mes es parcial.</p>
+  </div><div></div></div></div>
+
+  <div class="layer" data-on="2-3">
+   <div class="col" style="height:100%;gap:3vh;justify-content:center">
+    <div class="card st" id="menuBand" style="background:var(--azul);color:#fff;padding:clamp(20px,2.4vw,36px)">
+     <p class="kick" style="color:var(--cielo)">Lo que más se vende</p>
+     <h2 class="t2" style="margin:8px 0 10px">En las dos sucursales, lo más vendido es el Menú Ejecutivo de $290</h2>
+     <div style="display:flex;gap:4vw;flex-wrap:wrap;color:#DCE5FB">
+      <div><span class="num mid" style="color:#fff" data-count>$393k</span><br>San Jerónimo, abril a septiembre</div>
+      <div><span class="num mid" style="color:#fff" data-count>$300k</span><br>Satélite, abril a septiembre</div>
+      <div><span class="num mid" style="color:#fff">30% y 34%</span><br>de las personas lo pide de lunes a jueves</div>
+     </div>
+    </div>
+    <div id="tops" class="st"></div>
+   </div>
+  </div>
+
+  <div class="layer" data-on="4">
+   <div class="g2 rev"><div class="col" style="gap:2.5vh">
+     <div class="legend st"><span>Qué parte de la venta de la semana cae en cada día y hora. Más oscuro, más venta.</span></div>
+     <div id="heat" class="st" style="display:grid;grid-template-columns:1fr 1fr;gap:2.5vw"></div>
+    </div>
+    <div class="col">
+     <p class="kick st">Cuándo llega la gente</p>
+     <h2 class="t2 st">A comer, y sobre todo el fin de semana</h2>
+     <div class="st"><span class="num mid az" data-count>61</span> <span class="mu">y</span> <span class="num mid cb" data-count>69</span><p>de cada 100 personas de la semana llegan de viernes a domingo, en San Jerónimo y Satélite.</p></div>
+     <div class="st"><span class="num mid az">$12</span> <span class="mu">y</span> <span class="num mid cb">$18</span><p>de cada $100 que se venden de lunes a jueves entran después de las 6 pm.</p></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ A QUIÉN LE HABLAMOS ============ -->
+<section class="scene" data-scene="op" data-ch="persona" data-ch-name="A quién le hablamos" data-t="Capítulo: A quién le hablamos" data-note="Las dos personas para las que se pensó Asadito: Miguel entre semana y Enrique el fin de semana.">
+ <div class="stage dark opener"><img class="bg-lob" src="img/langosta_grande_blanca.webp" alt="">
+  <div class="layer" data-on="0" data-fx="blur"><div class="col" style="justify-content:center;height:100%">
+   <p class="n st">Capítulo tres</p><h2 class="st">A quién le hablamos</h2><p class="lead st">Las dos personas para las que se pensó Asadito.</p>
+   <div class="st" data-lob="0" data-lob-w="190" data-lob-rot="-6" style="width:200px;height:140px;margin-top:4vh"></div>
+  </div></div>
+ </div>
+</section>
+
+<section class="scene" id="s-persona" data-scene="persona" data-ch="persona">
+ <div class="stage sky">
+  <div class="layer full" data-on="0-2" data-fx="fade" style="padding:0">
+   <img id="pMiguel" class="pimg" src="img/miguel.webp" alt="Ilustración de Miguel" style="position:absolute;bottom:0;width:min(30vw,52vh)">
+   <img id="pEnrique" class="pimg" src="img/enrique.webp" alt="Ilustración de Enrique" style="position:absolute;bottom:0;width:min(30vw,52vh)">
+  </div>
+  <div class="layer" data-on="0">
+   <div class="col" style="align-items:center;text-align:center;gap:12px">
+    <p class="kick st">Buyer persona</p>
+    <h2 class="t1 st">Dos personas, dos ocasiones</h2>
+    <p class="lead st" style="margin:auto">Miguel, la comida de entre semana. Enrique, el fin de semana en familia.</p>
+   </div>
+  </div>
+  <div class="layer" data-on="1"><div class="g2 rev"><div></div><div class="col">
+   <p class="kick st">Lunes a jueves</p>
+   <h2 class="t2 st">Miguel Mendoza, 36 años</h2>
+   <p class="t3 st it az">«Menos juntas. Más comida.»</p>
+   <div class="st" style="display:flex;flex-wrap:wrap;gap:8px"><span class="chip">Coordinador senior en telecomunicaciones</span><span class="chip">Lic. en Administración</span><span class="chip">ABC+</span><span class="chip">Casado, hijos pequeños</span></div>
+   <div class="motiv st">
+    <div class="card"><b>Práctico y fresco</b>Comer bien en horario de oficina</div>
+    <div class="card"><b>Cerca</b>Sin grandes traslados</div>
+    <div class="card"><b>Relajarse</b>Terminar la jornada con una comida ligera y un trago</div>
+    <div class="card"><b>Sin pretensiones</b>Casual, con buena calidad y servicio</div>
+   </div>
+   <p class="small st">Le gustan los lugares con ambiente vivo y casual, pero con buen servicio. Se desconecta con buena comida y una cerveza fría o un vodka.</p>
+  </div></div></div>
+  <div class="layer" data-on="2"><div class="g2"><div class="col">
+   <p class="kick st">Fin de semana</p>
+   <h2 class="t2 st">Enrique Campo, 48 años</h2>
+   <p class="t3 st it az">El fin de semana en familia</p>
+   <div class="st" style="display:flex;flex-wrap:wrap;gap:8px"><span class="chip">Director financiero en bienes raíces</span><span class="chip">Contador Público</span><span class="chip">ABC+</span><span class="chip">Casado, hijos adolescentes</span></div>
+   <div class="motiv st">
+    <div class="card"><b>Familiar y confiable</b>Seguro y cómodo para ir con su esposa e hijos</div>
+    <div class="card"><b>Calidad</b>Frescura de los platillos y servicio atento</div>
+    <div class="card"><b>Sobremesa</b>Ambiente relajado para quedarse horas</div>
+    <div class="card"><b>Abundante</b>Menú variado para adultos y jóvenes</div>
+   </div>
+   <p class="small st">Le interesa conversar sin prisa, y que haya buena atención, limpieza y servicio consistente.</p>
+  </div><div></div></div></div>
+ </div>
+</section>
+
+<!-- ============ EL MERCADO ============ -->
+<section class="scene" data-scene="op" data-ch="mercado" data-ch-name="El mercado" data-t="Capítulo: El mercado" data-note="Antes de ver las piezas, qué pasa afuera: así separamos lo que es del mercado de lo que es de Asadito.">
+ <div class="stage dark opener"><img class="bg-lob" src="img/langosta_grande_blanca.webp" alt="">
+  <div class="layer" data-on="0" data-fx="blur"><div class="col" style="justify-content:center;height:100%">
+   <p class="n st">Capítulo cuatro</p><h2 class="st">El mercado</h2><p class="lead st">Qué pasa afuera, para separar lo que es del mercado de lo que es de Asadito.</p>
+   <div class="st" data-lob="0" data-lob-w="190" data-lob-rot="12" style="width:200px;height:140px;margin-top:4vh"></div>
+  </div></div>
+ </div>
+</section>
+
+<section class="scene" id="s-mercado" data-scene="mercado" data-ch="mercado">
+ <div class="stage paper">
+  <div class="layer" data-on="0-2"><div class="col" style="gap:6px">
+   <p class="kick st">Benchmark del mercado</p>
+   <h2 class="t2 st">El mercado en 2026: el ticket sube y la gente sale menos</h2>
+  </div></div>
+  <div class="layer" data-on="0-2" data-fx="fade" style="top:calc(clamp(70px,9vh,110px) + 13vh)"><div class="fig" id="mkt"></div></div>
+  <div class="layer" data-on="3"><div class="col" style="height:100%;gap:3vh">
+   <div class="col" style="gap:6px"><p class="kick st">Benchmark del mercado</p><h2 class="t2 st">Asadito frente al mercado</h2><p class="lead st">Comparado con restaurantes Casual Dining de mariscos y del mercado en general, solo donde la medida se parece.</p></div>
+   <div id="vsMkt" class="st" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2vw;flex:1;min-height:0"></div>
+   <p class="small st">Sin dato sólido, y no se inventa: regreso y frecuencia de marisquerías casual en México, ocupación comparable y ticket por categoría. Los estudios de regreso son de Estados Unidos.</p>
+  </div></div>
+ </div>
+</section>
+
+<section class="scene" id="s-metodo" data-scene="metodo" data-ch="mercado">
+ <div class="stage sky">
+  <div class="layer" data-on="0"><div class="g2"><div class="col">
+   <p class="kick st">Apartado - Cómo lo revisamos</p>
+   <h2 class="t2 st">De dónde sale cada número</h2>
+   <p class="lead st">Todas las cifras viven en un solo Excel con fórmulas, para que cualquiera pueda revisar de dónde sale cada número. Costos y estado de resultados quedaron fuera de alcance.</p>
+  </div><div class="fig" id="fuentes"></div></div></div>
+  <div class="layer" data-on="1"><div class="col" style="height:100%;gap:2.5vh">
+   <div class="col" style="gap:6px"><p class="kick st">Apartado - Cómo lo revisamos</p><h2 class="t2 st">Le pedimos a una computadora que buscara patrones</h2>
+   <p class="lead st" style="max-width:70ch">Un modelo de machine learning (bosque aleatorio): muchos árboles de decisión que votan. Encuentra relaciones en los datos; no prueba causas. No cambia ninguna cifra de esta historia.</p></div>
+   <div class="st" style="display:grid;grid-template-columns:1fr 1fr;gap:2vw;flex:1;min-height:0">
+    <div class="card col" style="gap:12px"><p class="kick">Pregunta 1</p><h3 class="t3">Con lo que sabemos de un día, ¿cuántas personas llegan?</h3><p class="small">Le dimos 426 días: abril a octubre, las dos sucursales.</p><div id="mlBars" class="hbars"></div><p style="color:var(--azul)">De cada 100 partes de lo que el modelo logra explicar, 79 son el día de la semana. Con eso explica cerca de 57% de la variación entre días.</p></div>
+    <div class="card col" style="gap:12px"><p class="kick">Pregunta 2</p><h3 class="t3">Con su primera visita, ¿podemos saber quién va a regresar?</h3><p class="small">Le dimos 1,350 clientes nuevos; 85 regresaron. Datos de la visita: día, hora, tamaño de mesa, si reservó, sucursal y cuenta.</p>
+     <div style="display:flex;align-items:center;gap:16px;flex:1"><div id="coin" style="width:86px;height:86px;border-radius:50%;background:var(--arena);display:grid;place-items:center;font:20px var(--serif);flex:none">50 / 50</div><p class="t3">Le atinó menos que lanzar una moneda al aire.</p></div>
+     <p style="color:var(--azul)">No encontró un tipo de cliente que regrese más: no depende del día, la hora, la mesa ni la cuenta. El bajo regreso es parejo.</p></div>
+   </div>
+  </div></div>
+ </div>
+</section>
+
+<!-- ============ LAS SEIS PIEZAS ============ -->
+<section class="scene" id="s-piezas" data-scene="piezas" data-ch="piezas" data-ch-name="Las seis piezas">
+ <div class="stage dark">
+  <img class="bg-lob" src="img/langosta_grande_blanca.webp" alt="" style="position:absolute;right:-8vw;bottom:-14vh;width:min(60vw,860px);opacity:.1">
+  <div class="layer" data-on="0" data-fx="fade"><div class="g2"><div class="col">
+   <p class="kick st" style="color:var(--cielo)">Capítulo cinco</p>
+   <h2 class="t1 st">Las seis piezas</h2>
+   <p class="lead st">Seis lecturas de los mismos datos. Ninguna explica sola lo que pasa y ninguna pesa más que otra. Las recorremos una por una y al final las juntamos.</p>
+  </div><div class="fig" id="wheel"></div></div></div>
+ </div>
+</section>
+
+<!-- Pieza 1 -->
+<section class="scene" id="s-p1" data-scene="p1" data-ch="piezas">
+ <div class="stage">
+  <div class="layer" data-on="0-3" data-fx="fade" style="bottom:auto"><p class="tag"><b>1</b>La meta y el flujo de la semana<span class="who" id="p1who"><span class="on">Miguel</span><span>Enrique</span></span></p></div>
+  <div class="layer" data-on="0-3" data-fx="fade" style="top:calc(clamp(70px,9vh,110px) + 44px)">
+   <div style="display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:3vw;height:100%" class="zoomgrid">
+    <div class="col hide-m" id="zLevels" style="justify-content:center;gap:4vh;position:relative"></div>
+    <div class="col" style="gap:1.6vh;min-height:0">
+     <h2 class="t2" id="zTitle">De lejos: el año 2026</h2>
+     <p class="small" id="zSub"></p>
+     <div class="fig" id="zoom" style="flex:1"></div>
+     <p class="read" id="zRead"></p>
+    </div>
+   </div>
+  </div>
+  <div class="layer" data-on="4"><div class="col" style="height:100%;gap:3vh">
+   <p class="tag st"><b>1</b>La meta y el flujo de la semana</p>
+   <h2 class="t2 st">Asadito depende del fin de semana más que el mercado</h2>
+   <p class="lead st" style="max-width:70ch">De cada $100 que se venden en la semana, cuántos entran de lunes a jueves y cuántos de viernes a domingo.</p>
+   <div id="weekMkt" class="st col" style="gap:2.4vh;flex:1;justify-content:center"></div>
+   <p class="read st">Asadito, como Casual Dining de mariscos, concentra 10 a 15 pesos más del fin de semana que el promedio. El hueco está de lunes a jueves.</p>
+  </div></div>
+ </div>
+</section>
+
+<!-- Pieza 2 -->
+<section class="scene" id="s-p2" data-scene="p2" data-ch="piezas">
+ <div class="stage paper">
+  <div class="layer" data-on="0" ><div class="col" style="height:100%;gap:2vh">
+   <p class="tag st"><b>2</b>La competencia<span class="who"><span class="on">Miguel</span><span class="on">Enrique</span></span></p>
+   <h2 class="t2 st">La competencia está a una calle</h2>
+   <p class="small st">Restaurantes a menos de 3 km de cada sucursal, en línea recta. <span style="color:var(--tinta)">● Propuesta: marisquería</span> <span style="color:var(--cobre)">● Conveniencia: compite por la misma comida</span></p>
+   <div id="radars" class="st" style="display:grid;grid-template-columns:1fr 1fr;gap:2vw;flex:1;min-height:0"></div>
+  </div></div>
+  <div class="layer" data-on="1"><div class="col" style="height:100%;gap:2vh">
+   <p class="tag st"><b>2</b>La competencia<span class="who"><span>Miguel</span><span class="on">Enrique</span></span></p>
+   <h2 class="t2 st">Por propuesta: otras marisquerías Casual Dining</h2>
+   <div class="st" style="display:grid;grid-template-columns:1fr 1fr;gap:2vw;flex:1;min-height:0" id="propuesta"></div>
+   <p class="read st">Lo que tienen en común los que ganan: un platillo o un ritual que la gente reconoce y comparte. Ninguno compite por precio bajo.</p>
+  </div></div>
+  <div class="layer" data-on="2"><div class="g2"><div class="col">
+   <p class="tag st"><b>2</b>La competencia<span class="who"><span class="on">Miguel</span><span>Enrique</span></span></p>
+   <h2 class="t2 st">Entre semana, Miguel también elige por precio y tiempo</h2>
+   <p class="lead st">No comparamos a Asadito con una fonda. Pero de lunes a jueves, en su hora de comida, Miguel no siempre busca una marisquería: busca dónde comer bien, rápido y a buen precio. A veces eso es una cadena o una comida corrida.</p>
+   <p class="read st">Lo que Asadito hace mejor: 4.8 y 4.7 en Google, y es la única marisquería de la lista con menú ejecutivo publicado.</p>
+  </div><div class="col" style="justify-content:center"><p class="kick st">Comida completa por persona, lunes a jueves</p><div id="precios" class="hbars st"></div></div></div></div>
+  <div class="layer" data-on="3"><div class="col" style="height:100%;gap:2vh">
+   <p class="tag st"><b>2</b>La competencia<span class="who"><span class="on">Miguel</span><span>Enrique</span></span></p>
+   <h2 class="t2 st">La comida no cabe en una hora; la noche sí tiene venta</h2>
+   <div class="st" style="display:grid;grid-template-columns:1fr 1.3fr;gap:3vw;flex:1;min-height:0">
+    <div class="col" style="min-height:0"><p class="kick">Minutos en la mesa, lunes a jueves</p><div class="fig" id="minutos" style="flex:1"></div></div>
+    <div class="col" style="min-height:0"><p class="kick">Venta del día que entra después de las 6 pm</p><div class="fig" id="noche" style="flex:1"></div></div>
+   </div>
+   <p class="read st">La mesa entre semana se queda más de una hora. Y cuando hay noche, hay venta: el jueves en Satélite, 28 de cada 100 pesos del día entran después de las 6.</p>
+  </div></div>
+ </div>
+</section>
+
+<!-- Pieza 3 -->
+<section class="scene" id="s-p3" data-scene="p3" data-ch="piezas">
+ <div class="stage">
+  <div class="layer" data-on="0"><div class="col" style="height:100%;gap:2.4vh">
+   <p class="tag st"><b>3</b>Buyer persona contra cliente real<span class="who"><span class="on">Miguel</span><span class="on">Enrique</span></span></p>
+   <h2 class="t2 st">Miguel y Enrique sí existen</h2>
+   <div class="st" style="display:grid;grid-template-columns:1fr 1fr;gap:2.4vw;flex:1;min-height:0" id="existen"></div>
+   <p class="small st">Lo que no sabemos: edad, oficio y domicilio de quien come. Los datos describen mesas y días, no personas.</p>
+  </div></div>
+  <div class="layer" data-on="1-2"><div class="col" style="height:100%;gap:2vh">
+   <p class="tag st"><b>3</b>Buyer persona contra cliente real</p>
+   <h2 class="t2 st" id="ctTitle">Miguel: lo que buscaría contra lo que encuentra</h2>
+   <div style="display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:2.4vw;flex:1;min-height:0" class="st">
+    <div class="hide-m" style="position:relative"><img id="ctImg" src="img/miguel.webp" alt="" style="width:100%;position:absolute;top:0"></div>
+    <div class="col" style="gap:1.4vh">
+     <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.6vw"><p class="kick" style="color:var(--muted)">Lo que dice el buyer persona</p><p class="kick">Lo que dicen los datos</p></div>
+     <div id="contraste" class="col" style="gap:1.2vh"></div>
+    </div>
+   </div>
+   <p class="read st" id="ctRead"></p>
+  </div></div>
+  <div class="layer" data-on="3"><div class="g2"><div class="col">
+   <p class="tag st"><b>3</b>Buyer persona contra cliente real<span class="who"><span class="on">Miguel</span></span></p>
+   <h2 class="t2 st">Tiempo, precio y ocasión</h2>
+   <p class="lead st">Miguel decide su comida de entre semana por tres cosas al mismo tiempo.</p>
+   <div class="card st" style="background:var(--cielo2)">Ejemplo: un martes con una hora y $150, la fonda de la esquina resuelve las tres cosas; Asadito, hoy, solo la ocasión.<p class="small" style="margin-top:6px">El ejemplo de $150 es ilustrativo.</p></div>
+  </div><div class="fig" id="venn"></div></div></div>
+ </div>
+</section>
+
+<!-- Pieza 4 -->
+<section class="scene" id="s-p4" data-scene="p4" data-ch="piezas">
+ <div class="stage paper">
+  <div class="layer" data-on="0-1" data-fx="fade" style="bottom:auto"><p class="tag"><b>4</b>El regreso<span class="who"><span class="on">Miguel</span><span class="on">Enrique</span></span></p></div>
+  <div class="layer" data-on="0-1" data-fx="fade" style="top:calc(clamp(70px,9vh,110px) + 40px)"><div class="col" style="height:100%;gap:2vh">
+   <h2 class="t2" id="rgTitle">De cada 100 clientes nuevos, regresan 5 y 7</h2>
+   <p class="lead" id="rgSub" style="max-width:80ch"></p>
+   <div id="grids" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2vw;flex:1;min-height:0;align-items:center"></div>
+  </div></div>
+  <div class="layer" data-on="2"><div class="col" style="height:100%;gap:2vh">
+   <p class="tag st"><b>4</b>El regreso</p>
+   <h2 class="t2 st">Cada mes empezamos casi desde cero</h2>
+   <p class="lead st">Clientes nuevos en un mes (promedio de septiembre y octubre) y a dónde se van.</p>
+   <div class="fig st" id="fuga" style="flex:1"><canvas class="field"></canvas></div>
+   <p class="read st">Sin clientes frecuentes que amortigüen, cada baja de gente nueva, como septiembre en San Jerónimo, se siente completa.</p>
+  </div></div>
+  <div class="layer" data-on="3"><div class="g2"><div class="col">
+   <p class="tag st"><b>4</b>El regreso</p>
+   <h2 class="t2 st">En el mercado, el regreso se puede trabajar</h2>
+   <p class="lead st">Clientes nuevos que regresan: Asadito contra restaurantes del mercado Casual Dining.</p>
+   <p class="read st">Asadito está en el rango del mercado. Los restaurantes que invitan a volver logran que más gente regrese: es una pista para explorar en la siguiente etapa.</p>
+  </div><div id="rgMkt" class="hbars st"></div></div></div>
+ </div>
+</section>
+
+<!-- Pieza 5 -->
+<section class="scene" id="s-p5" data-scene="p5" data-ch="piezas">
+ <div class="stage">
+  <div class="layer" data-on="0"><div class="g2"><div class="col">
+   <p class="tag st"><b>5</b>La voz del cliente<span class="who"><span class="on">Miguel</span><span class="on">Enrique</span></span></p>
+   <h2 class="t2 st">A la gente le gusta Asadito</h2>
+   <p class="lead st">Lo que más se repite en lo bueno: el lugar y la decoración, la atención del personal, la música y el ambiente. Aun las opiniones bajas reconocen el lugar.</p>
+   <p class="st"><span class="num mid az" data-count>95%</span> <span class="mu">y</span> <span class="num mid cb" data-count>92%</span><br>de las opiniones son de 4 o 5 estrellas.</p>
+  </div><div id="stars" class="st" style="display:grid;grid-template-columns:1fr 1fr;gap:2.4vw"></div></div></div>
+  <div class="layer" data-on="1"><div class="col" style="height:100%;gap:2.2vh">
+   <p class="tag st"><b>5</b>La voz del cliente</p>
+   <h2 class="t2 st">Y en las opiniones bajas, tres temas se repiten</h2>
+   <p class="small st">Opiniones de 1 a 3 estrellas en Google y Uber Eats, antes del 31 de octubre. Resumen nuestro, no cita textual.</p>
+   <div class="st" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.6vw" id="temas"></div>
+   <div class="st" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.2vw;flex:1;min-height:0" id="resenas"></div>
+  </div></div>
+ </div>
+</section>
+
+<!-- Pieza 6 -->
+<section class="scene" id="s-p6" data-scene="p6" data-ch="piezas">
+ <div class="stage paper">
+  <div class="layer" data-on="0"><div class="g2"><div class="col">
+   <p class="tag st"><b>6</b>Alcance y ocasiones<span class="who"><span class="on">Miguel</span><span class="on">Enrique</span></span></p>
+   <h2 class="t2 st">La gente llega por pasar, no por un anuncio</h2>
+   <p class="small st">¿Cómo nos conociste? Encuesta en mesa al 31 de octubre, 164 respuestas con canal.</p>
+   <div id="encuesta" class="hbars st"></div>
+  </div>
+  <div class="card st" style="border:1.5px solid var(--arena);box-shadow:none">
+   <p class="kick" style="color:var(--cobre)">Una paradoja</p>
+   <h3 class="t2" style="font-size:clamp(24px,2.3vw,36px);margin:8px 0 18px">20% llega por recomendación: a alguien le gustó. Pero casi nadie regresa.</h3>
+   <p style="margin-bottom:12px"><b class="az">Hipótesis:</b> recomiendan porque les gustó, pero no tienen una razón propia para volver.</p>
+   <p><b class="az">Consecuencia:</b> sin algo que invite a regresar, cada baja de clientes nuevos, como septiembre, se siente completa.</p>
+  </div></div></div>
+  <div class="layer" data-on="1"><div class="col" style="height:100%;gap:2vh">
+   <p class="tag st"><b>6</b>Alcance y ocasiones</p>
+   <h2 class="t2 st">Lo que ya se probó, y qué movió gente</h2>
+   <div id="acciones" class="st" style="flex:1;min-height:0;position:relative"></div>
+   <p class="read st">Lo que funcionó tiene algo en común: una empresa cercana o un precio claro. Lo que no, alcance sin razón para venir ese día.</p>
+  </div></div>
+  <div class="layer" data-on="2"><div class="col" style="height:100%;gap:2vh">
+   <p class="tag st"><b>6</b>Alcance y ocasiones<span class="who"><span class="on">Miguel</span><span>Enrique</span></span></p>
+   <h2 class="t2 st">Hay oficinas cerca que todavía no conocen Asadito</h2>
+   <div id="oficinas" class="st" style="display:grid;grid-template-columns:1fr 1fr;gap:2vw;flex:1;min-height:0"></div>
+   <p class="small st"><b>Convenios vigentes:</b> Totalplay y Be Grand en San Jerónimo; Hospital San Ángel Inn y Roshfrans en Satélite. La salida de oficina sigue sin resolver: de lunes a miércoles se cierra a las 7.</p>
+  </div></div>
+ </div>
+</section>
+
+<section class="scene" id="s-converge" data-scene="converge" data-ch="piezas">
+ <div class="stage deep">
+  <div class="layer full" data-on="0" data-fx="fade"><div class="fig" id="conv" style="position:absolute;inset:0"></div></div>
+ </div>
+</section>
+
+<!-- ============ EL PROBLEMA ============ -->
+<section class="scene" data-scene="op" data-ch="problema" data-ch-name="El problema" data-t="Capítulo: El problema a profundidad" data-note="Ya vimos de dónde viene el problema. Ahora lo exploramos a fondo, con las preguntas del equipo de Marketing.">
+ <div class="stage dark opener"><img class="bg-lob" src="img/langosta_grande_blanca.webp" alt="">
+  <div class="layer" data-on="0" data-fx="blur"><div class="col" style="justify-content:center;height:100%">
+   <p class="n st">Capítulo seis</p><h2 class="st">El problema a profundidad</h2><p class="lead st">Ya vimos de dónde viene. Ahora lo exploramos a fondo.</p>
+   <div class="st" data-lob="0" data-lob-w="190" data-lob-rot="-10" style="width:200px;height:140px;margin-top:4vh"></div>
+  </div></div>
+ </div>
+</section>
+
+<section class="scene" id="s-ab" data-scene="ab" data-ch="problema">
+ <div class="stage">
+  <div class="layer" data-on="0"><div class="col" style="height:100%;gap:2vh">
+   <p class="kick st">El problema a profundidad</p>
+   <h2 class="t2 st">Un problema que cubre las seis piezas</h2>
+   <div id="abGrid" class="st" style="display:grid;grid-template-columns:1fr 1fr;gap:2vw;flex:1;min-height:0"></div>
+  </div></div>
+ </div>
+</section>
+
+<section class="scene" id="s-preguntas" data-scene="preguntas" data-ch="problema">
+ <div class="stage sky">
+  <div class="layer" data-on="0-" data-fx="fade" style="bottom:auto"><p class="kick">Preguntas del equipo de Marketing <span id="qCount" class="mu" style="margin-left:10px"></span></p></div>
+  <div class="layer full" data-on="0-" data-fx="fade" style="top:0"><div class="qtrack" id="qtrack"></div></div>
+ </div>
+</section>
+
+<section class="scene" id="s-frase" data-scene="frase" data-ch="problema">
+ <div class="stage deep">
+  <div class="layer" data-on="0" data-fx="fade"><div class="col" style="height:100%;justify-content:center;gap:4vh;max-width:1100px">
+   <p class="kick st" style="color:var(--cielo)">El problema</p>
+   <h2 class="st" id="frase" style="font-size:clamp(36px,4.8vw,78px);line-height:1.05">Entre semana, Asadito no es la opción de todos los días, y quien viene una vez casi no vuelve.</h2>
+   <p class="lead st" style="color:#C9D3F2;max-width:60ch">Por eso la venta depende de gente nueva cada mes, y cualquier baja se siente completa. El concepto gusta: lo que falta es una razón para venir un martes y una razón para volver.</p>
+   <p class="st" style="color:#fff">Lo que sigue son los próximos pasos para llegar a las soluciones.</p>
+   <div class="st" data-lob="0" data-lob-w="140" data-lob-rot="0" style="width:150px;height:100px"></div>
+  </div></div>
+ </div>
+</section>
+
+<!-- ============ QUÉ SIGUE ============ -->
+<section class="scene" data-scene="op" data-ch="sigue" data-ch-name="Qué sigue" data-t="Capítulo: Qué sigue" data-note="Última parte: qué sigue. No proponemos soluciones todavía; vemos cómo mediríamos el avance y los pasos para llegar a ellas.">
+ <div class="stage dark opener"><img class="bg-lob" src="img/langosta_grande_blanca.webp" alt="">
+  <div class="layer" data-on="0" data-fx="blur"><div class="col" style="justify-content:center;height:100%">
+   <p class="n st">Capítulo siete</p><h2 class="st">Qué sigue</h2><p class="lead st">Cómo mediríamos el avance y los pasos para llegar a las soluciones. En esta etapa no se toma ninguna solución.</p>
+   <div class="st" data-lob="0" data-lob-w="190" data-lob-rot="8" style="width:200px;height:140px;margin-top:4vh"></div>
+  </div></div>
+ </div>
+</section>
+
+<section class="scene" id="s-sigue" data-scene="sigue" data-ch="sigue">
+ <div class="stage paper">
+  <div class="layer" data-on="0"><div class="g2"><div class="fig st" id="tam"></div><div class="col">
+   <p class="kick st">Qué sigue</p>
+   <h2 class="t2 st">TAM, SAM y SOM: el tamaño de la oportunidad</h2>
+   <p class="lead st">Tres círculos, de lo más grande a lo que de verdad buscamos. Son los indicadores que medirán si lo que hagamos funciona.</p>
+   <div class="col st" style="gap:14px" id="tamList"></div>
+   <p class="card st" style="background:var(--cielo2);box-shadow:none">Por qué importan: el SOM nos dice si llegamos; el SAM, si el mercado cercano alcanza. En Satélite, las oficinas no alcanzan solas.</p>
+  </div></div></div>
+  <div class="layer" data-on="1"><div class="col" style="height:100%;gap:1.6vh">
+   <p class="kick st">Cómo se vería a largo plazo</p>
+   <h2 class="t2 st">El plan del equipo de Marketing: 225 personas más por semana</h2>
+   <p class="lead st" style="max-width:80ch">Sobre lo que hoy llega en una semana promedio. Lunes a jueves 25 más cada día, viernes 35, sábado y domingo 45. Se mide por semana y se ejecuta por ocasión.</p>
+   <div id="plan" class="st" style="display:grid;grid-template-columns:1fr 1fr;gap:3vw;flex:1;min-height:0"></div>
+   <p class="read st">Satélite llegaría a la meta (100.8%); San Jerónimo quedaría en 98.7%. Es un objetivo, no un resultado.</p>
+  </div></div>
+  <div class="layer" data-on="2"><div class="g2"><div class="col">
+   <p class="kick st">Cómo se vería a largo plazo</p>
+   <h2 class="t2 st">Si más gente vuelve, cada cliente nuevo rinde más</h2>
+   <p class="lead st">Ejemplo del equipo de Marketing por sucursal: 500 clientes nuevos al mes.</p>
+   <p class="small st">Con los datos reales llegan unos 504 clientes nuevos al mes a San Jerónimo y 582 a Satélite. La meta al día 90 es duplicar el regreso (10 y 14 de cada 100): unas 70 y 112 personas más al mes. El escenario de 20 de cada 100 es escenario, no meta.</p>
+  </div><div class="fig st" id="embudo"></div></div></div>
+  <div class="layer" data-on="3"><div class="col" style="height:100%;gap:2vh">
+   <p class="kick st">Qué sigue</p>
+   <h2 class="t2 st">Pasos sugeridos para llegar a las soluciones</h2>
+   <p class="lead st">Antes de decidir entre ajustar el concepto o cambiarlo, esto es lo que proponemos hacer.</p>
+   <div id="pasos" class="st" style="position:relative;flex:1;min-height:0"></div>
+  </div></div>
+  <div class="layer" data-on="4"><div class="col" style="height:100%;gap:2vh">
+   <p class="kick st">Cómo se mide</p>
+   <h2 class="t2 st">Indicadores y punto de partida</h2>
+   <div id="kpis" class="st" style="flex:1;min-height:0;overflow:auto"></div>
+   <p class="small st">Las metas se definen al diseñar las pruebas.</p>
+  </div></div>
+ </div>
+</section>
+
+<section class="scene" id="s-resumen" data-scene="resumen" data-ch="sigue">
+ <div class="stage sky">
+  <div class="layer" data-on="0"><div class="col" style="height:100%;gap:2.4vh">
+   <p class="kick st">En una página</p>
+   <h2 class="t2 st">Lo que hay que llevarse de esta historia</h2>
+   <div id="resumen" class="st" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6vw;flex:1;min-height:0"></div>
+  </div></div>
+ </div>
+</section>
+
+<section class="scene" id="s-fin" data-scene="fin" data-ch="sigue">
+ <div class="stage dark">
+  <img class="bg-lob" src="img/langosta_grande_blanca.webp" alt="" style="position:absolute;right:-6vw;bottom:-10vh;width:min(62vw,900px);opacity:.12">
+  <div class="layer" data-on="0" data-fx="blur"><div class="col" style="height:100%;justify-content:center;gap:3vh">
+   <h2 class="st" style="font-size:clamp(56px,8vw,130px)">Conversemos</h2>
+   <div class="col" style="gap:1.4vh">
+    <p class="t3 st">¿Coincidimos con el problema?</p>
+    <p class="t3 st">¿Qué dato falta para decidir?</p>
+    <p class="t3 st">¿Quién es responsable de cada paso?</p>
+    <p class="t3 st">¿Cuándo revisamos los indicadores?</p>
+   </div>
+   <p class="small st" style="color:#C9D3F2">Cada cifra de esta historia está en el Excel con su fórmula.</p>
+   <div class="st" data-lob="0" data-lob-w="230" data-lob-rot="-8" style="width:240px;height:170px"></div>
+  </div></div>
+ </div>
+</section>
+
+</main>
+
+<section id="presenter" aria-hidden="true">
+ <header><div class="t">Vista de presentador - <span id="pCh"></span></div><span id="pCount" class="plab"></span><span id="pClock"></span><span id="pTimer" title="Clic para reiniciar">00:00</span></header>
+ <div class="body">
+  <div><span class="plab">Ahora</span><div id="pNow">Abre la historia en la otra ventana</div><div id="pNotes"></div><div id="pProg"><i></i></div></div>
+  <div id="pNext"></div>
+ </div>
+ <footer><button id="pPrev">Anterior</button><button id="pNextB">Siguiente</button></footer>
+</section>
+
+<script src="js/vendor/gsap.min.js"></script>
+<script src="js/vendor/ScrollTrigger.min.js"></script>
+<script src="js/vendor/lenis.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/scenes1.js"></script>
+<script src="js/scenes2.js"></script>
+<script src="js/scenes3.js"></script>
+</body>
+</html>
