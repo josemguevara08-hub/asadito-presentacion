@@ -7,7 +7,8 @@ const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const PRESENTER = new URLSearchParams(location.search).has('presenter');
 const bc = 'BroadcastChannel' in window ? new BroadcastChannel('asadito-historia') : null;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const SC = window.SC = {};               // registro de escenas
+const SC = window.SC = {};
+window.ENG = { get scenes() { return scenes; }, get cur() { return curG; } };               // registro de escenas
 window.scene = (id, def) => { SC[id] = def; };
 let VH = innerHeight, B = VH * .85;      // largo de scroll por momento
 const isM = () => innerWidth <= 820;
@@ -83,7 +84,7 @@ const Lob = window.Lob = {
     const g = this.calc(); if (!g) return;
     const c = this.cur, f = REDUCE ? 1 : 1 - Math.pow(1 - .06, (dt || 16) * 60 / 1000);
     const dx = g.x - c.x, dy = g.y - c.y, dist = Math.hypot(dx, dy);
-    c.x += dx * f; c.y += dy * f; c.w += (g.w - c.w) * f; c.a += (g.a - c.a) * f * 1.5;
+    c.vx = dx * f; c.vy = dy * f; c.x += dx * f; c.y += dy * f; c.w += (g.w - c.w) * f; c.a += (g.a - c.a) * f * 1.5;
     // nada hacia donde va: la cabeza apunta a la izquierda en el dibujo
     let want = dist > 60 ? Math.atan2(dy, dx) * 180 / Math.PI - 180 : g.r;
     let dr = ((want - c.r) % 360 + 540) % 360 - 180;
@@ -99,24 +100,26 @@ const Lob = window.Lob = {
 
 /* ---------- estructura ---------- */
 let scenes = [], beats = [], curG = -1, lenis;
+const TONE = { dark: '#394DA5', deep: '#1D2340', sky: '#D3E2FB', paper: '#FBFAF8' };
+const toneOf = st => { for (const k in TONE) if (st.classList.contains(k)) return TONE[k]; return '#F4F3F1'; };
+const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+let T = 0;
 function layout() {
-  VH = innerHeight; B = VH * (isM() ? .9 : .85);
-  let acc = 0;
+  VH = innerHeight; B = VH * (isM() ? .9 : .85); T = VH * .7;
   scenes.forEach((s, i) => {
-    const n = s.def.beats.length;
-    s.el.style.height = (VH + (n - 1) * B + VH * .55 + (i < scenes.length - 1 ? VH : 0)) + 'px';
-    s.el.style.marginTop = i ? -VH + 'px' : '0';
-    s.el.style.zIndex = i + 1;
+    const n = s.def.beats.length, last = i === scenes.length - 1;
+    s.el.style.height = ((n - 1) * B + (last ? VH + T : VH * .5 + T)) + 'px';
+    s.el.style.marginTop = '0'; s.stage.style.zIndex = i + 2;
+    s.rgb = hexRgb(toneOf(s.stage)); s.dark = s.stage.classList.contains('dark') || s.stage.classList.contains('deep');
   });
-  // posiciones absolutas
-  scenes.forEach(s => { s.top = s.el.getBoundingClientRect().top + scrollY; });
+  scenes.forEach((s, i) => { s.top = i ? s.el.getBoundingClientRect().top + scrollY + T : 0; });
   beats = [];
   scenes.forEach((s, si) => s.def.beats.forEach((b, k) => beats.push({ si, k, pos: Math.round(s.top + k * B), b })));
   beats.forEach((b, i) => b.gi = i);
 }
 function stateAt(s, y) {
   // el momento 0 arranca cuando la hoja ya cubre buena parte de la pantalla
-  if (y < s.top - VH * .45) return -1;
+  if (y < s.top - T * .55) return -1;
   return Math.max(0, Math.min(s.def.beats.length - 1, Math.floor((y - s.top + VH * .02) / B)));
 }
 function apply(s, k, instant) {
@@ -125,24 +128,33 @@ function apply(s, k, instant) {
   $$('[data-on]', s.el).forEach(el => inRange(el.dataset.on, k) ? showLayer(el, instant ? 0 : +(el.dataset.delay || 0)) : hideLayer(el, instant || k < 0));
   try { s.def.go && s.def.go(k, prev, s.el); } catch (e) { console.error(s.id, e); }
 }
-function current(y) {
-  // la escena que manda es la última cuyo umbral ya se pasó
-  let cs = 0;
-  scenes.forEach((s, i) => { if (y >= s.top - VH * .45) cs = i; });
+function current() {
+  let cs = 0, best = -1;
+  scenes.forEach((s, i) => { if (s.op >= best - 1e-6) { best = s.op; cs = i; } });
   return cs;
 }
 function onScroll() {
   const y = scrollY;
   scenes.forEach(s => apply(s, stateAt(s, y)));
-  const ci = current(y), s = scenes[ci], k = Math.max(0, s.k);
-  // hoja que se va: se encoge y oscurece debajo de la que entra
-  scenes.forEach((t, i) => {
-    const nx = scenes[i + 1]; if (!nx) return;
-    const q = gsap.utils.clamp(0, 1, (y - (nx.top - VH)) / VH);
-    gsap.set(t.stage, { scale: 1 - .06 * q, transformOrigin: '50% 0%' }); t.dim.style.opacity = .55 * q;
-    gsap.set(nx.stage, { borderRadius: q < 1 ? `${28 * (1 - q)}px ${28 * (1 - q)}px 0 0` : 0, boxShadow: q > 0 && q < 1 ? '0 -30px 60px rgba(14,18,40,.18)' : 'none' });
+  // una sola pantalla: cada escena aparece y se desvanece en su lugar, el fondo se mezcla
+  let acc = [0, 0, 0], sum = 0;
+  scenes.forEach((s, i) => {
+    const nx = scenes[i + 1];
+    const fin = i === 0 ? 1 : gsap.utils.clamp(0, 1, (y - (s.top - T)) / T);
+    const fout = nx ? 1 - gsap.utils.clamp(0, 1, (y - (nx.top - T)) / T) : 1;
+    const op = Math.min(fin, fout); s.op = op;
+    const e = x => x * x * (3 - 2 * x);
+    // una escena se va antes de que llegue la otra: no se enciman los textos
+    const v = e(gsap.utils.clamp(0, 1, (op - .42) / .58)); s.vop = v;
+    s.stage.style.opacity = v.toFixed(3);
+    s.stage.style.visibility = v > 0.002 ? 'visible' : 'hidden';
+    s.stage.style.pointerEvents = v > .5 ? 'auto' : 'none';
+    s.stage.style.transform = v < 1 ? `translateY(${((1 - fin) * 28 - (1 - fout) * 28).toFixed(1)}px) scale(${(1 - (1 - v) * .015).toFixed(4)})` : '';
+    s.stage.style.filter = v < .98 ? `blur(${((1 - v) * 6).toFixed(1)}px)` : '';
+    if (op > 0) { s.rgb.forEach((c, j) => acc[j] += c * op); sum += op; }
   });
-  // fotos con paralaje suave dentro de la escena
+  if (sum) $('#bg').style.background = `rgb(${acc.map(c => Math.round(c / sum)).join(',')})`;
+  const ci = current(), s = scenes[ci], k = Math.max(0, s.k);
   const p = gsap.utils.clamp(0, 1, (y - s.top) / Math.max(1, (s.def.beats.length) * B));
   $$('.photo img', s.stage).forEach(im => gsap.set(im, { yPercent: (p - .5) * -7 }));
   const g = beats.findIndex(b => b.si === ci && b.k === k);
@@ -227,10 +239,9 @@ function boot() {
   scenes.forEach(s => { if (!chs.find(c => c.id === s.ch)) chs.push({ id: s.ch, name: s.el.dataset.chName || s.ch, first: s }); });
   chs.forEach((c, i) => { CH_I[c.id] = i; const a = U.el('a', '', `<span>${c.name}</span><i></i>`, rail); a.href = '#'; a.dataset.ch = c.id; a.dataset.i = i; a.onclick = e => { e.preventDefault(); goTo(beats.findIndex(b => scenes[b.si] === c.first)); }; });
   scenes.forEach(s => s.chName = (chs.find(c => c.id === s.ch) || {}).name || '');
-  scenes.forEach(s => { s.dim = U.el('div', 'dimmer', null, s.stage); });
   scenes.forEach(s => { $$('[data-on]', s.el).forEach(el => gsap.set(el, { autoAlpha: 0 })); try { s.def.init && s.def.init(s.el); } catch (e) { console.error(s.id, e); } });
   layout();
-  lenis = new Lenis({ duration: 1.15, smoothWheel: true, wheelMultiplier: .9, touchMultiplier: 1.4 });
+  lenis = window.__lenis = new Lenis({ duration: 1.15, smoothWheel: true, wheelMultiplier: .9, touchMultiplier: 1.4 });
   lenis.on('scroll', () => { ScrollTrigger.update(); onScroll(); });
   gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
   // teclado y clicker

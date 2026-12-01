@@ -22,12 +22,12 @@ function buildZoom(el) {
   Z.panels = [SJ, SA].map((suc, k) => {
     const x0 = k * (pw + gap), g = U.svg('g', {}, s);
     H.t(g, x0, 18, suc, { size: 15, bold: true, fill: k ? C.cb : C.az });
-    const ml = U.svg('line', { x1: x0, x2: x0 + pw, y1: base - hm, y2: base - hm, stroke: C.ti, 'stroke-dasharray': '6 5', 'stroke-width': 1.4 }, g);
+    const ml = U.svg('line', { x1: x0, x2: x0 + pw, y1: base - hm, y2: base - hm, stroke: C.ti, 'stroke-dasharray': '6 5', 'stroke-width': 1.4, class: 'm3w' }, g);
     const mt = H.t(g, x0 + pw, base - hm - 8, '', { anchor: 'end', size: 12, bold: true });
     U.svg('line', { x1: x0, x2: x0 + pw, y1: base, y2: base, stroke: C.li }, g);
     const bars = [], labs = [], dl = [];
     for (let i = 0; i < 7; i++) {
-      bars.push(U.svg('rect', { x: x0, y: base, width: 0, height: 0, rx: 4, fill: k ? C.cb : C.az }, g));
+      bars.push(U.svg('rect', { x: x0, y: base, width: 0, height: 0, rx: 4, fill: k ? C.cb : C.az, class: 'm3' }, g));
       labs.push(H.t(g, x0, base, '', { anchor: 'middle', size: 13, bold: true }));
       dl.push(H.t(g, x0, base + 18, '', { anchor: 'middle', size: 11.5, fill: C.mu }));
     }
@@ -123,12 +123,12 @@ function buildP2(el) {
   // minutos en mesa
   { const { s, W, H: Hh } = H.mk($('#minutos', el)); const base = Hh - 40, vm = 120, hm = Hh - 70, Y = v => base - hm * v / vm;
     const data = [['Mesa de 1', 76, 71], ['Mesa de 2', 107, 85]]; Z.min = [];
-    U.svg('line', { x1: 0, x2: W, y1: Y(60), y2: Y(60), stroke: C.ti, 'stroke-dasharray': '6 5', 'stroke-width': 1.4 }, s); H.t(s, W, Y(60) - 8, 'una hora de comida: 60 min', { anchor: 'end', size: 11.5, bold: true });
-    data.forEach((d, i) => { const gx = W * (i * .5 + .1), bw = W * .14; [d[1], d[2]].forEach((v, j) => { const x = gx + j * (bw + 8); const r = U.svg('rect', { x, y: base, width: bw, height: 0, rx: 4, fill: j ? C.cb : C.az }, s); r._y = Y(v); r._h = base - Y(v); const t = H.t(s, x + bw / 2, Y(v) - 8, v, { anchor: 'middle', size: 14, bold: true }); t.style.opacity = 0; Z.min.push([r, t]); }); H.t(s, gx + bw + 4, base + 20, d[0], { anchor: 'middle', size: 12.5 }); });
+    U.svg('line', { x1: 0, x2: W, y1: Y(60), y2: Y(60), stroke: C.ti, 'stroke-dasharray': '6 5', 'stroke-width': 1.4, class: 'm3w' }, s); H.t(s, W, Y(60) - 8, 'una hora de comida: 60 min', { anchor: 'end', size: 11.5, bold: true });
+    data.forEach((d, i) => { const gx = W * (i * .5 + .1), bw = W * .14; [d[1], d[2]].forEach((v, j) => { const x = gx + j * (bw + 8); const r = U.svg('rect', { x, y: base, width: bw, height: 0, rx: 4, fill: j ? C.cb : C.az, class: 'm3' }, s); r._y = Y(v); r._h = base - Y(v); const t = H.t(s, x + bw / 2, Y(v) - 8, v, { anchor: 'middle', size: 14, bold: true }); t.style.opacity = 0; Z.min.push([r, t]); }); H.t(s, gx + bw + 4, base + 20, d[0], { anchor: 'middle', size: 12.5 }); });
     H.t(s, 0, Hh - 2, '■ San Jerónimo', { size: 11, fill: C.az }); H.t(s, 110, Hh - 2, '■ Satélite', { size: 11, fill: C.cb }); }
   // noche
   { const { s, W, H: Hh } = H.mk($('#noche', el)); const base = Hh - 40, vm = 32, hm = Hh - 70, Y = v => base - hm * v / vm; Z.noche = [];
-    ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'].forEach((dn, j) => { const gx = W * j / 6 + W * .02, bw = W / 6 * .36; [SJ, SA].forEach((suc, k) => { const v = D.despues6[suc][j], x = gx + k * (bw + 3); const strong = j >= 2; const r = U.svg('rect', { x, y: base, width: bw, height: 0, rx: 3, fill: strong ? (k ? C.cb : C.az) : (k ? C.cb2 : '#BCCBF3') }, s); r._y = Y(v); r._h = base - Y(v); const t = H.t(s, x + bw / 2, Y(v) - 6, v + '%', { anchor: 'middle', size: suc === SA && j === 3 ? 14 : 11, bold: true }); t.style.opacity = 0; Z.noche.push([r, t]); }); H.t(s, gx + bw + 1, base + 20, dn, { anchor: 'middle', size: 12 }); });
+    ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'].forEach((dn, j) => { const gx = W * j / 6 + W * .02, bw = W / 6 * .36; [SJ, SA].forEach((suc, k) => { const v = D.despues6[suc][j], x = gx + k * (bw + 3); const strong = j >= 2; const r = U.svg('rect', { x, y: base, width: bw, height: 0, rx: 3, fill: strong ? (k ? C.cb : C.az) : (k ? C.cb2 : '#BCCBF3'), class: 'm3' }, s); r._y = Y(v); r._h = base - Y(v); const t = H.t(s, x + bw / 2, Y(v) - 6, v + '%', { anchor: 'middle', size: suc === SA && j === 3 ? 14 : 11, bold: true }); t.style.opacity = 0; Z.noche.push([r, t]); }); H.t(s, gx + bw + 1, base + 20, dn, { anchor: 'middle', size: 12 }); });
     H.t(s, 0, Hh - 2, 'Lunes a miércoles se cierra a las 7; jueves a sábado, a las 9.', { size: 11, fill: C.mu }); }
 }
 function grow(list, delay = 0) { list.forEach(([r, t], i) => { gsap.fromTo(r, { attr: { y: r._y + r._h, height: 0 } }, { attr: { y: r._y, height: r._h }, duration: 1.1, delay: delay + i * .06, ease: 'expo.out' }); gsap.fromTo(t, { opacity: 0 }, { opacity: 1, duration: .5, delay: delay + .6 + i * .06 }); }); }
@@ -200,7 +200,7 @@ function buildGrids(el) {
   Z.grids = RG.map((r, k) => {
     const w = U.el('div', 'col', '', g); w.style.cssText = 'align-items:center;gap:10px';
     const grid = U.el('div', '', '', w); grid.style.cssText = 'display:grid;grid-template-columns:repeat(10,1fr);gap:clamp(3px,.45vw,7px);width:min(100%,30vh)';
-    const dots = []; for (let i = 0; i < 100; i++) { const d = U.el('i', '', '', grid); d.style.cssText = `display:block;aspect-ratio:1;border-radius:50%;background:${C.li}`; dots.push(d); }
+    const dots = []; for (let i = 0; i < 100; i++) { const d = U.el('i', 'm3s', '', grid); d.style.cssText = `display:block;aspect-ratio:1;border-radius:50%;background:${C.li}`; dots.push(d); }
     U.el('p', '', r[0], w).style.cssText = 'font-weight:600;font-size:14px;text-align:center';
     const n = U.el('p', 'num', r[3], w); n.style.cssText = `font-size:clamp(30px,2.8vw,46px);color:${r[2]}`;
     return { w, dots, k: r[1], c: r[2] };
@@ -278,7 +278,7 @@ scene('p4', {
 /* ---------- pieza 5: voz del cliente ---------- */
 function buildP5(el) {
   $('#stars', el).innerHTML = [SJ, SA].map((suc, k) => { const g = D.google[suc], tot = g.opiniones, rows = [['5', g.cinco], ['4', g.cuatro], ['3', g.tres], ['2', g.dos], ['1', g.una]];
-    return `<div class="card col" style="gap:8px"><h3 class="t3" style="color:${k ? C.cb : C.az}">${suc}</h3><div><span class="num big" style="font-size:clamp(56px,6vw,96px);color:${k ? C.cb : C.az}" data-count>${g.calif}</span></div><p class="small">en Google, con ${g.opiniones} opiniones</p>${rows.map(r => `<div style="display:grid;grid-template-columns:18px 1fr 34px;gap:8px;align-items:center;font-size:12.5px"><span>${r[0]}</span><div style="height:10px;border-radius:5px;background:${C.hu}"><div class="sf" style="height:100%;border-radius:5px;width:${r[1] / tot * 100}%;background:${k ? C.cb : C.az};transform-origin:0 50%"></div></div><span class="mu">${r[1]}</span></div>`).join('')}</div>`; }).join('');
+    return `<div class="card col" style="gap:8px"><h3 class="t3" style="color:${k ? C.cb : C.az}">${suc}</h3><div><span class="num big" style="font-size:clamp(56px,6vw,96px);color:${k ? C.cb : C.az}" data-count>${g.calif}</span></div><p class="small">en Google, con ${g.opiniones} opiniones</p>${rows.map(r => `<div style="display:grid;grid-template-columns:18px 1fr 34px;gap:8px;align-items:center;font-size:12.5px"><span>${r[0]}</span><div style="height:10px;border-radius:5px;background:${C.hu}"><div class="sf m3" style="height:100%;border-radius:5px;width:${r[1] / tot * 100}%;background:${k ? C.cb : C.az};transform-origin:0 50%"></div></div><span class="mu">${r[1]}</span></div>`).join('')}</div>`; }).join('');
   $('#temas', el).innerHTML = [['Sabor', 'Platillos simples o salados; camarón con textura rara.'], ['Porción', 'Chica para el precio, sobre todo en tacos y tostadas.'], ['Servicio', 'Tardado, insistente con la propina o poco capacitado.']].map(t => `<div class="card tm" style="background:${C.ar};box-shadow:none"><h3 class="t3" style="font-size:clamp(26px,2.4vw,38px)">${t[0]}</h3><p style="font-size:14px;margin-top:6px">${t[1]}</p></div>`).join('');
   $('#resenas', el).style.alignItems = 'start'; $('#resenas', el).innerHTML = [['Omar Enrique Téllez Romero', 'San Jerónimo, 3 estrellas, mayo', 'Lugar bonito y buen servicio; la comida le pareció simple. Dice que no regresa.'], ['Camaras Test', 'San Jerónimo, 2 estrellas, diciembre', 'Porciones chicas y servicio tardado; compara con Los Arcos, cerca, por el mismo precio.'], ['Paola TG', 'Satélite, 2 estrellas, octubre', 'Pidió el Menú Ejecutivo; no lo recomienda por la calidad contra lo que pagó.'], ['Mariana Cesar', 'Satélite, 2 estrellas, septiembre', 'Decoración linda, pero comida sin sazón y mala atención.']].map(r => `<div class="card rs" style="font-size:13.5px"><b>${r[0]}</b><p class="small" style="margin:2px 0 8px">${r[1]}</p><p>${r[2]}</p></div>`).join('');
 }
@@ -329,7 +329,7 @@ function buildConv(el) {
   center.style.cssText = `position:absolute;left:${cx}px;top:${cy}px;text-align:center;width:min(360px,60vw)`; gsap.set(center, { xPercent: -50, yPercent: -50 });
   Z.conv = PZ.map((p, i) => {
     const a = -Math.PI / 2 + i * Math.PI / 3, x = cx + R * Math.cos(a), y = cy + R * Math.sin(a);
-    const d = U.el('div', '', `<div style="width:${rr * 2}px;height:${rr * 2}px;border-radius:50%;background:rgba(211,226,251,.12);border:1.5px solid rgba(211,226,251,.6);display:grid;place-items:center;font:400 ${rr * .9}px var(--serif);color:#fff;margin:0 auto">${p[0]}</div><p style="font-weight:600;font-size:13.5px;margin-top:8px">${p[1]}</p><p style="font-size:13px;color:var(--cielo);margin-top:2px">${DATO[i]}</p>`, box);
+    const d = U.el('div', '', `<div class="m3k" data-gl-col="rgb(170,190,240)" style="width:${rr * 2}px;height:${rr * 2}px;border-radius:50%;background:rgba(211,226,251,.12);border:1.5px solid rgba(211,226,251,.6);display:grid;place-items:center;font:400 ${rr * .9}px var(--serif);color:#fff;margin:0 auto">${p[0]}</div><p style="font-weight:600;font-size:13.5px;margin-top:8px">${p[1]}</p><p style="font-size:13px;color:var(--cielo);margin-top:2px">${DATO[i]}</p>`, box);
     d.style.cssText = `position:absolute;left:${x}px;top:${y}px;text-align:center;width:${Math.min(220, W * .2)}px`; gsap.set(d, { xPercent: -50, yPercent: -50 });
     d._far = { x: (x - cx) * 1.8, y: (y - cy) * 1.8 };
     return d;

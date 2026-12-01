@@ -14,7 +14,7 @@ const H = window.H = {
     el.innerHTML = '';
     const max = o.max || Math.max(...rows.map(r => r.v));
     rows.forEach(r => {
-      const row = U.el('div', 'hbar', `<div class="lab">${r.lab}</div><div class="track"><div class="fill" style="width:${Math.max(.6, r.v / max * 100) * (o.room || .82)}%;background:${r.c || C.az}"></div><div class="val" style="left:calc(${Math.max(.6, r.v / max * 100) * (o.room || .82)}% + 10px)">${r.txt}</div></div>`, el);
+      const row = U.el('div', 'hbar', `<div class="lab">${r.lab}</div><div class="track"><div class="fill m3" style="width:${Math.max(.6, r.v / max * 100) * (o.room || .82)}%;background:${r.c || C.az}"></div><div class="val" style="left:calc(${Math.max(.6, r.v / max * 100) * (o.room || .82)}% + 10px)">${r.txt}</div></div>`, el);
       row._fill = $('.fill', row); row._val = $('.val', row);
     });
   },
@@ -25,7 +25,7 @@ const H = window.H = {
 
 /* lienzo de partículas (personas) */
 class Field {
-  constructor(canvas) { this.c = canvas; this.x = canvas.getContext('2d'); this.P = []; this.run = false; this.t = { v: 1 }; this.resize(); }
+  constructor(canvas) { (window.FIELDS = window.FIELDS || []).push(this); this.c = canvas; this.x = canvas.getContext('2d'); this.P = []; this.run = false; this.t = { v: 1 }; this.resize(); }
   resize() { const r = this.c.getBoundingClientRect(); this.dpr = Math.min(2, devicePixelRatio || 1); this.W = Math.max(10, r.width); this.H = Math.max(10, r.height); this.c.width = this.W * this.dpr; this.c.height = this.H * this.dpr; }
   add(n, f) { for (let i = 0; i < n; i++) { const p = { x: 0, y: 0, r: 0, a: 0, c: [57, 77, 165], ring: 0, d: 0 }; Object.assign(p, f ? f(i) : {}); p.f = { ...p }; p.to = { ...p }; this.P.push(p); } }
   morph(fn, o = {}) {
@@ -46,6 +46,7 @@ class Field {
     this.draw();
   }
   draw() {
+    if (window.GLON) return;
     const x = this.x; x.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); x.clearRect(0, 0, this.W, this.H);
     this.P.forEach(p => {
       if (p.a < .01 || p.r < .2) return;
@@ -134,13 +135,13 @@ function buildVentas(el) {
   });
   // comensales: barras
   const YC = v => T + ph * (1 - v / 3200), bw = pw / n * .34;
-  V.meta = U.svg('line', { x1: L, x2: W - R, y1: YC(3000), y2: YC(3000), stroke: C.ti, 'stroke-dasharray': '6 5', 'stroke-width': 1.4 }, gC);
+  V.meta = U.svg('line', { x1: L, x2: W - R, y1: YC(3000), y2: YC(3000), stroke: C.ti, 'stroke-dasharray': '6 5', 'stroke-width': 1.4, class: 'm3w' }, gC);
   V.metaT = H.t(gC, W - R, YC(3000) - 8, 'meta 3,000', { anchor: 'end', size: 12, bold: true });
   V.bars = [];
   [SJ, SA].forEach((suc, k) => D.comensales_mes[suc].forEach((v, i) => {
     if (v == null) return;
     const x = X(i) + (k ? 2 : -bw - 2), part = suc === SA && i === 1;
-    const r = U.svg('rect', { x, y: YC(0), width: bw, height: 0, rx: 3, fill: part ? C.cb2 : (k ? C.cb : C.az) }, gC);
+    const r = U.svg('rect', { x, y: YC(0), width: bw, height: 0, rx: 3, fill: part ? C.cb2 : (k ? C.cb : C.az), class: 'm3' }, gC);
     r._y = YC(v); r._h = YC(0) - YC(v);
     const best = (suc === SJ && i === 6) || (suc === SA && i === 8);
     if (best) { r._lab = H.t(gC, x + bw / 2, YC(v) - 8, U.fmt(v), { anchor: 'middle', size: 12, bold: true, fill: k ? C.cb : C.az }); r._lab.style.opacity = 0; }
@@ -232,7 +233,7 @@ function buildMkt(el) {
     <p class="small">Afluencia de abril y mayo de 2026 contra 2025 (ISCAM, fuente secundaria).</p>`, wrap);
   // 2 mesas
   const p2 = U.el('div', 'card mk col', `<p class="kick" style="color:var(--muted)">Restaurantes a medio llenar</p><div class="mesas" style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:auto;width:76%"></div><p><span class="num" style="font-size:clamp(26px,2.4vw,40px);color:${C.az}">55 de cada 100</span></p><p class="small">restaurantes operaron con menos de la mitad de sus mesas ocupadas en julio de 2026 (CANIRAC).</p>`, wrap);
-  const ms = $('.mesas', p2); for (let i = 0; i < 20; i++) { const d = U.el('i', '', '', ms); d.style.cssText = `display:block;aspect-ratio:1;border-radius:50%;background:${i < 11 ? C.az : C.li}`; }
+  const ms = $('.mesas', p2); for (let i = 0; i < 20; i++) { const d = U.el('i', 'm3s', '', ms); d.style.cssText = `display:block;aspect-ratio:1;border-radius:50%;background:${i < 11 ? C.az : C.li}`; }
   // 3 ticket
   const p3 = U.el('div', 'card mk col', `<p class="kick" style="color:var(--muted)">Cuánto gasta cada cliente</p><div class="scale" style="position:relative;height:120px;margin:28px 6px 10px"></div><p>Asadito, como Casual Dining de mariscos, cobra arriba del rango más común. En un año en que la gente gasta con cuidado, el valor percibido pesa más.</p><p class="small">Consumo por cliente, julio 2026 (CANIRAC). Asadito: ticket sin IVA abril a octubre. Gasto en restaurantes: 6.7 puntos abajo de enero 2025 (BBVA).</p>`, wrap);
   const sc = $('.scale', p3), X = v => v / 650 * 100;
@@ -247,7 +248,7 @@ function buildMkt(el) {
     { h: 'Venta de la semana de viernes a domingo', s: 'Womply vía FSR Magazine (36,000 restaurantes, 2019)', rows: [['Mercado', 54], ['San Jerónimo', 64], ['Satélite', 69]], max: 80, f: v => v + '%', r: 'Asadito concentra más el fin de semana que el promedio' },
     { h: 'Clientes nuevos que regresan en 30 días', s: 'Bloom Intelligence: 12.7% de quienes llegan caminando regresa; 36% de esos, en 30 días', rows: [['Mercado', 4.6], ['San Jerónimo', 4.4], ['Satélite', 5.6]], max: 8, f: v => v.toFixed(1) + '%', r: 'Asadito está en el rango del mercado' },
     { h: 'Clientes nuevos que regresan sin programa de lealtad', s: 'Toast, Q1 2026 (EE. UU.)', rows: [['Mercado', 7.0], ['San Jerónimo', 5.1], ['Satélite', 7.2]], max: 10, f: v => v.toFixed(1) + '%', r: 'Con programa de lealtad, el mercado llega a casi 30%' }];
-  vs.innerHTML = blocks.map(b => `<div class="card col vsb" style="gap:10px"><h3 class="t3">${b.h}</h3><p class="small">${b.s}</p><div class="col" style="gap:10px;flex:1;justify-content:center">${b.rows.map((r, i) => `<div><div style="display:flex;justify-content:space-between;font-size:13.5px"><span>${r[0]}</span><b style="color:${[C.mu, C.az, C.cb][i]}">${b.f(r[1])}</b></div><div style="height:12px;border-radius:6px;background:${C.hu};margin-top:4px"><div class="vf" style="height:100%;border-radius:6px;width:${r[1] / b.max * 100}%;background:${[C.ar, C.az, C.cb][i]};transform-origin:0 50%"></div></div></div>`).join('')}</div><p style="color:${C.az};font-family:var(--serif);font-size:clamp(17px,1.4vw,21px);line-height:1.2">${b.r}</p></div>`).join('');
+  vs.innerHTML = blocks.map(b => `<div class="card col vsb" style="gap:10px"><h3 class="t3">${b.h}</h3><p class="small">${b.s}</p><div class="col" style="gap:10px;flex:1;justify-content:center">${b.rows.map((r, i) => `<div><div style="display:flex;justify-content:space-between;font-size:13.5px"><span>${r[0]}</span><b style="color:${[C.mu, C.az, C.cb][i]}">${b.f(r[1])}</b></div><div style="height:12px;border-radius:6px;background:${C.hu};margin-top:4px"><div class="vf m3" style="height:100%;border-radius:6px;width:${r[1] / b.max * 100}%;background:${[C.ar, C.az, C.cb][i]};transform-origin:0 50%"></div></div></div>`).join('')}</div><p style="color:${C.az};font-family:var(--serif);font-size:clamp(17px,1.4vw,21px);line-height:1.2">${b.r}</p></div>`).join('');
 }
 scene('mercado', {
   beats: [

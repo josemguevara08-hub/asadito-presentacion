@@ -42,7 +42,17 @@ b,strong{font-weight:600}
 
 /* ---------- escenas ---------- */
 .scene{position:relative}
-.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--bg,var(--hueso));will-change:transform}
+.stage{position:fixed;left:0;top:0;width:100%;height:100vh;height:100svh;overflow:hidden;background:transparent;visibility:hidden;will-change:opacity,transform}
+#bg{position:fixed;inset:0;z-index:0;background:var(--hueso)}
+#glbg{position:fixed;inset:0;z-index:1;width:100%;height:100%;pointer-events:none}
+#gl{position:fixed;inset:0;z-index:34;width:100%;height:100%;pointer-events:none}
+main{position:relative;z-index:2}
+.gl .m3{fill-opacity:0!important}
+.gl div.m3,.gl i.m3{visibility:hidden}
+.gl .m3w{stroke-opacity:.55}
+.gl .m3s{visibility:hidden}
+.gl #lob{visibility:hidden}
+.gl canvas.field{visibility:hidden}
 .stage>.in{position:absolute;inset:0;padding:clamp(70px,9vh,110px) calc(var(--pad) + var(--railw)) clamp(64px,9vh,96px) var(--pad)}
 .dark{--bg:var(--azul);color:#fff}
 .deep{--bg:var(--tinta);color:#fff}
@@ -143,7 +153,7 @@ canvas.field{position:absolute;inset:0;width:100%;height:100%}
 .opener h2{font-size:clamp(56px,8.5vw,140px);line-height:.92}
 .opener .n{font:400 clamp(16px,1.4vw,20px) var(--serif);font-style:italic;color:var(--cielo);margin-bottom:2vh}
 .opener .lead{color:#D9E2FA;max-width:40ch;margin-top:3vh}
-.opener .bg-lob{position:absolute;right:-6vw;bottom:-10vh;width:min(62vw,900px);opacity:.14;pointer-events:none}
+.opener .bg-lob{position:absolute;right:-6vw;bottom:-10vh;width:min(62vw,900px);opacity:.1;pointer-events:none}
 
 /* KPIs */
 .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2vw,28px)}
