@@ -4,11 +4,11 @@
 const D = window.D, SJ = 'San Jerónimo', SA = 'Satélite';
 const C = window.COL = { az: '#394DA5', cb: '#B57C3A', ci: '#D3E2FB', ar: '#CAB5A0', ti: '#1D2340', mu: '#666B7E', cb2: '#EAD3B8', ci2: '#E6EEFC', li: '#DEDBD4', hu: '#F4F3F1' };
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-document.getElementById('lob').innerHTML = D.LOB;
+
 
 /* utilidades de dibujo */
 const H = window.H = {
-  mk(el) { el.innerHTML = ''; const r = el.getBoundingClientRect(); const W = Math.max(240, r.width), Hh = Math.max(160, r.height); const s = U.svg('svg', { viewBox: `0 0 ${W} ${Hh}`, preserveAspectRatio: 'xMidYMid meet' }, el); return { s, W, H: Hh }; },
+  mk(el) { el.innerHTML = ''; const W = Math.max(240, el.clientWidth), Hh = Math.max(160, el.clientHeight); const s = U.svg('svg', { viewBox: `0 0 ${W} ${Hh}`, preserveAspectRatio: 'xMidYMid meet' }, el); return { s, W, H: Hh }; },
   t(s, x, y, txt, a = {}) { const e = U.svg('text', { x, y, 'font-family': a.serif ? 'Instrument Serif, Georgia, serif' : 'Instrument Sans, Arial, sans-serif', 'font-size': a.size || 13, fill: a.fill || C.ti, 'text-anchor': a.anchor || 'start', 'font-weight': a.bold ? 600 : 400, 'dominant-baseline': a.base || 'auto', ...(a.attrs || {}) }, s); e.textContent = txt; return e; },
   hbars(el, rows, o = {}) {
     el.innerHTML = '';
@@ -26,7 +26,7 @@ const H = window.H = {
 /* lienzo de partículas (personas) */
 class Field {
   constructor(canvas) { (window.FIELDS = window.FIELDS || []).push(this); this.c = canvas; this.x = canvas.getContext('2d'); this.P = []; this.run = false; this.t = { v: 1 }; this.resize(); }
-  resize() { const r = this.c.getBoundingClientRect(); this.dpr = Math.min(2, devicePixelRatio || 1); this.W = Math.max(10, r.width); this.H = Math.max(10, r.height); this.c.width = this.W * this.dpr; this.c.height = this.H * this.dpr; }
+  resize() { const r = { width: this.c.clientWidth, height: this.c.clientHeight }; this.dpr = Math.min(2, devicePixelRatio || 1); this.W = Math.max(10, r.width); this.H = Math.max(10, r.height); this.c.width = this.W * this.dpr; this.c.height = this.H * this.dpr; }
   add(n, f) { for (let i = 0; i < n; i++) { const p = { x: 0, y: 0, r: 0, a: 0, c: [57, 77, 165], ring: 0, d: 0 }; Object.assign(p, f ? f(i) : {}); p.f = { ...p }; p.to = { ...p }; this.P.push(p); } }
   morph(fn, o = {}) {
     this.P.forEach((p, i) => { p.f = { x: p.x, y: p.y, r: p.r, a: p.a, c: p.c, ring: p.ring }; p.to = { ...p.f, ...fn(p, i) }; p.d = o.delay ? o.delay(p, i) : 0; });
@@ -106,9 +106,9 @@ function metaLayout(k) {
 scene('meta', {
   beats: [
     { t: 'Por qué existe el proyecto', note: 'Por qué existe el proyecto: ninguna sucursal ha llegado a su punto de equilibrio. Antes de decidir, nos preguntamos de qué tipo de problema se trata: concepto, alcance, precio, a quién le hablamos o que la gente no regresa.', src: 'Fuente: documento interno del equipo de Marketing (meta y punto de equilibrio).', data: ['8_Historia', 'A5:H8'] },
-    { t: '3,000 comensales al mes', note: 'La meta son 3,000 comensales al mes en cada sucursal. Cada punto es una persona.', src: 'Fuente: documento interno del equipo de Marketing.', data: ['8_Historia', 'A5:H8'] },
-    { t: '99 personas por día', note: 'Repartido en el mes, son unas 99 personas al día, todos los días, de lunes a domingo: 3,000 entre 30.4 días.', src: '3,000 / 30.4 días = 98.7 personas por día.', data: ['8_Historia', 'A5:H8'] },
-    { t: 'Unas 33 personas al día', note: 'El equipo de Marketing estimaba que, en promedio, faltaban unas 33 personas diarias en cada sucursal. Ahora vamos a ver de dónde sale esa diferencia.', src: 'Fuente: documento interno del equipo de Marketing.', data: ['8_Historia', 'A5:H8'] },
+    { cam: { sel: '#metaField', yaw: -11, pitch: 4 }, t: '3,000 comensales al mes', note: 'La meta son 3,000 comensales al mes en cada sucursal. Cada punto es una persona.', src: 'Fuente: documento interno del equipo de Marketing.', data: ['8_Historia', 'A5:H8'] },
+    { cam: { sel: '#metaField', yaw: -11, pitch: 4 }, t: '99 personas por día', note: 'Repartido en el mes, son unas 99 personas al día, todos los días, de lunes a domingo: 3,000 entre 30.4 días.', src: '3,000 / 30.4 días = 98.7 personas por día.', data: ['8_Historia', 'A5:H8'] },
+    { cam: { sel: '#metaField', yaw: -11, pitch: 4 }, t: 'Unas 33 personas al día', note: 'El equipo de Marketing estimaba que, en promedio, faltaban unas 33 personas diarias en cada sucursal. Ahora vamos a ver de dónde sale esa diferencia.', src: 'Fuente: documento interno del equipo de Marketing.', data: ['8_Historia', 'A5:H8'] },
   ],
   init(el) { metaF = new Field($('#metaField canvas', el)); metaF.add(3000, i => ({ x: Math.random() * metaF.W, y: Math.random() * metaF.H, r: 0, a: 0 })); },
   resize(el, k) { metaF.resize(); metaF.k = -9; this.go(k, null, el); },
@@ -183,10 +183,10 @@ function buildHeat(el) {
 scene('ventas', {
   beats: [
     { t: 'Cada sucursal vende alrededor de $1.1 millones al mes', note: 'Radiografía comercial. Promedio de abril a octubre: San Jerónimo $1.11 millones al mes con ticket de $590; Satélite $1.09 millones con ticket de $543. Todo sin IVA y sin las ventas internas a CEDIS. Satélite sí vendió en junio: $1.26 millones sin IVA según ElCheff.', src: 'Fuente: documento interno del equipo de Marketing (dic-sep), Simphony (SJ octubre), ElCheff entre 1.16 (Satélite junio y octubre).', data: ['8_Historia', 'A33:H49'] },
-    { t: 'El año, mes por mes', note: 'El año mes por mes. San Jerónimo tuvo su mejor mes en mayo (2,481) y Satélite en julio (2,339). Ningún mes llegó a 3,000. Octubre sale del punto de venta. La intención aquí es dar contexto, no alarmar.', src: 'Fuente: documento interno del equipo de Marketing (dic-sep), punto de venta (octubre), OpenTable (SJ noviembre).', data: ['8_Historia', 'A11:H23'] },
+    { cam: { sel: '#chVentas', yaw: 10, pitch: -5 }, t: 'El año, mes por mes', note: 'El año mes por mes. San Jerónimo tuvo su mejor mes en mayo (2,481) y Satélite en julio (2,339). Ningún mes llegó a 3,000. Octubre sale del punto de venta. La intención aquí es dar contexto, no alarmar.', src: 'Fuente: documento interno del equipo de Marketing (dic-sep), punto de venta (octubre), OpenTable (SJ noviembre).', data: ['8_Historia', 'A11:H23'] },
     { t: 'Lo más vendido: el Menú Ejecutivo', note: 'Lo primero: el Menú Ejecutivo es lo más vendido en las dos sucursales. Lo pide 30% de las personas en San Jerónimo y 34% en Satélite de lunes a jueves.', src: 'Fuente: ElCheff, pestaña Productos (venta en pesos con IVA, abril a septiembre).', data: ['Productos', 'A1:J40'] },
     { t: 'El top 3 de cada sucursal', note: 'Después, San Jerónimo es casi todo mar: pescado a la talla, tostada de atún y coctel Acapulco. En Satélite, el primer lugar después del Menú Ejecutivo es la terrina de lechón.', src: 'Fuente: ElCheff, pestaña Productos (venta con IVA, abril a septiembre). La terrina de lechón no tiene foto en la biblioteca.', data: ['Productos', 'A1:J40'] },
-    { t: 'Cuándo llega la gente', note: 'Cuándo llega la gente. El pico es la comida, de 2 a 5, sobre todo sábado y domingo. De cada 100 personas de la semana, 61 llegan de viernes a domingo en San Jerónimo y 69 en Satélite. De lunes a jueves, de cada 100 pesos, 12 entran después de las 6 en San Jerónimo y 18 en Satélite.', src: 'Fuente: ElCheff por hora (apertura a octubre); personas por día abr-oct en 8_Historia fila 63; venta después de 6 pm, fila 118.', data: ['Hora_x_Dia', 'A4:S18'] },
+    { cam: { sel: '#heat', yaw: -8, pitch: 3 }, t: 'Cuándo llega la gente', note: 'Cuándo llega la gente. El pico es la comida, de 2 a 5, sobre todo sábado y domingo. De cada 100 personas de la semana, 61 llegan de viernes a domingo en San Jerónimo y 69 en Satélite. De lunes a jueves, de cada 100 pesos, 12 entran después de las 6 en San Jerónimo y 18 en Satélite.', src: 'Fuente: ElCheff por hora (apertura a octubre); personas por día abr-oct en 8_Historia fila 63; venta después de 6 pm, fila 118.', data: ['Hora_x_Dia', 'A4:S18'] },
   ],
   init(el) { buildVentas(el); buildTops(el); buildHeat(el); gsap.set(V.gC, { autoAlpha: 0 }); },
   resize(el, k) { buildVentas(el); gsap.set(V.gC, { autoAlpha: 0 }); ventasState(k, true); },
