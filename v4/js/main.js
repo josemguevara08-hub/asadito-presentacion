@@ -299,7 +299,7 @@ function buildVentas() {
     const rows = D.heat[suc], mx = Math.max(...rows.flat()), base = new T.Color(COL.clay2), top = new T.Color(k ? COL.cobre : COL.azul);
     rows.forEach((r, d) => { const row = { cells: [], min: new T.Vector3(c.x + 2 + k * 12 - .45, 0, c.z + 26 + d - .45), max: new T.Vector3(c.x + 2 + k * 12 + (r.length - 1) + .45, 0, c.z + 26 + d + .45) }; P.heatRows.push(row); r.forEach((v, h) => {
       const q = Math.pow(v / mx, .9), m = mesh(rbox(.9, 1, .9, .16, 3), new T.MeshStandardMaterial({ color: base.clone().lerp(top, q), roughness: .9 }), c.x + 2 + k * 12 + h * 1, .2, c.z + 26 + d * 1);
-      m.scale.y = .001; m.userData = { h: .15 + q * 5 }; P.heat.push(m); row.cells.push(m);
+      m.scale.y = .001; m.visible = false; m.userData = { h: .15 + q * 5 }; P.heat.push(m); row.cells.push(m);
     }); });
   });
   // fotos como recortes parados
@@ -314,6 +314,7 @@ function buildVentas() {
   }));
 }
 
+function hideHeat() { P.heat.forEach(m => { if (!m.visible) return; gsap.killTweensOf([m.scale, m.position]); gsap.to(m.scale, { y: .001, duration: .4 }); gsap.to(m.position, { y: .2, duration: .4, onComplete: () => m.visible = false }); }); }
 function hideCols() { P.cols.forEach(m => { gsap.to(m.scale, { y: .001, duration: .4 }); gsap.to(m.position, { y: .2, duration: .4, onComplete: () => m.visible = false }); }); gsap.to(P.water.material, { opacity: 0, duration: .3 }); }
 
 function noPhoto(name) {
@@ -385,9 +386,9 @@ const BEATS = [
     enter() { hideCols(); P.menu.forEach((g, k) => { gsap.fromTo(g.scale, { x: 0, y: 0, z: 0 }, { x: 1, y: 1, z: 1, duration: 1.4, delay: .4 + k * .2, ease: 'elastic.out(1,.6)' }); gsap.fromTo(g.rotation, { y: -1.2 }, { y: 0, duration: 2, delay: .4, ease: 'expo.out' });
       const { r } = g.userData; label(k ? '<b>$300k</b>Satélite' : '<b>$393k</b>San Jerónimo', [g.position.x, 1.2, g.position.z - r * 1.1], k ? 'sa' : 'sj'); }); } },
   { lob: [85, 19.5, -Math.PI * .4, 1.5], ch: 'Cómo vendemos', mcam: V3(102, 8, 40), cam: [V3(92, 7, 38), V3(100, 2, 17), [[86.5, 0, 16], [113.5, 4.3, 18]]], txt: 'Después del Menú Ejecutivo, San Jerónimo es casi todo mar; en Satélite manda la terrina de lechón.', sub: 'Top 3 de cada sucursal, venta con IVA de abril a septiembre. La terrina no tiene foto en la biblioteca.', note: 'Después, San Jerónimo es casi todo mar: pescado a la talla, tostada de atún y coctel Acapulco. En Satélite, el primer lugar después del Menú Ejecutivo es la terrina de lechón.', data: ['Productos', 'A1:J40'], src: 'Fuente: ElCheff, pestaña Productos (venta con IVA, abril a septiembre).',
-    enter() { P.menu.forEach(g => gsap.to(g.scale, { x: 0, y: 0, z: 0, duration: .4 })); P.stand.forEach((g, n) => { gsap.to(g.scale, { x: 1, y: 1, z: 1, duration: 1, delay: .4 + n * .14, ease: 'back.out(1.6)' }); const { name, v, k, i } = g.userData; label(`<b>$${v}k</b><small>${i + 1}. ${name}</small>`, [g.position.x, 3.65, g.position.z + .2], (k ? 'sa' : 'sj') + ' card'); }); } },
+    enter() { hideHeat(); P.menu.forEach(g => gsap.to(g.scale, { x: 0, y: 0, z: 0, duration: .4 })); P.stand.forEach((g, n) => { gsap.to(g.scale, { x: 1, y: 1, z: 1, duration: 1, delay: .4 + n * .14, ease: 'back.out(1.6)' }); const { name, v, k, i } = g.userData; label(`<b>$${v}k</b><small>${i + 1}. ${name}</small>`, [g.position.x, 3.65, g.position.z + .2], (k ? 'sa' : 'sj') + ' card'); }); } },
   { lob: [127, 34, Math.PI * .75, 1.8], ch: 'Cómo vendemos', mcam: V3(136, 24, 44), cam: [V3(102, 24, 52), V3(112.5, 1, 29.5), [[98.5, 0, 31], [124, 7, 41]]], txt: 'La gente llega a comer, y sobre todo el fin de semana.', sub: 'Cada columna es un día y una hora; más alta, más venta. De cada 100 personas de la semana, 61 en San Jerónimo y 69 en Satélite llegan de viernes a domingo. De lunes a jueves, $12 y $18 de cada $100 entran después de las 6 pm.', note: 'Cuándo llega la gente. El pico es la comida, de 2 a 5, sobre todo sábado y domingo. De cada 100 personas de la semana, 61 llegan de viernes a domingo en San Jerónimo y 69 en Satélite. De lunes a jueves, de cada 100 pesos, 12 entran después de las 6 en San Jerónimo y 18 en Satélite.', data: ['Hora_x_Dia', 'A4:S18'], src: 'Fuente: ElCheff por hora (apertura a octubre); 8_Historia filas 63 y 118.',
-    enter() { P.stand.forEach(g => gsap.to(g.scale, { x: 0, y: 0, z: 0, duration: .4 })); P.heat.forEach((m, n) => { const h = m.userData.h; gsap.to(m.scale, { y: h, duration: 1.2, delay: .5 + (n % 70) * .012, ease: 'expo.out' }); gsap.to(m.position, { y: .2 + h / 2, duration: 1.2, delay: .5 + (n % 70) * .012, ease: 'expo.out' }); });
+    enter() { P.stand.forEach(g => gsap.to(g.scale, { x: 0, y: 0, z: 0, duration: .4 })); P.heat.forEach((m, n) => { const h = m.userData.h; gsap.killTweensOf([m.scale, m.position]); m.visible = true; gsap.to(m.scale, { y: h, duration: 1.2, delay: .5 + (n % 70) * .012, ease: 'expo.out' }); gsap.to(m.position, { y: .2 + h / 2, duration: 1.2, delay: .5 + (n % 70) * .012, ease: 'expo.out' }); });
       label('<b>61</b>de cada 100 llegan de viernes a domingo en San Jerónimo', [P.vC.x + 6.5, 6.4, P.vC.z + 25], 'sj'); label('<b>69</b>de cada 100 en Satélite', [P.vC.x + 18.5, 6.4, P.vC.z + 25], 'sa');
       D.dias.forEach((d, i) => { if (i % 2 === 0) label(d, [P.vC.x - .7, .3, P.vC.z + 26 + i], 'ground'); }); label('12 del día', [P.vC.x + 2, .3, P.vC.z + 34.6], 'ground'); label('9 pm', [P.vC.x + 11, .3, P.vC.z + 34.6], 'ground'); } },
 ];
