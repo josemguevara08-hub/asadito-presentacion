@@ -247,6 +247,7 @@ function boot() {
   $('#hNext').onclick = next; $('#hPrev').onclick = prev; $('#hPres').onclick = openPresenter; $('#hFull').onclick = fullscreen;
   let idle; addEventListener('mousemove', () => { document.body.classList.add('show-hud'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.remove('show-hud'), 2400); });
   if (bc) bc.onmessage = ({ data }) => { if (data.t === 'cmd') data.c === 'next' ? next() : prev(); if (data.t === 'hello') broadcast(); };
+  addEventListener('hashchange', () => { const h = location.hash.match(/^#m(\d+)$/); if (h && +h[1] - 1 !== curG) goTo(+h[1] - 1); });
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { layout(); scenes.forEach(s => { const k = s.k; s.k = undefined; apply(s, k, true); }); s_refresh(); Lob.refresh(); }, 180); });
   const s_refresh = () => scenes.forEach(s => { try { s.def.resize && s.def.resize(s.el, s.k == null ? -1 : s.k); } catch (e) { console.error(s.id, e); } });
   // posición inicial
