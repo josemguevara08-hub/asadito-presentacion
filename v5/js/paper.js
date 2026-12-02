@@ -43,8 +43,8 @@ export class Field {
   resize() { this.dpr = Math.min(2, devicePixelRatio || 1); this.W = Math.max(10, this.c.clientWidth); this.H = Math.max(10, this.c.clientHeight); this.c.width = this.W * this.dpr; this.c.height = this.H * this.dpr; if (this.layout) this.layout(); }
   add(n, f) { for (let i = 0; i < n; i++) { const p = { x: this.W / 2, y: this.H / 2, r: 0, a: 1, c: [57, 77, 165], ring: 0, d: 0 }; Object.assign(p, f ? f(i) : {}); p.f = { ...p }; p.to = { ...p }; this.P.push(p); } }
   morph(fn, o = {}) {
-    this.P.forEach((p, i) => { p.f = { x: p.x, y: p.y, r: p.r, a: p.a, c: p.c, ring: p.ring }; p.to = { ...p.f, ...fn(p, i) }; p.d = o.delay ? o.delay(p, i) : Math.random() * (o.spread || 0); });
-    const st = o.spread || 0; this.t.v = 0; gsap.killTweensOf(this.t); this.start();
+    let md = 0; this.P.forEach((p, i) => { p.f = { x: p.x, y: p.y, r: p.r, a: p.a, c: p.c, ring: p.ring }; p.to = { ...p.f, ...fn(p, i) }; p.d = o.delay ? o.delay(p, i) : Math.random() * (o.spread || 0); md = Math.max(md, p.d); });
+    const st = md; this.t.v = 0; gsap.killTweensOf(this.t); this.start();
     gsap.to(this.t, { v: 1 + st, duration: REDUCE ? 0 : (o.dur || 1.6) * (1 + st), ease: 'none', onComplete: () => { this.frame(); this.run = false; } });
   }
   start() { if (this.run) return; this.run = true; const f = () => { if (!this.run) return; this.frame(); requestAnimationFrame(f); }; requestAnimationFrame(f); }

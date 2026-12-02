@@ -89,6 +89,49 @@ const s21b = {
   }],
 };
 
+
+/* ============ 19: la misma semana, en porcentaje y contra el mercado (2D) ============ */
+const s19 = {
+  n: 21, ch: 'Pieza 1. La meta y el flujo de la semana', mode: '2d', title: 'La misma semana, contra el mercado', data: ['Hora_x_Dia'],
+  src: 'Asadito: venta por día, ElCheff por hora (apertura a octubre). Mercado: Womply vía FSR Magazine y Bloomberg (restaurantes locales, EE. UU., 2019); el 46% de lunes a jueves va repartido parejo, 11.5% por día.',
+  steps: [
+    { title: 'Qué parte de la venta de la semana cae en cada día', note: 'La misma semana, ahora en porcentaje de la venta. En San Jerónimo el sábado y el domingo se llevan 23 y 24 de cada 100 pesos de la semana; en Satélite, 28 y 25. El lunes, apenas 6 y 7.' },
+    { title: 'La misma semana, contra el mercado', note: 'Y contra el mercado. En los restaurantes del estudio de Womply el sábado pesa 20 y el domingo 15. De lunes a jueves el mercado reparte 46 pesos de cada 100, que repartimos parejo, 11.5 por día porque el estudio no trae cada día. Asadito queda abajo del mercado de lunes a jueves y arriba el fin de semana.' },
+  ],
+  build() {
+    const sj = dayShare(SJ), sa = dayShare(SA);
+    const p = tpl(page('sem'), `<h1 class="rv">De cada $100 de la semana, cuántos entran cada día</h1>
+      <div class="sm-leg rv"><span><i style="background:${C.az}"></i>${SJ}</span><span><i style="background:${C.cb}"></i>${SA}</span><span class="mk"><i style="background:${C.gr}"></i>Mercado (Womply)</span></div>
+      <div class="sm-ch rv"></div>
+      <p class="pnote rv sm-f">El fin de semana pesa más en Asadito que en el mercado; de lunes a jueves, menos.</p>`);
+    let s = null, cur = -1;
+    const draw = () => {
+      const host = $('.sm-ch', p); host.innerHTML = '';
+      const Wd = Math.max(300, host.clientWidth), H = Math.max(220, host.clientHeight), L = 8, B = 28, T0 = 24, max = 30;
+      s = svg('svg', { class: 'ch', viewBox: `0 0 ${Wd} ${H}` }, host);
+      const gw = (Wd - 2 * L) / 7, bw = Math.min(40, gw / 4), Y = v => T0 + (H - T0 - B) * (1 - v / max);
+      s._b = [[], [], []];
+      D.dias.forEach((d, i) => { const cx = L + gw * (i + .5);
+        [[sj[i], C.az], [sa[i], C.cb], [MKT[i], C.gr]].forEach(([v, c], j) => { const x = cx + (j - 1) * (bw + 4) - bw / 2;
+          const r = svg('rect', { x, y: Y(v), width: bw, height: Y(0) - Y(v), rx: 4, fill: c, opacity: 0 }, s), t = svg('text', { x: x + bw / 2, y: Y(v) - 6, 'text-anchor': 'middle', fill: C.ti, opacity: 0 }, s);
+          t.textContent = v.toFixed(j === 2 && i < 4 ? 1 : 0) + '%'; r.dataset.base = Y(0); r.dataset.y = Y(v); r._t = t; s._b[j].push(r); });
+        svg('text', { x: cx, y: H - 8, 'text-anchor': 'middle' }, s).textContent = d; });
+    };
+    const grow = (rs, delay) => rs.forEach((r, i) => { const y = +r.dataset.y, b = +r.dataset.base, o = { k: 0 }; r.setAttribute('opacity', 1);
+      if (REDUCE) { r._t.setAttribute('opacity', 1); return; }
+      gsap.to(o, { k: 1, duration: 1.1, delay: delay + i * .07, ease: 'expo.out', onUpdate: () => { r.setAttribute('y', b - (b - y) * o.k); r.setAttribute('height', (b - y) * o.k); } }); gsap.to(r._t, { attr: { opacity: 1 }, duration: .5, delay: delay + .5 + i * .07 }); });
+    const set = k => {
+      if (k === cur) return; const prev = cur; cur = k;
+      if (prev < 0) { draw(); grow(s._b[0], .4); grow(s._b[1], .55); }
+      gsap.to($('.sm-leg .mk', p), { opacity: k ? 1 : .25, duration: .5 });
+      gsap.to($('.sm-f', p), { opacity: k ? 1 : 0, duration: .5 });
+      if (k === 1) grow(s._b[2], prev < 0 ? 1.2 : .1);
+      else if (prev === 1) s._b[2].forEach(r => { gsap.to(r, { attr: { opacity: 0 }, duration: .3 }); gsap.to(r._t, { attr: { opacity: 0 }, duration: .3 }); });
+    };
+    return { el: p, enter(k) { reveal(p); set(k); }, step(k) { set(k); } };
+  },
+};
+
 /* ============ 22 y 23 ============ */
 const s22 = {
   n: 22, ch: 'Pieza 1. La meta y el flujo de la semana', mode: '2d', title: 'Asadito depende del fin de semana más que el mercado', data: ['Ventas_Diario'],
@@ -142,27 +185,29 @@ function cityMap(name, accent) {
 }
 const MAPS = {};
 W.zone('mapas', () => { MAPS[SJ] = cityMap(SJ, W.M.azul); MAPS[SA] = cityMap(SA, W.M.cobre); });
-function popComps(api, name, labels = true) {
-  const { comps } = MAPS[name];
-  comps.forEach(({ q, p, m, b, hh }, i) => { [m, b].forEach(o => { gsap.killTweensOf(o.scale); o.visible = true; o.scale.y = .001; gsap.to(o.scale, { y: 1, duration: .8, delay: .3 + i * .07, ease: 'back.out(2)' }); });
-    if (labels && (q.t === 'p' || q.d <= 800)) api.label(`${q.n}<small>${q.d >= 1000 ? (q.d / 1000).toFixed(1) + ' km' : q.d + ' m'}</small>`, [p.x, .8 + hh + 1.2, p.z], (q.t === 'p' ? 'pr' : 'cv') + ' mp'); });
+function popComps(api, name) {
+  const { comps, c } = MAPS[name];
+  api.setCalloutCenter(c.clone().setY(1));
+  [...comps].sort((a, b) => a.q.d - b.q.d).forEach(({ q, p, m, b, hh }, i) => {
+    [m, b].forEach(o => { gsap.killTweensOf(o.scale); o.visible = true; o.scale.y = .001; gsap.to(o.scale, { y: 1, duration: .8, delay: .4 + i * .22, ease: 'back.out(2)' }); });
+    const co = api.callout(`<b>${q.n}</b><span>${q.d >= 1000 ? (q.d / 1000).toFixed(1) + ' km' : q.d + ' m'}, ${q.t === 'p' ? 'por propuesta' : 'por conveniencia'}</span>`, V3(p.x, .8 + hh + .3, p.z), name === SJ ? -1 : 1, q.t === 'p' ? 'cpr' : 'ccv');
+    setTimeout(() => api.showCallout(co, true), REDUCE ? 0 : 900 + i * 260);
+  });
 }
+const mapFrames = name => { const c = MAPC[name];
+  return { near: { cam: [V3(c.x + (name === SJ ? -3 : 3), 7, c.z + 9), c.clone().setY(1.5), [[c.x - 2.5, 0, c.z - 2.5], [c.x + 2.5, 4.5, c.z + 2.5]]], sideRoom: 300, roomSide: name === SJ ? -1 : 1 },
+    far: { cam: [V3(c.x + (name === SJ ? -6 : 6), 30, c.z + 30), c.clone().setY(1), [[c.x - 17, 0, c.z - 17], [c.x + 17, 4, c.z + 17]]], sideRoom: 300, roomSide: name === SJ ? -1 : 1, mcam: V3(c.x, 36, c.z + 24) } }; };
 const ringLabels = (api, name) => { const c = MAPS[name].c; [[.5, '500 m'], [1.5, '1.5 km'], [3, '3 km']].forEach(([k, t]) => api.label(t, [c.x + k * KM * .71, .9, c.z + k * KM * .71], 'ground')); };
 const s24 = {
   n: 24, ch: 'Pieza 2. La competencia', mode: '3d', zone: 'mapas', title: 'La competencia está a una calle', data: null,
   src: 'Fuente: benchmarking de competencia (13-nov) y Google Maps (30-nov-2026). Cada lugar va en el anillo de su distancia en línea recta; la posición alrededor es ilustrativa.',
-  steps: [
-    { cam: [V3(MAPC[SJ].x - 6, 30, MAPC[SJ].z + 30), MAPC[SJ].clone().setY(1), [[MAPC[SJ].x - 17, 0, MAPC[SJ].z - 17], [MAPC[SJ].x + 17, 4, MAPC[SJ].z + 17]]], mcam: V3(MAPC[SJ].x, 36, MAPC[SJ].z + 24),
-      lob: [MAPC[SJ].x + 19, MAPC[SJ].z + 12, -Math.PI * .75, 1.6],
-      kicker: 'Restaurantes a menos de 3 km de San Jerónimo', txt: 'La competencia está a una calle.', sub: 'Columnas altas: marisquerías que compiten por propuesta. Bajas: competencia por conveniencia, incluso comida corrida y cadenas de cafetería. Anillos a 500 m, 1.5 km y 3 km.',
-      note: 'La competencia en un radio de 3 km, primero en San Jerónimo. Las columnas altas son marisquerías que compiten por propuesta: Los Arcos a 236 metros y Fisher\'s House a 1.5 km. Las bajas compiten por conveniencia: Tizataco con comida corrida a 320 metros, Chazz, Sanborns, Toks, Vips, Chili\'s. Cada restaurante va en el anillo de su distancia en línea recta; la posición alrededor del anillo es ilustrativa.',
-      enter(api) { popComps(api, SJ); ringLabels(api, SJ); } },
-    { cam: [V3(MAPC[SA].x + 6, 30, MAPC[SA].z + 30), MAPC[SA].clone().setY(1), [[MAPC[SA].x - 17, 0, MAPC[SA].z - 17], [MAPC[SA].x + 17, 4, MAPC[SA].z + 17]]], mcam: V3(MAPC[SA].x, 36, MAPC[SA].z + 24),
-      lob: [MAPC[SA].x - 19, MAPC[SA].z + 12, -Math.PI * .25, 1.6],
-      kicker: 'Restaurantes a menos de 3 km de Satélite', txt: 'En Satélite, casi todo está a menos de 600 m.', sub: 'Los Arcos a 210 m, Fisher\'s a 287 m, Texas Ribs a 11 m. Columnas altas: propuesta; bajas: conveniencia.',
-      note: 'Ahora Satélite. Aquí casi todo está a menos de 600 metros: Texas Ribs a 11, Los Arcos a 210, Vips a 270, Fisher\'s a 287, Italianni\'s y Hooters a 455, Chili\'s a 492. Por propuesta compiten Los Arcos y Fisher\'s; por conveniencia, todo lo demás.',
-      enter(api) { popComps(api, SA); ringLabels(api, SA); } },
-  ],
+  steps: [SJ, SA].map(name => { const F = mapFrames(name), c = MAPC[name], sj = name === SJ;
+    return { ...F.near, lob: [c.x + (sj ? 19 : -19), c.z + 12, sj ? -Math.PI * .75 : -Math.PI * .25, 1.6],
+      kicker: `Restaurantes a menos de 3 km de ${name}`, txt: sj ? 'La competencia está a una calle.' : 'En Satélite, casi todo está a menos de 600 m.',
+      sub: 'Columnas altas: marisquerías que compiten por propuesta. Bajas: competencia por conveniencia, incluso comida corrida y cadenas de cafetería. Anillos a 500 m, 1.5 km y 3 km.',
+      note: sj ? 'Empezamos en la sucursal de San Jerónimo y nos alejamos hasta los 3 km. Las columnas altas son marisquerías que compiten por propuesta: Los Arcos a 236 metros y Fisher\'s House a 1.5 km. Las bajas compiten por conveniencia: Tizataco con comida corrida a 320 metros, Chazz, Sanborns, Toks, Vips, Chili\'s. Cada restaurante va en el anillo de su distancia en línea recta; la posición alrededor del anillo es ilustrativa.'
+        : 'Ahora Satélite, igual: de la sucursal hacia afuera. Aquí casi todo está a menos de 600 metros: Texas Ribs a 11, Los Arcos a 210, Vips a 270, Fisher\'s a 287, Italianni\'s y Hooters a 455, Chili\'s a 492. Por propuesta compiten Los Arcos y Fisher\'s; por conveniencia, todo lo demás.',
+      enter(api) { ringLabels(api, name); popComps(api, name); api.later(() => api.reframe(F.far, 3.2), REDUCE ? 0 : 1100); } }; }),
 };
 
 /* ============ 25: otras marisquerías ============ */
@@ -281,7 +326,7 @@ W.zone('regreso', () => {
   RG.a = new W.Crowd(100, M.azul); RG.b = new W.Crowd(100, M.cobre); RG.m = new W.Crowd(100, M.gris);
   RG.ga = new W.Crowd(600, W.mat(0x394DA5)); RG.gb = new W.Crowd(600, W.mat(0xB57C3A)); RG.m2 = new W.Crowd(100, M.gris);
   W.HOOKS.regreso = {
-    hideAll() { [RG.a, RG.b, RG.m, RG.m2, RG.ga, RG.gb].forEach(c => c.morph(() => ({ s: 0 }), .3, 0)); },
+    hideAll() { [RG.a, RG.b, RG.m, RG.m2, RG.ga, RG.gb].forEach(c => c.reset()); },
     // 100 personas pasan frente a la puerta; k de ellas entran
     passBy(k) { this.hideAll(); const door = RG.rest.door, pick = new Set(Array.from({ length: 100 }, (_, i) => i).sort((a, b) => ((a * 37) % 100) - ((b * 37) % 100)).slice(0, k));
       RG.m.cur.forEach((p, i) => Object.assign(p, { x: RZ.x - 34 - i * .7, z: RZ.z + 6 + (i % 3) * .7, y: 0, s: 0, r: -Math.PI / 2 }));
@@ -312,18 +357,7 @@ const s32 = {
       lob: [RZ.x + 26, RZ.z + 6, -Math.PI * .7, 1.5],
       kicker: 'De cada 100 clientes nuevos', num: '5 y 7', txt: 'regresan a San Jerónimo y a Satélite.', sub: 'Primera visita del 28 de agosto al 30 de septiembre (623 y 739 clientes) que volvieron antes del 31 de octubre. Es un piso; a 90 días aún no se puede medir.',
       note: 'De cada 100 clientes nuevos regresan 5 en San Jerónimo y 7 en Satélite. Medimos a quien vino por primera vez del 28 de agosto al 30 de septiembre, 623 y 739 clientes, y volvió antes del 31 de octubre. La medición es un piso y todavía no alcanza para 90 días.',
-      enter() { RG.m.morph(() => ({ s: 0 }), .4, 0); hundred(RG.a, RZ.x - 12, 5); hundred(RG.b, RZ.x + 12, 7); [RG.ga, RG.gb].forEach(c => c.morph(() => ({ s: 0 }), .3, 0)); } },
-    { cam: [V3(RZ.x + 8, 22, RZ.z + 34), V3(RZ.x + 6, 1.5, RZ.z - 2), [[RZ.x - 22, 0, RZ.z - 9], [RZ.x + 34, 4, RZ.z + 7]]], mcam: V3(RZ.x + 6, 30, RZ.z + 30),
-      lob: [RZ.x + 40, RZ.z + 8, -Math.PI * .7, 1.5],
-      kicker: 'El mercado Casual Dining en los mismos 100', num: '7 y casi 30', txt: 'regresan sin acciones de lealtad y con ellas.', sub: LEALTAD,
-      note: 'Ahora el mercado en los mismos 100 puntos. Sin acciones de lealtad regresan unos 7 de cada 100; con ellas, casi 30. Lealtad es todo lo que invita a volver: un programa de puntos o sellos, correos o mensajes después de la visita, una recompensa, reconocer al cliente por su nombre. El dato de Toast mide a clientes inscritos en un programa de lealtad, en Estados Unidos.',
-      enter() {
-        const g = grid10(RZ.x + 30, RZ.z + 2); RG.m.cur.forEach((p, i) => Object.assign(p, g(i), { y: 0, s: 0, r: Math.PI }));
-        RG.m.morph(i => ({ s: 1, hop: .5 }), 1, 1.1, i => (i % 10) * .05 + Math.floor(i / 10) * .06);
-        setTimeout(() => RG.m.morph(i => i < 7 ? { ...g(i), z: RZ.z - 7.5 + Math.floor(i / 5) * .8, x: RZ.x + 28.4 + (i % 5) * .8, s: 1.1, hop: 1.2 } : { s: .55 }, 1.3, .5), 2200);
-        setTimeout(() => RG.m.morph(i => i < 30 ? { ...g(i), z: RZ.z - 7.5 + Math.floor(i / 6) * .8, x: RZ.x + 28 + (i % 6) * .8, s: 1.1, hop: 1 } : { s: .55 }, 1.4, .8), 5200);
-        W.api.label('<b>casi 30</b>con acciones de lealtad', [RZ.x + 30, 4.5, RZ.z - 6], '');
-      } },
+      enter() { RG.m.morph(() => ({ s: 0 }), .4, 0); hundred(RG.a, RZ.x - 12, 5); hundred(RG.b, RZ.x + 12, 7); [RG.ga, RG.gb].forEach(c => c.morph(() => ({ s: 0 }), .3, 0)); } }
   ],
 };
 const s33 = {
@@ -336,13 +370,16 @@ const s33 = {
     enter(api) {
       [RG.a, RG.b, RG.m].forEach(c => c.morph(() => ({ s: 0 }), .4, 0));
       const lay = (cr, n, keep, cx) => {
-        const cols = 24; cr.cur.forEach((p, i) => Object.assign(p, { x: cx - 11 + (i % cols) * .95, z: RZ.z + 9 - Math.floor(i / cols) * .95, y: 0, s: 0, r: Math.PI }));
-        cr.morph(i => i < n ? { s: .9, hop: .4 } : { s: 0 }, .9, 1.2, i => Math.floor(i / 24) * .05 + Math.random() * .2);
-        setTimeout(() => cr.morph(i => i >= n ? { s: 0 } : i < keep ? { x: cx - 2.4 + (i % 7) * .8, z: RZ.z - 7.5 + Math.floor(i / 7) * .8, s: 1.1, hop: 1.4 } : { x: cx + (cx < RZ.x ? -40 : 40) + Math.random() * 6, z: RZ.z + 20 + Math.random() * 8, s: .001 }, 2.2, 1.2), REDUCE ? 0 : 2600);
+        const cols = 30; cr.cur.forEach((p, i) => Object.assign(p, { x: cx - 10.5 + (i % cols) * .72, z: RZ.z + 11 - Math.floor(i / cols) * .72, y: 0, s: 0, r: Math.PI }));
+        cr.morph(i => i < n ? { s: .75, hop: .4 } : { s: 0 }, .9, 1.2, i => Math.floor(i / 30) * .05 + Math.random() * .2);
+        api.later(() => cr.morph(i => i >= n ? { s: 0 } : i < keep ? { x: cx - 2.4 + (i % 7) * .8, z: RZ.z - 7.5 + Math.floor(i / 7) * .8, s: 1.1, hop: 1.4 } : { x: cx + (cx < RZ.x ? -36 : 36) + Math.random() * 6, z: RZ.z + 18 + Math.random() * 6, s: .001 }, 2.2, 1.2), REDUCE ? 0 : 2600);
       };
       lay(RG.ga, 504, 26, RZ.x - 13); lay(RG.gb, 582, 42, RZ.x + 13);
-      setTimeout(() => { api.label('<b>26</b>regresan', [RZ.x - 13, 3.2, RZ.z - 7], 'sj'); api.label('<b>42</b>regresan', [RZ.x + 13, 3.2, RZ.z - 7], 'sa'); }, 5200);
-      api.label('<b>504</b>llegan', [RZ.x - 13, 2.6, RZ.z + 12], 'sj'); api.label('<b>582</b>llegan', [RZ.x + 13, 2.6, RZ.z + 12], 'sa');
+      // primero llegan todos; cuando se van, la etiqueta cambia a los que no vuelven
+      const ll = [api.label('<b>504</b>llegan', [RZ.x - 13, 2.6, RZ.z + 5], 'sj'), api.label('<b>582</b>llegan', [RZ.x + 13, 2.6, RZ.z + 5], 'sa')];
+      api.later(() => ll.forEach(l => l.element.classList.remove('on')), REDUCE ? 0 : 2700);
+      api.later(() => { api.label('<b>26</b>regresan', [RZ.x - 13, 3.2, RZ.z - 7], 'sj'); api.label('<b>42</b>regresan', [RZ.x + 13, 3.2, RZ.z - 7], 'sa');
+        api.label('<b>478</b>vinieron una sola vez', [RZ.x - 13, .4, RZ.z + 6], 'ground'); api.label('<b>540</b>vinieron una sola vez', [RZ.x + 13, .4, RZ.z + 6], 'ground'); }, REDUCE ? 0 : 5200);
     } }],
 };
 
@@ -350,7 +387,7 @@ const s33 = {
 const s34 = {
   n: 34, ch: 'Pieza 4. El regreso', mode: '2d', title: 'En el mercado, el regreso se puede trabajar', data: ['Clientes_SevenRooms'],
   src: 'Fuentes: Toast (Q1 2026, EE. UU.); Bloom Intelligence (jun-2026, EE. UU.): 12.7% x 36% = 4.6%, derivado. Medidas parecidas, no idénticas. 8_Historia, filas 98 y 123-125.',
-  steps: [{ note: 'El regreso de Asadito está en el rango del mercado sin acciones de lealtad. Los restaurantes que invitan a volver logran más regreso: casi 30 de cada 100. Recordemos qué es lealtad: todo lo que invita a volver, no solo un programa de puntos. No es una propuesta todavía: es una pista para explorar en la siguiente etapa.' }],
+  steps: [{ note: 'El regreso de Asadito está en el rango del mercado sin acciones de lealtad. Los restaurantes que invitan a volver logran más regreso: casi 30 de cada 100. Recordemos qué es lealtad: la suma de lo que hace volver, que la comida sepa bien, que el servicio sea bueno y rápido, y además las acciones que invitan a regresar, no solo un programa de puntos. No es una propuesta todavía: es una pista para explorar en la siguiente etapa.' }],
   build() {
     const rows = [['Asadito San Jerónimo, 30 días', 4.4, 'sj'], ['Asadito Satélite, 30 días', 5.6, 'sa'], ['Mercado, quien llega caminando, 30 días (Bloom)', 4.6, ''], ['Mercado sin acciones de lealtad (Toast)', 7.0, ''], ['Mercado con acciones de lealtad (Toast)', 30.0, 'lz']];
     const p = tpl(page('trab'), `<h1 class="rv">En el mercado, el regreso se puede trabajar</h1><p class="rv lede">Clientes nuevos que regresan, Asadito contra restaurantes del mercado Casual Dining.</p>
@@ -398,9 +435,9 @@ const s37 = {
     const rest = 100 - rows.reduce((a, r) => a + r[1], 0);
     const p = tpl(page('canal'), `${HABLA(['Miguel', 'Enrique'])}<h1 class="rv">La gente llega por pasar, no por un anuncio</h1>
       <p class="rv lede">¿Cómo nos conociste? Encuesta en mesa al 31 de octubre (164 respuestas con canal).</p>
-      <div class="cn-g">${rows.map(([n, v], i) => `<div class="cn rv"><span>${n}</span><i style="--w:${v}%" class="${i ? '' : 'on'}"></i><b data-count="${v}" data-suf="%">${v}%</b></div>`).join('')}
+      <div class="cn-w"><div class="cn-g">${rows.map(([n, v], i) => `<div class="cn rv"><span>${n}</span><i style="--w:${v}%" class="${i ? '' : 'on'}"></i><b data-count="${v}" data-suf="%">${v}%</b></div>`).join('')}
         <div class="cn rest rv"><span>El resto</span><i style="--w:${rest}%"></i><b>${rest}%</b><p>Está en proceso de ser más preciso: las herramientas tecnológicas que tenemos, SevenRooms, encuestas y demás, aún se están puliendo para darnos mejor detalle de datos.</p></div></div>
-      <p class="bignote rv">La ubicación trae a más de la mitad de la gente; la recomendación, a 1 de cada 5.</p>`);
+      <p class="bignote rv">La ubicación trae a más de la mitad de la gente; la recomendación, a 1&nbsp;de cada&nbsp;5.</p></div>`);
     return { el: p, enter() { reveal(p); countAll(p, .6); if (!REDUCE) gsap.fromTo($$('.cn i', p), { scaleX: 0 }, { scaleX: 1, transformOrigin: 'left', duration: 1.2, delay: i => .6 + i * .12, ease: 'expo.out' }); } };
   },
 };
@@ -427,28 +464,33 @@ function offices(api, name) {
   if (!MAPS[name].ofi) {
     MAPS[name].ofi = OFI[name].map(([n, d, a], i) => { const r = (d <= 500 ? .5 : 1.5) * KM, t = (i * 120 + 30) * Math.PI / 180, p = V3(c.x + Math.sin(t) * r, .8, c.z - Math.cos(t) * r);
       const b = mesh(rbox(1.3, 4, 1.3, .1), name === SJ ? M.azul : M.cobre, p.x, .8 + 2, p.z); b.scale.y = .001; b.position.y = .8; return { n, d, p, b }; });
-    const ring = (k, op) => { const r = new T.Mesh(new T.TorusGeometry(k * KM, .09, 8, 200), new T.MeshBasicMaterial({ color: name === SJ ? 0x394DA5 : 0xB57C3A, transparent: true, opacity: 0 })); r.rotation.x = Math.PI / 2; r.position.set(c.x, .9, c.z); api.scene().add(r); return r; };
+    const ring = (k) => { const r = new T.Mesh(new T.TorusGeometry(k * KM, .09, 8, 200), new T.MeshBasicMaterial({ color: name === SJ ? 0x394DA5 : 0xB57C3A, transparent: true, opacity: 0 })); r.rotation.x = Math.PI / 2; r.position.set(c.x, .9, c.z); api.scene().add(r); return r; };
     MAPS[name].walk = ring(.923); MAPS[name].inegi = ring(1.2);
   }
   MAPS[name].comps.forEach(({ m, b }) => { m.visible = b.visible = false; });
-  MAPS[name].ofi.forEach(({ n, d, p, b }, i) => { gsap.killTweensOf([b.scale, b.position]); b.scale.y = .001; b.position.y = .8; gsap.to(b.scale, { y: 1, duration: 1.1, delay: .3 + i * .15, ease: 'expo.out' }); gsap.to(b.position, { y: 2.8, duration: 1.1, delay: .3 + i * .15, ease: 'expo.out' }); api.label(`${n}<small>${d} m</small>`, [p.x, 6, p.z], 'mp ofi'); });
-  gsap.to([MAPS[name].walk.material, MAPS[name].inegi.material], { opacity: .7, duration: 1, delay: .6 });
+  api.setCalloutCenter(c.clone().setY(1));
+  MAPS[name].ofi.forEach(({ n, d, p, b }, i) => { gsap.killTweensOf([b.scale, b.position]); b.scale.y = .001; b.position.y = .8; gsap.to(b.scale, { y: 1, duration: 1.1, delay: .4 + i * .3, ease: 'expo.out' }); gsap.to(b.position, { y: 2.8, duration: 1.1, delay: .4 + i * .3, ease: 'expo.out' });
+    const co = api.callout(`<b>${n}</b><span>a ${d} m de la sucursal</span>`, V3(p.x, 4.9, p.z), name === SJ ? -1 : 1); setTimeout(() => api.showCallout(co, true), REDUCE ? 0 : 1000 + i * 350); });
+  gsap.to([MAPS[name].walk.material, MAPS[name].inegi.material], { opacity: .7, duration: 1, delay: 1.2 });
   api.label('15 min caminando', [c.x + .923 * KM * .7, 1, c.z + .923 * KM * .7], 'ground'); api.label('1.2 km', [c.x - 1.2 * KM * .7, 1, c.z + 1.2 * KM * .7], 'ground');
 }
+const ofiFrames = name => { const c = MAPC[name], sj = name === SJ;
+  return { near: { cam: [V3(c.x + (sj ? -3 : 3), 7, c.z + 9), c.clone().setY(1.5), [[c.x - 2.5, 0, c.z - 2.5], [c.x + 2.5, 5, c.z + 2.5]]], sideRoom: 300, roomSide: sj ? -1 : 1 },
+    far: { cam: [V3(c.x + (sj ? -4 : 4), 22, c.z + 18), c.clone().setY(1), [[c.x - 7, 0, c.z - 7], [c.x + 7, 6, c.z + 7]]], sideRoom: 300, roomSide: sj ? -1 : 1, mcam: V3(c.x, 28, c.z + 16) } }; };
 const s39 = {
   n: 39, ch: 'Pieza 6. Alcance y ocasiones', mode: '3d', zone: 'mapas', title: 'Hay oficinas cerca que todavía no conocen Asadito', data: ['8_Historia', 'A134:H140'],
   src: 'Fuente: estudio de oficinas potenciales (Google Places, 12-nov); INEGI DENUE (19-nov), 8_Historia fila 136.',
   steps: [
-    { cam: [V3(MAPC[SJ].x - 4, 22, MAPC[SJ].z + 18), MAPC[SJ].clone().setY(1), [[MAPC[SJ].x - 7, 0, MAPC[SJ].z - 7], [MAPC[SJ].x + 7, 6, MAPC[SJ].z + 7]]], mcam: V3(MAPC[SJ].x, 28, MAPC[SJ].z + 16),
+    { ...ofiFrames(SJ).near,
       lob: [MAPC[SJ].x + 9, MAPC[SJ].z + 6, -Math.PI * .75, 1.2],
       kicker: 'San Jerónimo', num: '2,414', txt: 'personas como mínimo trabajan en empleadores grandes a 1.2 km.', sub: '7 prospectos a 15 minutos caminando, entre ellos Centro Pedregal a 117 m, Fuego 61 a 260 m e IVO Pedregal a 271 m. Convenios vigentes: Totalplay y Be Grand.',
       note: 'El potencial local, sobre el mismo mapa de la competencia. Hay 7 prospectos a 15 minutos caminando de San Jerónimo, sin contar los convenios vigentes con Totalplay y Be Grand: Centro Pedregal a 117 metros, Fuego 61 a 260, IVO Pedregal a 271. Según INEGI, al menos 2,414 personas trabajan en empleadores grandes a 1.2 km. Cada edificio va en el anillo de su distancia; la posición alrededor es ilustrativa.',
-      enter(api) { offices(api, SJ); } },
-    { cam: [V3(MAPC[SA].x + 4, 22, MAPC[SA].z + 18), MAPC[SA].clone().setY(1), [[MAPC[SA].x - 7, 0, MAPC[SA].z - 7], [MAPC[SA].x + 7, 6, MAPC[SA].z + 7]]], mcam: V3(MAPC[SA].x, 28, MAPC[SA].z + 16),
+      enter(api) { offices(api, SJ); api.later(() => api.reframe(ofiFrames(SJ).far, 3), REDUCE ? 0 : 1100); } },
+    { ...ofiFrames(SA).near,
       lob: [MAPC[SA].x - 9, MAPC[SA].z + 6, -Math.PI * .25, 1.2],
       kicker: 'Satélite', num: '569', txt: 'personas como mínimo trabajan en empleadores grandes a 1.2 km.', sub: '7 prospectos a 15 minutos caminando: Hospital Azura a 124 m, Edificio La Cascada a 140 m, SACH Office Hosting a 797 m. Convenios vigentes: Hospital San Ángel Inn y Roshfrans. La salida de oficina sigue sin resolver: de lunes a miércoles se cierra a las 7.',
       note: 'En Satélite también hay 7 prospectos a 15 minutos caminando, sin contar Hospital San Ángel Inn y Roshfrans: Hospital Azura a 124 metros, Edificio La Cascada a 140, SACH Office Hosting a 797. Pero el mercado de oficinas es más chico: al menos 569 personas en empleadores grandes a 1.2 km. Y la salida de oficina es una ocasión que hoy no existe: de lunes a miércoles se cierra a las 7.',
-      enter(api) { offices(api, SA); } },
+      enter(api) { offices(api, SA); api.later(() => api.reframe(ofiFrames(SA).far, 3), REDUCE ? 0 : 1100); } },
   ],
 };
 
@@ -468,4 +510,4 @@ const s40 = {
 
 const s23 = { ...PART1.find(s => s.n === 7), n: 23, ch: 'Pieza 1. La meta y el flujo de la semana', steps: [{ note: 'Volvemos al año mes por mes, ahora como parte de la Pieza 1: ningún mes ha llegado a 3,000 comensales. El mejor mes fue mayo en San Jerónimo, 2,481, y julio en Satélite, 2,339.' }] };
 
-export const PART2 = [s16, s17, s18, s21b, s22, s23, s24, s25, s26, s27, s28, s29, s30, s31, s32, s33, s34, s35, s36, s37, s38, s39, s40];
+export const PART2 = [s16, s17, s18, s19, s22, s23, s24, s25, s26, s27, s28, s29, s30, s31, s32, s33, s34, s35, s36, s37, s38, s39, s40];

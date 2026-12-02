@@ -43,7 +43,7 @@ function setup() {
 function resize() {
   const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); composer.setSize(w, h); labelR.setSize(w, h);
   cam.aspect = w / h; cam.fov = w / h < .8 ? 50 : 32; cam.updateProjectionMatrix();
-  FIT.clear(); if (curBeat) { measureUI(); const f = fitPos(curBeat); camT.p.copy(f.pos); camT.t.copy(curBeat.cam[1]); OFF.x = f.off.x; OFF.y = f.off.y; }
+  FIT.clear(); if (curBeat) { measureUI(); const fr = curBeat._frame || curBeat, f = fitPos(fr); camT.p.copy(f.pos); camT.t.copy(fr.cam[1]); OFF.x = f.off.x; OFF.y = f.off.y; }
 }
 
 /* ---------- piezas de la maqueta ---------- */
@@ -93,7 +93,7 @@ function ground() {
   mesh(rbox(420, 2, 260, 1.2, 6), M.clay, 60, -1, 0);
   const path = new T.CatmullRomCurve3([V3(-90, 0, 30), V3(-50, 0, 22), V3(-30, 0, 18), V3(0, 0, 14), V3(30, 0, 8), V3(55, 0, 18), V3(90, 0, 26), V3(130, 0, 12), V3(170, 0, 20), V3(220, 0, 10)]);
   path.getSpacedPoints(560).forEach((p, i) => { if (i % 2) return; const m = mesh(rbox(1.6, .06, .9, .03, 2), M.clay2, p.x, .03, p.z); m.rotation.y = Math.random() * .3; m.castShadow = false; });
-  [[-26, -8], [-20, 10], [22, -9], [26, 9], [34, -24], [-6, -20], [6, 22], [40, 26], [-44, -12], [-80, -10], [-84, 52], [-38, 56]].forEach(([x, z], i) => tree(x, z, .9 + (i % 3) * .2));
+  [[-26, -8], [-20, 10], [22, -9], [26, 9], [34, -24], [-6, -20], [6, 22], [40, 26], [-44, -12], [-80, -10], [-84, 52]].forEach(([x, z], i) => tree(x, z, .9 + (i % 3) * .2));
 }
 
 /* ---------- etiquetas pegadas al mundo ---------- */
@@ -122,13 +122,23 @@ function drawCallouts() {
   const gap = Math.min(300, innerWidth * .2), out = [];
   [1, -1].forEach(side => {
     const col = callouts.filter(c => c.side === side).map(c => { const p = project(typeof c.anchor === 'function' ? c.anchor() : c.anchor); return { c, p }; }).sort((a, b) => a.p.y - b.p.y);
-    let lastBottom = -1e9;
+    // primera pasada: cada nota a la altura de su punto, sin encimarse
+    const port = innerWidth / innerHeight < .8, rows = []; let lastBottom = -1e9;
+    // la columna queda por fuera de los puntos que señala, nunca encima
+    const edge = col.length ? (side > 0 ? Math.max(...col.map(o => o.p.x)) + 46 : Math.min(...col.map(o => o.p.x)) - 46) : ctr.x;
     col.forEach(({ c, p }) => {
       const h = c.d.offsetHeight || 40, w = c.d.offsetWidth || 200;
-      let y = Math.max(p.y - h / 2, lastBottom + 12); y = Math.min(Math.max(y, 80), innerHeight - h - 90);
-      const port = innerWidth / innerHeight < .8, x = port ? (side > 0 ? innerWidth - w - 12 : 12) : side > 0 ? Math.min(ctr.x + gap, innerWidth - w - 24) : Math.max(ctr.x - gap - w, 24);
+      const x = port ? (side > 0 ? innerWidth - w - 12 : 12) : side > 0 ? Math.min(Math.max(ctr.x + gap, edge), innerWidth - w - 24) : Math.max(Math.min(ctr.x - gap - w, edge - w), 24);
+      // si la columna cae sobre el texto de abajo, termina antes de él
+      const capTop = UI.cap && x < UI.cap.x + UI.cap.w + 20 && x + w > UI.cap.x - 20 ? UI.cap.y - 16 : innerHeight - 90;
+      const y = Math.max(p.y - h / 2, lastBottom + 10, 80); rows.push({ c, p, h, w, x, y, lim: capTop }); lastBottom = y + h;
+    });
+    // segunda pasada, de abajo hacia arriba: si la columna se pasa del límite, sube
+    for (let k = rows.length - 1, next = 1e9; k >= 0; k--) { const r = rows[k]; r.y = Math.min(r.y, r.lim - r.h, next - 10 - r.h); next = r.y; }
+    // y si ya no cabe hacia arriba, se aprieta parejo
+    if (rows.length && rows[0].y < 70) { const top = 70, bot = rows[rows.length - 1].lim, tot = rows.reduce((a, r) => a + r.h, 0), sp = Math.max(2, (bot - top - tot) / Math.max(1, rows.length - 1)); let y = top; rows.forEach(r => { r.y = y; y += r.h + sp; }); }
+    rows.forEach(({ c, p, h, w, x, y }) => {
       c.d.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
-      lastBottom = y + h;
       if (c.on) {
         const ex = side > 0 ? x - 8 : x + w + 8, ey = y + Math.min(h / 2, 18);
         out.push(`<path d="M${ex.toFixed(1)} ${ey.toFixed(1)} H${((ex + p.x) / 2).toFixed(1)} L${p.x.toFixed(1)} ${p.y.toFixed(1)}"/><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5"/>`);
@@ -148,12 +158,15 @@ export class Crowd {
   }
   morph(fn, dur = 1.6, spread = .6, delay = null) {
     this.from = this.cur.map(c => ({ ...c })); this.to = this.cur.map((c, i) => ({ ...c, ...fn(i) }));
-    for (let i = 0; i < this.n; i++) this.d[i] = delay ? delay(i) : Math.random() * spread;
-    this.t.v = 0; gsap.killTweensOf(this.t);
-    gsap.to(this.t, { v: 1 + spread, duration: REDUCE ? .01 : dur * (1 + spread), ease: 'none' });
+    let md = 0; for (let i = 0; i < this.n; i++) { this.d[i] = delay ? delay(i) : Math.random() * spread; md = Math.max(md, this.d[i]); }
+    // la animación dura lo necesario para que la última figura termine
+    this.t.v = 0; this.end = 1 + md; gsap.killTweensOf(this.t);
+    gsap.to(this.t, { v: this.end + .01, duration: REDUCE ? .01 : dur * (1 + md), ease: 'none' });
   }
+  // todos fuera de vista, al instante: así cada momento vuelve a animar desde cero
+  reset() { gsap.killTweensOf(this.t); this.from = null; this.cur.forEach(c => { c.s = 0; c.y = 0; }); this.write(); }
   step(time) {
-    if (this.from && this.t.v <= 2.5) {
+    if (this.from && this.t.v <= (this.end || 2.5) + .05) {
       for (let i = 0; i < this.n; i++) {
         const l = Math.max(0, Math.min(1, this.t.v - this.d[i])), k = l < .5 ? 4 * l * l * l : 1 - Math.pow(-2 * l + 2, 3) / 2, f = this.from[i], t = this.to[i], c = this.cur[i];
         c.x = f.x + (t.x - f.x) * k; c.z = f.z + (t.z - f.z) * k; c.s = f.s + (t.s - f.s) * k; c.r = f.r + (t.r - f.r) * k;
@@ -175,7 +188,7 @@ const FIT = new Map(), OFF = { x: 0, y: 0 }, _v = new T.Vector3(), _b = new T.Bo
 let UI = { cap: null, where: null, foot: null };
 const rectOf = el => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
 function measureUI() {
-  const capEls = ['#capKicker', '#capNum', '#capTxt', '#capSub'].map($).filter(e => e.textContent.trim());
+  const capEls = ['#capKicker', '#capQ', '#capNum', '#capTxt', '#capSub'].map($).filter(e => e.textContent.trim());
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
   capEls.forEach(e => { const r = e.getBoundingClientRect(); if (!r.width) return; x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom); });
   capEls.forEach(e => { const rg = document.createRange(); rg.selectNodeContents(e); [...rg.getClientRects()].forEach(r => { x1 = Math.max(x1, r.right); }); });
@@ -187,13 +200,14 @@ function shade(el, r, pad) {
   if (!r) { el.style.opacity = 0; return; }
   Object.assign(el.style, { left: r.x - pad + 'px', top: r.y - pad + 'px', width: r.w + pad * 2 + 'px', height: r.h + pad * 2 + 'px', opacity: 1, '--pad': pad + 'px' });
 }
-function regions(extra) {
+function regions(extra, only) {
   const W = innerWidth, H = innerHeight, m = Math.max(24, Math.min(W, H) * .035), out = [], c = UI.cap, wh = UI.where, ft = UI.foot;
-  const top = wh.y + wh.h + m * .6, side = extra || 0;
+  // espacio para las notas: en los dos lados, o solo en uno (only = -1 izquierda, 1 derecha)
+  const top = wh.y + wh.h + m * .6, sL = only > 0 ? 0 : (only < 0 ? extra * 1.6 : extra) || 0, sR = only < 0 ? 0 : (only > 0 ? extra * 1.6 : extra) || 0;
   if (c) {
-    out.push({ x0: c.x + c.w + m + side, x1: W - m - side, y0: m, y1: ft.y - m });
-    out.push({ x0: m + side, x1: W - m - side, y0: top, y1: c.y - m });
-  } else out.push({ x0: m + side, x1: W - m - side, y0: top, y1: ft.y - m });
+    out.push({ x0: Math.max(c.x + c.w + m, m + sL), x1: W - m - sR, y0: m, y1: ft.y - m });
+    out.push({ x0: m + sL, x1: W - m - sR, y0: top, y1: c.y - m });
+  } else out.push({ x0: m + sL, x1: W - m - sR, y0: top, y1: ft.y - m });
   return out.filter(r => r.x1 - r.x0 > 140 && r.y1 - r.y0 > 140);
 }
 function subjectBox(b) {
@@ -207,7 +221,7 @@ function fitPos(b) {
   const dir = p.clone().sub(t).normalize(), box = subjectBox(b), corners = [];
   for (let i = 0; i < 8; i++) corners.push(new T.Vector3(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z));
   let best = null;
-  for (const r of regions(b.sideRoom && innerWidth / innerHeight >= .8 ? Math.min(b.sideRoom, innerWidth * .22) : 0)) {
+  for (const r of regions(b.sideRoom && innerWidth / innerHeight >= .8 ? Math.min(b.sideRoom, innerWidth * .22) : 0, b.roomSide)) {
     const off = { x: -((r.x0 + r.x1) / 2 - W / 2), y: H / 2 - (r.y0 + r.y1) / 2 }, tmp = cam.clone();
     tmp.setViewOffset(W, H, off.x, off.y, W, H); tmp.updateProjectionMatrix();
     let lo = 1, hi = 900;
@@ -313,8 +327,9 @@ addEventListener('mousemove', e => { state.mx = e.clientX / innerWidth - .5; sta
 function overhead(t, h = 70) { return t.clone().add(new T.Vector3(0, h, .02)); }
 
 export async function show(b, { fromPaper = false, instant = false } = {}) {
+  Object.values(HOOKS).forEach(h => h && h.onShow && h.onShow(b));
   await ensure(b.zone);
-  const first = !curBeat; curBeat = b; clearLabels(); measureUI();
+  const first = !curBeat; clearLater(); curBeat = b; b._frame = null; clearLabels(); measureUI();
   const f = fitPos(b), p1 = f.pos, t1 = b.cam[1];
   if (fromPaper || first) { cam.position.copy(overhead(t1)); camT.t.copy(t1); OFF.x = f.off.x * .0; OFF.y = 0; }
   const p0 = cam.position.clone(), t0 = camT.t.clone();
@@ -336,11 +351,24 @@ export function toPaper(dur = 1.3) {
   return new Promise(res => {
     if (!curBeat || REDUCE) { curBeat = null; stopSoon(); res(); return; }
     const p0 = cam.position.clone(), t = camT.t.clone(), p1 = overhead(t), o = { t: 0 };
-    orbit = null; clearLabels();
+    orbit = null; clearLater(); clearLabels();
     flying = { curve: new T.QuadraticBezierCurve3(p0, p0.clone().lerp(p1, .5).add(new T.Vector3(0, 8, 0)), p1), t0: t, t1: t, o };
     gsap.to(OFF, { x: 0, y: 0, duration: dur, ease: 'power2.inOut' });
     gsap.to(o, { t: 1, duration: dur, ease: 'power2.in', onComplete: () => { flying = null; curBeat = null; res(); stopSoon(); } });
   });
+}
+// cambia el encuadre sin cambiar de momento (por ejemplo, de la sucursal al radio de 3 km)
+let LATER = [];
+function later(fn, ms) { LATER.push(setTimeout(fn, ms)); }
+function clearLater() { LATER.forEach(clearTimeout); LATER = []; }
+export function reframe(spec, dur = 2.6) {
+  if (!curBeat) return; measureUI();
+  const f = fitPos(spec), p0 = cam.position.clone(), t0 = camT.t.clone(), p1 = f.pos, t1 = spec.cam[1], o = { t: 0 };
+  orbit = null; curBeat._frame = spec;
+  if (REDUCE) { camT.p.copy(p1); camT.t.copy(t1); OFF.x = f.off.x; OFF.y = f.off.y; return; }
+  gsap.to(OFF, { x: f.off.x, y: f.off.y, duration: dur, ease: 'power2.inOut' });
+  flying = { curve: new T.QuadraticBezierCurve3(p0, p0.clone().lerp(p1, .5).add(new T.Vector3(0, p0.distanceTo(p1) * .12, 0)), p1), t0, t1, o };
+  gsap.to(o, { t: 1, duration: dur, ease: 'power2.inOut', onComplete: () => { flying = null; camT.p.copy(p1); camT.t.copy(t1); } });
 }
 function startOrbit(o) { orbit = { a0: 0, a: 0, speed: o.speed || .35, dur: o.dur || 12, t0: performance.now() / 1000, done: o.done }; }
 function stopSoon() { wantRun = false; }
@@ -373,7 +401,7 @@ function loop(now) {
 export const TICKS = [];
 export const HOOKS = {};
 export const dbg = () => ({ cam: cam.position.toArray().map(v => +v.toFixed(1)), t: camT.t.toArray().map(v => +v.toFixed(1)), flying: !!flying, k: flying && flying.o.t, cur: curBeat && curBeat.slide.n, running, wantRun });
-export const api = { label, callout, showCallout, setCalloutCenter, model, mesh, rbox, M, T, V3, scene: () => scene, cam: () => cam, lobster };
+export const api = { later, reframe, label, callout, showCallout, setCalloutCenter, model, mesh, rbox, M, T, V3, scene: () => scene, cam: () => cam, lobster };
 
 /* ---------- arranque ---------- */
 export function init() {

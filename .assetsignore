@@ -1,0 +1,6 @@
+.git
+worker.js
+wrangler.jsonc
+node_modules
+README.md
+.wrangler

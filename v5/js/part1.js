@@ -405,12 +405,12 @@ const s14 = {
 };
 
 /* ============ 15. Asadito frente al mercado ============ */
-export const LEALTAD = 'Lealtad es todo lo que invita a un cliente a volver: un programa de puntos o sellos, correos o mensajes después de la visita, una recompensa en la siguiente, reconocerlo por su nombre. El 30% de Toast mide a clientes inscritos en un programa de lealtad; el 7% es sin ninguna de estas acciones.';
+export const LEALTAD = 'Lealtad es la suma de lo que hace que alguien quiera volver: que la comida sepa bien, que el servicio sea bueno y rápido, y acciones que lo invitan a regresar, como puntos o sellos, mensajes después de la visita o una recompensa. El 30% de Toast mide a clientes inscritos en un programa de lealtad; el 7%, a restaurantes sin ninguna acción de este tipo.';
 const cmp = (title, src, rows, foot) => `<div class="cm rv"><p class="tag">${title}</p><p class="note">${src}</p>${rows.map(([n, v, cls, w]) => `<div class="cm-r ${cls}"><span>${n}</span><i style="--w:${w}%"></i><b>${v}</b></div>`).join('')}<p class="cm-f">${foot}</p></div>`;
 const s15 = {
   n: 15, ch: 'Mercado', mode: '2d', title: 'Asadito frente al mercado', data: ['8_Historia', 'A122:H131'],
   src: 'Fuentes: Womply vía FSR Magazine (2019); Bloom Intelligence (jun 2026); Toast (Q1 2026). Los estudios de regreso son de Estados Unidos. Asadito: 8_Historia, filas 98 y 123-126.',
-  steps: [{ note: 'Comparamos lado a lado solo donde la medida se parece. Asadito concentra más venta de viernes a domingo que los restaurantes del estudio de Womply: 64 y 69 contra 54. A 30 días regresa 4.4% de los clientes nuevos en San Jerónimo y 5.6% en Satélite, en el rango del mercado según Bloom. Sin acciones de lealtad el mercado está en 7%; con ellas llega a casi 30%. Cuando decimos lealtad hablamos de todo lo que invita a volver: programa de puntos o sellos, mensajes después de la visita, recompensas, reconocer al cliente. El 30% de Toast mide a quienes se inscribieron en un programa. No hay dato sólido de marisquerías casual en México.' }],
+  steps: [{ note: 'Comparamos lado a lado solo donde la medida se parece. Asadito concentra más venta de viernes a domingo que los restaurantes del estudio de Womply: 64 y 69 contra 54. A 30 días regresa 4.4% de los clientes nuevos en San Jerónimo y 5.6% en Satélite, en el rango del mercado según Bloom. Sin acciones de lealtad el mercado está en 7%; con ellas llega a casi 30%. Cuando decimos lealtad hablamos de la suma de lo que hace volver: que la comida sepa bien, que el servicio sea bueno y rápido, y además acciones que invitan a regresar, como puntos o sellos, mensajes después de la visita o una recompensa. El 30% de Toast mide a quienes se inscribieron en un programa. No hay dato sólido de marisquerías casual en México.' }],
   build() {
     const p = tpl(page('vsm'), `<h1 class="rv">Asadito frente al mercado</h1>
       <div class="grid3 cm-g">
