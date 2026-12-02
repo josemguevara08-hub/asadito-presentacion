@@ -106,10 +106,13 @@ W.zone('conv', () => {
   CV.tok = PIECE_AT.map(([, z, m]) => { const t = mesh(rbox(4, 4, .8, .4, 3), M[m], z.x, 2, z.z); t.scale.setScalar(0); return t; });
   CV.core = new T.Mesh(new T.SphereGeometry(1, 48, 24), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, fog: false, toneMapped: false }));
   CV.core.position.copy(CP); CV.core.scale.setScalar(.01); W.api.scene().add(CV.core);
+  // fuera de su momento, el destello y las piezas desaparecen de la maqueta
+  const off = () => { gsap.killTweensOf([CV.core.scale, CV.core.material]); CV.core.material.opacity = 0; CV.core.scale.setScalar(.01); CV.core.visible = false; CV.tok.forEach(t => { gsap.killTweensOf([t.position, t.scale, t.rotation]); t.visible = false; }); };
+  W.HOOKS.conv = { off, onShow(b) { if (b.slide.n !== 42) off(); } };
 });
 const converge = api => {
   const home = (i) => { const a = i / 6 * Math.PI * 2; return V3(CP.x + Math.cos(a) * 16, CP.y + Math.sin(a) * 8, CP.z + Math.sin(a) * 2); };
-  gsap.killTweensOf(CV.core.scale); gsap.killTweensOf(CV.core.material); CV.core.scale.setScalar(.01); CV.core.material.opacity = 0;
+  gsap.killTweensOf(CV.core.scale); gsap.killTweensOf(CV.core.material); CV.core.scale.setScalar(.01); CV.core.material.opacity = 0; CV.core.visible = true;
   const labs = [];
   CV.tok.forEach((t, i) => { const z = PIECE_AT[i][1], h = home(i); gsap.killTweensOf([t.position, t.scale, t.rotation]);
     t.position.set(z.x, 1, z.z); t.scale.setScalar(0); t.rotation.set(0, 0, 0); t.visible = true;
@@ -128,6 +131,7 @@ const converge = api => {
   // el impacto: un destello que crece desde el centro
   gsap.to(CV.core.material, { opacity: 1, duration: .25, delay: REDUCE ? 0 : 5.45 });
   gsap.to(CV.core.scale, { x: 40, y: 40, z: 40, duration: 1.1, delay: REDUCE ? 0 : 5.5, ease: 'expo.in' });
+  gsap.to(CV.core.material, { opacity: 0, duration: .8, delay: REDUCE ? 0 : 6.8, onComplete: () => { CV.core.visible = false; } });
   if (window.__dir > 0 && !REDUCE) api.later(() => window.__flashNext && window.__flashNext(), 5750);
 };
 const s42 = {

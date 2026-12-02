@@ -76,7 +76,7 @@ function go(i, instant) {
       if (from === '3d' && prev && prev.slide.flashOut && dir > 0) {
         // el impacto: todo a blanco y del blanco sale la hoja
         const fl = $('#flash'); await new Promise(r => gsap.to(fl, { opacity: 1, duration: .35, ease: 'power2.in', onComplete: r }));
-        await W.toPaper(0); await mount2d(b, dir, '3d'); gsap.set(paper, { opacity: 1 }); document.body.classList.remove('mode3d'); mode = '2d';
+        await W.toPaper(0); W.HOOKS.conv && W.HOOKS.conv.off(); await mount2d(b, dir, '3d'); gsap.set(paper, { opacity: 1 }); document.body.classList.remove('mode3d'); mode = '2d';
         gsap.to(fl, { opacity: 0, duration: 1.8, delay: .25, ease: 'power2.out' });
       } else if (from === '3d') {
         // de regreso al papel: la cámara sube y la hoja vuelve a quedar plana
