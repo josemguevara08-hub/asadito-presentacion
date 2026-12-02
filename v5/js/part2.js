@@ -113,7 +113,7 @@ const s19 = {
       s._b = [[], [], []];
       D.dias.forEach((d, i) => { const cx = L + gw * (i + .5);
         [[sj[i], C.az], [sa[i], C.cb], [MKT[i], C.gr]].forEach(([v, c], j) => { const x = cx + (j - 1) * (bw + 4) - bw / 2;
-          const r = svg('rect', { x, y: Y(v), width: bw, height: Y(0) - Y(v), rx: 4, fill: c, opacity: 0 }, s), t = svg('text', { x: x + bw / 2, y: Y(v) - 6, 'text-anchor': 'middle', fill: C.ti, opacity: 0 }, s);
+          const nar = bw < 20, r = svg('rect', { x, y: Y(v), width: bw, height: Y(0) - Y(v), rx: Math.min(4, bw / 3), fill: c, opacity: 0 }, s), t = svg('text', nar ? { x: x + bw / 2 + 3, y: Y(v) - 4, 'text-anchor': 'start', fill: C.ti, opacity: 0, transform: `rotate(-90 ${x + bw / 2 + 3} ${Y(v) - 4})`, 'font-size': 10 } : { x: x + bw / 2, y: Y(v) - 6, 'text-anchor': 'middle', fill: C.ti, opacity: 0 }, s);
           t.textContent = v.toFixed(j === 2 && i < 4 ? 1 : 0) + '%'; r.dataset.base = Y(0); r.dataset.y = Y(v); r._t = t; s._b[j].push(r); });
         svg('text', { x: cx, y: H - 8, 'text-anchor': 'middle' }, s).textContent = d; });
     };

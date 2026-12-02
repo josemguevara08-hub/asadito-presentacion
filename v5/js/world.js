@@ -221,7 +221,7 @@ function fitPos(b) {
   const dir = p.clone().sub(t).normalize(), box = subjectBox(b), corners = [];
   for (let i = 0; i < 8; i++) corners.push(new T.Vector3(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z));
   let best = null;
-  for (const r of regions(b.sideRoom && innerWidth / innerHeight >= .8 ? Math.min(b.sideRoom, innerWidth * .22) : 0, b.roomSide)) {
+  for (const r of regions(b.sideRoom ? Math.min(b.sideRoom, innerWidth * (innerWidth / innerHeight >= .8 ? .22 : .24)) : 0, b.roomSide)) {
     const off = { x: -((r.x0 + r.x1) / 2 - W / 2), y: H / 2 - (r.y0 + r.y1) / 2 }, tmp = cam.clone();
     tmp.setViewOffset(W, H, off.x, off.y, W, H); tmp.updateProjectionMatrix();
     let lo = 1, hi = 900;
