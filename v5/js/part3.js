@@ -103,7 +103,7 @@ const CP = V3(30, 24, -8);
 const CV = {};
 W.zone('conv', () => {
   const { mesh, rbox, M, T } = W.api;
-  CV.tok = PIECE_AT.map(([, z, m]) => { const t = mesh(rbox(5, 5, .9, .45, 3), M[m], z.x, 2, z.z); t.scale.setScalar(0); return t; });
+  CV.tok = PIECE_AT.map(([, z, m]) => { const t = mesh(rbox(4, 4, .8, .4, 3), M[m], z.x, 2, z.z); t.scale.setScalar(0); return t; });
   CV.core = new T.Mesh(new T.SphereGeometry(1, 48, 24), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, fog: false, toneMapped: false }));
   CV.core.position.copy(CP); CV.core.scale.setScalar(.01); W.api.scene().add(CV.core);
 });
@@ -113,21 +113,22 @@ const converge = api => {
   const labs = [];
   CV.tok.forEach((t, i) => { const z = PIECE_AT[i][1], h = home(i); gsap.killTweensOf([t.position, t.scale, t.rotation]);
     t.position.set(z.x, 1, z.z); t.scale.setScalar(0); t.rotation.set(0, 0, 0); t.visible = true;
-    const lb = api.label(`<b>${i + 1}</b>${PIECE_AT[i][0]}`, [z.x, 6, z.z], PIECE_AT[i][2] === 'azul' ? 'sj' : 'sa'); labs.push(lb);
+    let lb = null;
     const tl = gsap.timeline({ delay: REDUCE ? 0 : .3 + i * .12 });
     tl.to(t.scale, { x: 1, y: 1, z: 1, duration: .7, ease: 'back.out(2)' }, 0).to(t.position, { y: 7, duration: .9, ease: 'power2.out' }, 0)
       .to(t.position, { x: h.x, y: h.y, z: h.z, duration: 1.6, ease: 'power2.inOut' }, 1.3).to(t.rotation, { y: Math.PI * 2, duration: 2.4, ease: 'power1.inOut' }, 1.2)
-      .to(lb.position, { x: h.x, y: h.y + 3.6, z: h.z, duration: 1.6, ease: 'power2.inOut' }, 1.3)
-      .to(t.position, { x: CP.x, y: CP.y, z: CP.z, duration: 1, ease: 'power3.in' }, 3.6 - i * .12).to(t.scale, { x: .2, y: .2, z: .2, duration: 1, ease: 'power3.in' }, 3.6 - i * .12)
-      .to(lb.position, { x: CP.x, y: CP.y, z: CP.z, duration: .9, ease: 'power3.in' }, 3.6 - i * .12).add(() => lb.element.classList.remove('on'), 4.1 - i * .12)
-      .add(() => { t.visible = false; }, 4.6 - i * .12);
+      // el nombre aparece cuando la pieza ya está en el anillo, sin encimarse con las demás
+      .add(() => { lb = api.label(`<b>${i + 1}</b>${PIECE_AT[i][0]}`, [h.x, h.y + 3.4, h.z], PIECE_AT[i][2] === 'azul' ? 'sj' : 'sa'); }, 2.9)
+      .to(t.position, { x: CP.x, y: CP.y, z: CP.z, duration: 1, ease: 'power3.in' }, 4.4 - i * .1).to(t.scale, { x: .2, y: .2, z: .2, duration: 1, ease: 'power3.in' }, 4.4 - i * .1)
+      .add(() => lb && lb.element.classList.remove('on'), 4.4 - i * .1)
+      .add(() => { t.visible = false; }, 5.4 - i * .1);
     if (REDUCE) tl.progress(1);
   });
   api.later(() => api.reframe({ cam: [V3(CP.x, CP.y + 8, CP.z + 46), CP.clone(), [[CP.x - 16, CP.y - 9, CP.z - 3], [CP.x + 16, CP.y + 9, CP.z + 3]]] }, 2.8), REDUCE ? 0 : 1300);
   // el impacto: un destello que crece desde el centro
-  gsap.to(CV.core.material, { opacity: 1, duration: .25, delay: REDUCE ? 0 : 4.45 });
-  gsap.to(CV.core.scale, { x: 40, y: 40, z: 40, duration: 1.1, delay: REDUCE ? 0 : 4.5, ease: 'expo.in' });
-  if (window.__dir > 0 && !REDUCE) api.later(() => window.__flashNext && window.__flashNext(), 4750);
+  gsap.to(CV.core.material, { opacity: 1, duration: .25, delay: REDUCE ? 0 : 5.45 });
+  gsap.to(CV.core.scale, { x: 40, y: 40, z: 40, duration: 1.1, delay: REDUCE ? 0 : 5.5, ease: 'expo.in' });
+  if (window.__dir > 0 && !REDUCE) api.later(() => window.__flashNext && window.__flashNext(), 5750);
 };
 const s42 = {
   n: 42, ch: CH, mode: '3d', zone: ['personas', 'semana', 'mapas', 'regreso', 'salon', 'platos', 'estrellas', 'dias', 'conv'], title: 'Las seis piezas juntas', data: ['Las_Piezas'], flashOut: true,
