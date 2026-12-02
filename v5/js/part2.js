@@ -355,14 +355,16 @@ function hundred(cr, cx, k, mat0) {
   setTimeout(() => cr.morph(i => i < k ? { ...g(i), z: RZ.z - 7.5 + Math.floor(i / 5) * .8, x: cx - 1.6 + (i % 5) * .8, s: 1.1, hop: 1.2 } : { s: .55, y: 0 }, 1.4, .6), REDUCE ? 0 : 2400);
 }
 const s32 = {
-  n: 32, ch: 'Pieza 4. El regreso', mode: '3d', zone: 'regreso', title: 'De cada 100 clientes nuevos, regresan 5 y 7', data: ['Clientes_SevenRooms'],
+  n: 32, ch: 'Pieza 4. El regreso', mode: '3d', zone: 'regreso', title: 'De cada 100 clientes nuevos, regresan 5 y 7', data: ['Clientes_SevenRooms', '8_Historia'],
   src: 'Fuente: SevenRooms; Toast (Q1 2026, EE. UU.). 8_Historia, filas 94-98 y 123-126.',
   steps: [
     { cam: [V3(RZ.x, 22, RZ.z + 34), V3(RZ.x, 1.5, RZ.z - 2), [[RZ.x - 22, 0, RZ.z - 9], [RZ.x + 22, 4, RZ.z + 7]]], mcam: V3(RZ.x, 30, RZ.z + 30),
       lob: [RZ.x + 26, RZ.z + 6, -Math.PI * .7, 1.5],
-      kicker: 'De cada 100 clientes nuevos', num: '5 y 7', txt: 'regresan a San Jerónimo y a Satélite.', sub: 'Primera visita del 28 de agosto al 30 de septiembre (623 y 739 clientes) que volvieron antes del 31 de octubre. Es un piso; a 90 días aún no se puede medir.',
-      note: 'De cada 100 clientes nuevos regresan 5 en San Jerónimo y 7 en Satélite. Medimos a quien vino por primera vez del 28 de agosto al 30 de septiembre, 623 y 739 clientes, y volvió antes del 31 de octubre. La medición es un piso y todavía no alcanza para 90 días.',
-      enter() { RG.m.morph(() => ({ s: 0 }), .4, 0); hundred(RG.a, RZ.x - 12, 5); hundred(RG.b, RZ.x + 12, 7); [RG.ga, RG.gb].forEach(c => c.morph(() => ({ s: 0 }), .3, 0)); } }
+      kicker: 'De cada 100 clientes nuevos', num: '5 y 7', txt: 'regresan a San Jerónimo y a Satélite.', sub: 'En el mercado regresan por su cuenta 7 de cada 100 (Toast, restaurantes de EE. UU., primer trimestre de 2026). Asadito: primera visita del 28 de agosto al 30 de septiembre (623 y 739 clientes) y regreso antes del 31 de octubre. Es un piso.',
+      note: 'De cada 100 clientes nuevos regresan 5 en San Jerónimo y 7 en Satélite. En medio está el mercado: en los restaurantes que mide Toast en Estados Unidos, el regreso natural es de 7 de cada 100. Satélite está en el promedio y San Jerónimo, abajo. Medimos a quien vino por primera vez del 28 de agosto al 30 de septiembre, 623 y 739 clientes, y volvió antes del 31 de octubre. Es un piso y todavía no alcanza para 90 días.',
+      enter(api) { hundred(RG.a, RZ.x - 12, 5); hundred(RG.m, RZ.x, 7); hundred(RG.b, RZ.x + 12, 7); [RG.ga, RG.gb].forEach(c => c.morph(() => ({ s: 0 }), .3, 0));
+        [['San Jerónimo', -12, 'sj'], ['Mercado (Toast, EE. UU.)', 0, ''], ['Satélite', 12, 'sa']].forEach(([t, dx, c]) => api.label(t, [RZ.x + dx, .3, RZ.z + 7.2], 'ground axis ' + c));
+        api.later(() => [[5, -12, 'sj'], [7, 0, ''], [7, 12, 'sa']].forEach(([n, dx, c]) => api.label(`<b>${n}</b>regresan`, [RZ.x + dx, 3, RZ.z - 7], c)), REDUCE ? 0 : 3600); } }
   ],
 };
 const s33 = {
@@ -433,7 +435,7 @@ const s36 = {
 const s37 = {
   n: 37, ch: 'Pieza 6. Alcance y ocasiones', mode: '2d', title: 'La gente llega por pasar, no por un anuncio', data: ['Encuestas_Agencia'],
   src: 'Fuente: encuesta en mesa de la agencia (Encuestas_Resumen), 164 respuestas con canal al 31 de octubre.',
-  steps: [{ note: 'Cómo nos encuentra la gente: 53% entró al pasar, 20% por recomendación y 16% ya era cliente. El resto, 11%, todavía no lo podemos leer con precisión: las herramientas que tenemos, SevenRooms, las encuestas y demás, aún se están puliendo para darnos mejor detalle. La ubicación trae a más de la mitad. Para repasar, no para decir en voz alta salvo que pregunten: hay una paradoja. Si 20% llega porque alguien se lo recomendó, a la gente le gusta Asadito, pero casi nadie regresa. Hipótesis: recomiendan porque les gustó, pero no tienen una razón propia para volver; sin algo que invite a regresar, cada baja de clientes nuevos se siente completa.' }],
+  steps: [{ note: 'Cómo nos encuentra la gente: 53% entró al pasar, 20% por recomendación y 16% ya era cliente. El resto, 11%, todavía no lo podemos leer con precisión: las herramientas que tenemos, SevenRooms, las encuestas y demás, aún se están puliendo para darnos mejor detalle. La ubicación trae a más de la mitad, y la recomendación trae más de 4 veces lo que trae el anuncio en Facebook e Instagram: 32 personas contra 7. Para repasar, no para decir en voz alta salvo que pregunten: hay una paradoja. Si 20% llega porque alguien se lo recomendó, a la gente le gusta Asadito, pero casi nadie regresa. Hipótesis: recomiendan porque les gustó, pero no tienen una razón propia para volver; sin algo que invite a regresar, cada baja de clientes nuevos se siente completa.' }],
   build() {
     const e = D.encuesta, T = e.Total, pc = v => Math.round(v / T * 100);
     const rows = [['Los vi al pasar y entré', pc(e['Los vi mientras caminaba y entré'])], ['Me lo recomendaron', pc(e['Recomendación de alguien'])], ['Ya era cliente', pc(e['Ya los conocía / Soy cliente'])]];
@@ -442,7 +444,7 @@ const s37 = {
       <p class="rv lede">¿Cómo nos conociste? Encuesta en mesa al 31 de octubre (164 respuestas con canal).</p>
       <div class="cn-w"><div class="cn-g">${rows.map(([n, v], i) => `<div class="cn rv"><span>${n}</span><i style="--w:${v}%" class="${i ? '' : 'on'}"></i><b data-count="${v}" data-suf="%">${v}%</b></div>`).join('')}
         <div class="cn rest rv"><span>El resto</span><i style="--w:${rest}%"></i><b>${rest}%</b><p>Está en proceso de ser más preciso: las herramientas tecnológicas que tenemos, SevenRooms, encuestas y demás, aún se están puliendo para darnos mejor detalle de datos.</p></div></div>
-      <p class="bignote rv">La ubicación trae a más de la mitad de la gente; la recomendación, a 1&nbsp;de cada&nbsp;5.</p></div>`);
+      <p class="bignote rv">La ubicación trae a más de la mitad de la gente; la recomendación trae 4&nbsp;veces más que el anuncio.</p></div>`);
     return { el: p, enter() { reveal(p); countAll(p, .6); if (!REDUCE) gsap.fromTo($$('.cn i', p), { scaleX: 0 }, { scaleX: 1, transformOrigin: 'left', duration: 1.2, delay: i => .6 + i * .12, ease: 'expo.out' }); } };
   },
 };
