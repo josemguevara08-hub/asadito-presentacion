@@ -273,9 +273,10 @@ W.zone('personas', async () => {
   const [mi, en, fa] = await Promise.all(['miguel', 'enrique', 'familia'].map(n => W.model(n)));
   [mi, en, fa].forEach(o => { if (!o) return; o.scale.setScalar(PS); o.position.set(PZ.x, .55, PZ.z); o.visible = false; scene.add(o); });
   PERS = { mi, en, fa, ring, disk };
-  W.OBST.push(() => { const o = [mi, en, fa].find(x => x && x.visible); return o ? new TT.Box3().setFromObject(o) : null; });
+  W.HOOKS.personas = { both() { appear(PERS.fa, false); appear(PERS.mi, true, -1.6); appear(PERS.en, true, 1.6); } };
+  W.OBST.push(() => { const v = [mi, en, fa].filter(x => x && x.visible); if (!v.length) return null; const b = new TT.Box3(); v.forEach(o => b.expandByObject(o)); return b; });
 });
-function appear(o, on) { if (!o) return; if (on) { o.visible = true; gsap.fromTo(o.scale, { x: PS * .001, y: PS * .001, z: PS * .001 }, { x: PS, y: PS, z: PS, duration: 1.1, ease: 'back.out(1.4)' }); gsap.fromTo(o.rotation, { y: -1.2 }, { y: 0, duration: 1.6, ease: 'expo.out' }); } else gsap.to(o.scale, { x: PS * .001, y: PS * .001, z: PS * .001, duration: .4, onComplete: () => o.visible = false }); }
+function appear(o, on, dx = 0) { if (!o) return; if (on) { o.position.x = PZ.x + dx; o.visible = true; gsap.fromTo(o.scale, { x: PS * .001, y: PS * .001, z: PS * .001 }, { x: PS, y: PS, z: PS, duration: 1.1, ease: 'back.out(1.4)' }); gsap.fromTo(o.rotation, { y: -1.2 }, { y: 0, duration: 1.6, ease: 'expo.out' }); } else gsap.to(o.scale, { x: PS * .001, y: PS * .001, z: PS * .001, duration: .4, onComplete: () => o.visible = false }); }
 // el anillo sube por la figura y va encendiendo las llamadas a su altura
 function scan(items, height = 1.8) {
   const { ring, disk } = PERS; if (!ring) return;

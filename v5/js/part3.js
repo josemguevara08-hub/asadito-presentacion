@@ -1,0 +1,169 @@
+/* Parte III: el problema a profundidad (diapositivas 41 a 55), recorrido conectado por la maqueta. */
+import { D, SJ, SA, C, $, $$, page, reveal, REDUCE } from './paper.js';
+import * as W from './world.js';
+const V3 = W.V3;
+const tpl = (p, html) => { p.innerHTML = html; return p; };
+const CH = 'Parte III. El problema a profundidad', Q = n => `Pregunta ${n} de 12`;
+
+/* lugares de la maqueta que ya conocemos */
+const Z = { personas: V3(-62, 0, 34), semana: V3(128, 0, -48), sj: V3(-58, 0, -78), sa: V3(-4, 0, -78), regreso: V3(70, 0, 52), salon: V3(8, 0, 64), platos: V3(-28, 0, 66), estrellas: V3(150, 0, 14), casa: V3(0, 0, 0) };
+
+/* ---------- salón: mesas de entre semana y de fin de semana ---------- */
+const SL = {};
+W.zone('salon', () => {
+  const { mesh, rbox, M, T } = W.api, c = Z.salon;
+  mesh(rbox(34, .25, 20, .5), M.clay2, c.x, .12, c.z);
+  const fig = new W.Crowd(60, M.azul), fig2 = new W.Crowd(60, M.cobre);
+  const tables = [], seats = [];
+  const table = (x, z, n, side) => { const t = mesh(new T.CylinderGeometry(.9, .9, .12, 40), M.loza, x, 1.05, z); mesh(new T.CylinderGeometry(.12, .2, .95, 16), M.arena, x, .5, z); tables.push(t);
+    for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2; seats.push({ side, x: x + Math.cos(a) * 1.35, z: z + Math.sin(a) * 1.35, r: -a - Math.PI / 2 }); } };
+  // lunes a jueves: mesas de 1 o 2
+  [[1, -1], [2, -1], [1, -1], [2, -1], [2, -1], [1, -1], [2, -1], [1, -1]].forEach(([n], i) => table(c.x - 13 + (i % 4) * 3.2, c.z - 4 + Math.floor(i / 4) * 5, n, 0));
+  // sábado y domingo: grupos de 3 a 6
+  [3, 4, 5, 6, 4, 3].forEach((n, i) => table(c.x + 4 + (i % 3) * 4.2, c.z - 4 + Math.floor(i / 3) * 5, n, 1));
+  const a = seats.filter(s => !s.side), b = seats.filter(s => s.side);
+  fig.cur.forEach((p, i) => Object.assign(p, a[i] || { x: c.x, z: c.z }, { s: 0, y: 0 })); fig2.cur.forEach((p, i) => Object.assign(p, b[i] || { x: c.x, z: c.z }, { s: 0, y: 0 }));
+  Object.assign(SL, { fig, fig2, na: a.length, nb: b.length });
+});
+const seatUp = () => { SL.fig.morph(i => ({ s: i < SL.na ? 1 : 0, hop: .5 }), .9, .8); SL.fig2.morph(i => ({ s: i < SL.nb ? 1 : 0, hop: .5 }), .9, .8, i => .4 + Math.random() * .8); };
+
+/* ---------- platos: lo que se vende y lo que no ---------- */
+const PL = {};
+W.zone('platos', () => {
+  const { mesh, rbox, M, T } = W.api, c = Z.platos, plate = W.lathePlate();
+  mesh(rbox(30, .25, 18, .5), M.clay2, c.x, .12, c.z);
+  PL.row = Array.from({ length: 10 }, (_, i) => { const p = mesh(plate, i < 3 ? M.azul : M.loza, c.x - 9 + i * 2, .3, c.z - 4); p.scale.setScalar(0); return p; });
+  const stack = (x, z, n, m) => Array.from({ length: n }, (_, j) => { const p = mesh(plate, m, x, .3 + j * .16, z); p.scale.setScalar(0); return p; });
+  // en pesos (abril a septiembre): una pieza de la pila son $20 mil
+  PL.stacks = [['Menú Ejecutivo', 393, -9, M.azul], ['Pescado a la talla', 224, -5, M.azul], ['Rib eye angus', 35, 3, M.clay], ['Ceviche guerrerense', 11, 7, M.clay]].map(([n, v, dx, m]) => ({ n, v, x: c.x + dx, z: c.z + 4, ps: stack(c.x + dx, c.z + 4, Math.max(1, Math.round(v / 20)), m) }));
+  const card = (img, x, z, cls) => { const g = new T.Group(); g.position.set(x, 0, z); W.api.scene().add(g);
+    const face = new T.MeshStandardMaterial({ map: img ? W.texFrom(`../img/${img}.webp`) : null, color: img ? 0xffffff : 0xF1E6D8, roughness: .95 });
+    const cd = new T.Mesh(rbox(3, 2.25, .08, .05, 2), [M.clay, M.clay, M.clay, M.clay, face, M.clay]); cd.position.y = 1.5; cd.castShadow = true; g.add(cd); g.scale.setScalar(0); return g; };
+  PL.cards = [['pescado_talla', -10], ['tostada_atun', -6.5], ['coctel_acapulco', -3], [null, 3.5], ['pescado_zarandeado', 7], ['pescado_talla', 10.5]].map(([img, dx]) => card(img, c.x + dx, c.z - 1));
+});
+const hidePl = () => { PL.row && PL.row.forEach(p => gsap.to(p.scale, { x: 0, y: 0, z: 0, duration: .3 })); PL.stacks && PL.stacks.forEach(s => s.ps.forEach(p => gsap.to(p.scale, { x: 0, y: 0, z: 0, duration: .3 }))); PL.cards && PL.cards.forEach(g => gsap.to(g.scale, { x: 0, y: 0, z: 0, duration: .3 })); };
+
+/* ---------- estrellas de Google ---------- */
+const ST = {};
+W.zone('estrellas', () => {
+  const { mesh, rbox, M, T } = W.api, c = Z.estrellas;
+  mesh(rbox(30, .25, 16, .5), M.clay2, c.x, .12, c.z);
+  const sh = new T.Shape(); for (let i = 0; i < 10; i++) { const r = i % 2 ? .45 : 1, a = i / 10 * Math.PI * 2 - Math.PI / 2; i ? sh.lineTo(Math.cos(a) * r, Math.sin(a) * r) : sh.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
+  const geo = new T.ExtrudeGeometry(sh, { depth: .35, bevelEnabled: true, bevelThickness: .08, bevelSize: .08, bevelSegments: 4, curveSegments: 4 }); geo.center();
+  ST.rows = [[SJ, D.google[SJ].calif, M.azul, -3], [SA, D.google[SA].calif, M.cobre, 3]].map(([n, v, m, dz]) => Array.from({ length: 5 }, (_, i) => {
+    const s = mesh(geo, i + 1 <= Math.floor(v) ? m : M.clay, c.x - 8 + i * 2.6, 1.6, c.z + dz); s.rotation.y = 0; s.scale.setScalar(0);
+    if (i === 4) { const frac = v - 4; s.material = M.clay; const s2 = mesh(geo, m, s.position.x, 1.6, s.position.z + .02); s2.scale.set(0, 0, 0); s2.userData.frac = frac; s.userData.part = s2; }
+    return s; }));
+  ST.words = ['Sabor', 'Porción', 'Servicio'];
+});
+
+/* ---------- 30, 60 y 90 días ---------- */
+const DY = {};
+W.zone('dias', () => {
+  const { mesh, rbox, M, T } = W.api, c = V3(Z.regreso.x, 0, Z.regreso.z + 22);
+  DY.posts = [30, 60, 90].map((d, i) => { const p = mesh(rbox(.5, 4, .5, .1), i ? M.clay : M.azul, c.x - 12 + i * 12, 2.2, c.z); p.scale.y = .001; return { d, p }; });
+  DY.c = c;
+});
+
+/* ---------- utilidades de esta parte ---------- */
+const cam3 = (zone, off, tgt, box, extra = {}) => ({ cam: [Z[zone].clone().add(off), Z[zone].clone().add(tgt), box.map(b => [Z[zone].x + b[0], b[1], Z[zone].z + b[2]])], ...extra });
+const ME = W.api;
+
+/* ============ 41: portada de la Parte III, sobre la maqueta completa ============ */
+const s41 = {
+  n: 41, ch: CH, mode: '3d', zone: ['personas', 'semana', 'mapas', 'regreso', 'salon', 'platos', 'estrellas', 'dias'], title: 'Parte III. El problema a profundidad',
+  steps: [{ ...cam3('casa', V3(-20, 110, 150), V3(30, 0, -10), [[-90, 0, -95], [170, 6, 75]]), lob: [6, 18, -Math.PI / 2, 3.4],
+    kicker: 'Parte III', txt: 'El problema a profundidad.', sub: 'Ya vimos de dónde viene. Ahora lo exploramos a fondo, recorriendo la misma maqueta.',
+    note: 'Tercera parte: el problema a profundidad. Ya vimos de dónde viene; ahora lo recorremos en la misma maqueta, conectando cada pieza con las doce preguntas del equipo de Marketing.' }],
+};
+
+/* ============ 42: un problema que cubre las seis piezas ============ */
+const PIECE_AT = [['1. La meta y el flujo', Z.semana, 'a'], ['2. La competencia', Z.sj, 'a'], ['3. Cliente real', Z.personas, 'a'], ['4. El regreso', Z.regreso, 'b'], ['5. La voz del cliente', Z.estrellas, 'b'], ['6. Alcance y ocasiones', Z.sa, 'a']];
+const s42 = {
+  n: 42, ch: CH, mode: '3d', zone: ['personas', 'semana', 'mapas', 'regreso', 'salon', 'platos', 'estrellas', 'dias'], title: 'Un problema que cubre las seis piezas', data: ['Las_Piezas'],
+  src: 'Teorías construidas solo con las seis piezas; sin teorías nuevas. Detalle en Las_Piezas.',
+  steps: [{ ...cam3('casa', V3(0, 130, 120), V3(30, 0, -12), [[-90, 0, -95], [170, 6, 75]]), lob: [6, 18, -Math.PI / 2, 3.4],
+    kicker: 'Un problema que cubre las seis piezas', txt: 'A. Entre semana, Asadito no es la opción de todos los días. B. Quien viene una vez casi no vuelve.', sub: 'Si entre semana viene poca gente y casi nadie regresa, la venta depende de gente nueva cada mes. Por eso la meta no se alcanza aunque el fin de semana llene.',
+    note: 'El problema tiene dos mitades y entre las dos cubren las seis piezas, que ya están en la maqueta. A, entre semana Asadito no es la opción de todos los días: la sostienen la meta y el flujo de la semana, la competencia, el cliente real y el alcance. B, quien viene una vez casi no vuelve: la sostienen el regreso y la voz del cliente. Juntas explican por qué la meta no se alcanza aunque el fin de semana llene.',
+    enter(api) { PIECE_AT.forEach(([t, p, h]) => api.label(`<b>${h.toUpperCase()}</b>${t}`, [p.x, 9, p.z], h === 'a' ? 'sj zl' : 'sa zl')); } }],
+};
+
+/* ============ 43 a 54: las doce preguntas, cada una en su lugar de la maqueta ============ */
+const qs = (n, ref, zone, cam, txt, sub, note, enter, extra = {}) => ({ n: ref, ch: CH, mode: '3d', zone, title: `${n}. ${txt}`, data: ['Las_Piezas'], src: 'Detalle de cada respuesta y su fuente: Las_Piezas (cifras abril a octubre en 8_Historia).', ...extra,
+  steps: [{ ...cam, kicker: `${Q(n)}. ${extra.q}`, txt, sub, note, enter }] });
+
+const s43 = qs(1, 43, 'salon', cam3('salon', V3(-4, 18, 26), V3(0, 1, 0), [[-15, 0, -6], [15, 3, 7]], { lob: [Z.salon.x + 17, Z.salon.z + 8, -Math.PI * .7, 1.4] }),
+  'Entre semana, mesas de 1 o 2 sin reserva; el fin de semana, grupos.', 'De lunes a jueves, 69% y 67% de las mesas son de 1 o 2 personas, y 96% y 98% llegan sin reservar. El sábado y el domingo, 55% y 51% son de 3 o más.',
+  'Primera pregunta: quién es el cliente real. Entre semana, mesas de 1 o 2 personas que llegan sin reserva: 69% y 67% de las mesas, y 96% y 98% sin reservar. El fin de semana, grupos: 55% y 51% de las mesas son de 3 o más. A la izquierda, lunes a jueves; a la derecha, sábado y domingo.',
+  api => { seatUp(); api.label('Lunes a jueves', [Z.salon.x - 8.2, .3, Z.salon.z + 7], 'ground'); api.label('Sábado y domingo', [Z.salon.x + 8.2, .3, Z.salon.z + 7], 'ground'); }, { q: '¿Quién es el cliente real?' });
+
+const s44 = qs(2, 44, 'personas', cam3('personas', V3(0, 6, 17), V3(0, 2.8, 0), [[-3.4, 0, -1.2], [3.4, 6, 1.2]], { lob: [Z.personas.x + 5.5, Z.personas.z + 4, -Math.PI * .8, 1] }),
+  'Sí en el patrón. No sabemos la edad ni el oficio de quien come.', 'Miguel se parece a las mesas de 1 o 2 entre semana; Enrique, a los grupos del fin de semana. Los datos describen mesas y días, no personas.',
+  'Segunda: si se parece a Miguel y a Enrique. Sí en el patrón: Miguel se parece a las mesas de 1 o 2 entre semana y Enrique a los grupos del fin de semana. Pero no sabemos la edad ni el oficio de quien come: los datos describen mesas y días, no personas.',
+  api => { W.HOOKS.personas && W.HOOKS.personas.both(); api.label('<b>Sí</b>en el patrón', [Z.personas.x - 1.6, 6.8, Z.personas.z], 'sj'); api.label('<b>Sí</b>en el patrón', [Z.personas.x + 1.6, 6.8, Z.personas.z], 'sa'); }, { q: '¿Se parece a Miguel y a Enrique?' });
+
+const s45 = qs(3, 45, 'regreso', cam3('regreso', V3(0, 20, 32), V3(0, 1.5, -4), [[-24, 0, -14], [24, 5, 8]], { lob: [Z.regreso.x + 27, Z.regreso.z + 4, -Math.PI * .7, 1.4] }),
+  'No hay domicilio registrado. 53% entró al pasar.', 'La encuesta en mesa dice que más de la mitad nos encontró caminando. En San Jerónimo hay 7 empleadores de más de 250 personas a menos de 600 m.',
+  'Tercera: de qué zona viene. No hay domicilio registrado de los clientes. Lo que sí sabemos: 53% de la encuesta entró al pasar, y en San Jerónimo hay 7 empleadores de más de 250 personas a menos de 600 metros. En la maqueta, de cada 100 que pasan frente a la puerta, 53 entran.',
+  api => { const R = W.HOOKS.regreso; R && R.passBy(53); api.label('<b>53%</b>entró al pasar', [Z.regreso.x - 10, 4, Z.regreso.z - 9], 'sj'); }, { q: '¿De qué zona viene?' });
+
+const s46 = qs(4, 46, 'semana', cam3('semana', V3(-10, 14, 34), V3(0, 4, 0), [[-18, 0, -1.5], [18, 12, 3]], { lob: [Z.semana.x + 21, Z.semana.z + 6, -Math.PI * .7, 1.4] }),
+  'Sábado y domingo, de 2 a 5. El lunes es el más vacío. Es comida, no cena.', 'La misma gráfica de días de la Pieza 1: el fin de semana carga la venta y el pico es la comida, de 2 a 5 de la tarde.',
+  'Cuarta: qué días y horas se llenan. Sábado y domingo, de 2 a 5 de la tarde. El lunes es el más vacío. Es comida, no cena. Es la misma gráfica que vimos en la Pieza 1.',
+  api => { W.HOOKS.semana && W.HOOKS.semana.show(api, true); }, { q: '¿Qué días y horas se llenan?' });
+
+const s47 = qs(5, 47, 'salon', cam3('salon', V3(10, 12, 20), V3(4, 1, 0), [[-15, 0, -6], [15, 3, 7]], { lob: [Z.salon.x - 17, Z.salon.z + 8, -Math.PI * .3, 1.4] }),
+  '1 o 2 personas entre semana; 3 o más el fin de semana.', 'Mesas de 5 o más en fin de semana: 18% en San Jerónimo y 16% en Satélite.',
+  'Quinta: de qué tamaño son las mesas. De 1 o 2 personas entre semana; de 3 o más el fin de semana. Las mesas de 5 o más en fin de semana son 18% en San Jerónimo y 16% en Satélite.',
+  api => { seatUp(); api.label('<b>69%</b>de 1 o 2', [Z.salon.x - 8.2, 3.6, Z.salon.z - 2], 'sj'); api.label('<b>55%</b>de 3 o más', [Z.salon.x + 8.2, 3.6, Z.salon.z - 2], 'sj'); }, { q: '¿De qué tamaño son las mesas?' });
+
+const s48 = qs(6, 48, 'platos', cam3('platos', V3(0, 12, 20), V3(0, .5, -4), [[-11, 0, -6], [11, 2, -2]], { lob: [Z.platos.x + 13, Z.platos.z - 1, -Math.PI * .7, 1.2] }),
+  'Menú Ejecutivo: 3 de cada 10 personas entre semana. Descuentos: 3 a 5% de la venta.', 'Es la comida de Miguel. En pesos pesa poco en la venta total, pero lo pide cerca de 3 de cada 10 personas de lunes a jueves.',
+  'Sexta: qué parte viene del Menú Ejecutivo, de promociones o de la carta. El Menú Ejecutivo lo pide cerca de 3 de cada 10 personas de lunes a jueves. Los descuentos son de 3 a 5% de la venta.',
+  api => { hidePl(); PL.row.forEach((p, i) => gsap.to(p.scale, { x: .9, y: .9, z: .9, duration: .6, delay: .3 + i * .08, ease: 'back.out(2)' })); api.label('<b>3 de cada 10</b>piden el Menú Ejecutivo', [Z.platos.x - 7, 2.2, Z.platos.z - 4], 'sj'); }, { q: '¿Menú Ejecutivo, promociones o carta?' });
+
+const s49 = qs(7, 49, 'platos', cam3('platos', V3(-2, 10, 22), V3(0, 2, 4), [[-11, 0, 3], [9, 8, 5]], { lob: [Z.platos.x + 12, Z.platos.z + 8, -Math.PI * .7, 1.2] }),
+  'Se vende el Menú Ejecutivo y el pescado a la talla; casi no sale el rib eye ni el ceviche guerrerense.', 'San Jerónimo, abril a septiembre, en pesos. Cada plato de la pila son $20 mil. Lo que no se vende sale de los platillos que pudimos cruzar entre la carta y el punto de venta; falta cruzar la carta completa y el costo por platillo.',
+  'Séptima, con el nombre nuevo: qué se vende y qué no se vende. En San Jerónimo, de abril a septiembre, se vende el Menú Ejecutivo, 393 mil pesos, y el pescado a la talla, 224 mil. Entre los platillos que pudimos cruzar entre la carta y el punto de venta, casi no salen el rib eye angus, 40 piezas en seis meses, ni el ceviche guerrerense, 59. En Satélite pasa lo mismo con los ceviches guerrerense y negro, menos de 60 cada uno. Ojo: el punto de venta mezcla platillos con modificadores, así que falta cruzar la carta completa; y el margen necesita el costo por platillo, que hoy no tenemos.',
+  api => { hidePl(); PL.stacks.forEach(({ n, v, x, z, ps }, k) => { ps.forEach((p, j) => gsap.to(p.scale, { x: .9, y: .9, z: .9, duration: .5, delay: .3 + k * .2 + j * .04, ease: 'back.out(2)' })); api.label(`<b>$${v}k</b>${n}`, [x, .6 + ps.length * .16 + 1.2, z], k < 2 ? 'sj' : ''); }); }, { q: '¿Qué se vende y qué no se vende?', data: ['Productos'], src: 'Fuente: ElCheff, pestaña Productos (venta con IVA, abril a septiembre); cruce con Carta_Precios. Rib eye: 40 piezas; ceviche guerrerense: 59.' });
+
+const s50 = qs(8, 50, 'platos', cam3('platos', V3(0, 6, 18), V3(0, 1.6, -1), [[-12, 0, -1.5], [12, 3.2, -.5]], { lob: [Z.platos.x, Z.platos.z + 6, -Math.PI / 2, 1.2] }),
+  'San Jerónimo es casi todo mar; en Satélite pesa más la terrina de lechón.', 'En San Jerónimo, solo 2.4% de los alimentos no es de mar; en Satélite, 11.4%, y su platillo más vendido después del Menú Ejecutivo es la terrina.',
+  'Octava: mariscos o no. San Jerónimo es casi todo mar: solo 2.4% de lo que vende en alimentos no es de mar. En Satélite pesa 11.4%, y el primer lugar después del Menú Ejecutivo es la terrina de lechón, que no tiene foto en la biblioteca.',
+  api => { hidePl(); PL.cards.forEach((g, i) => gsap.to(g.scale, { x: 1, y: 1, z: 1, duration: .9, delay: .3 + i * .1, ease: 'back.out(1.6)' })); api.label('San Jerónimo: casi todo mar', [Z.platos.x - 6.5, 3.6, Z.platos.z - 1], 'sj'); api.label('Satélite: pesa la terrina', [Z.platos.x + 7, 3.6, Z.platos.z - 1], 'sa'); }, { q: '¿Mariscos o no?', data: ['Categorias'] });
+
+const s51 = qs(9, 51, 'dias', { cam: [V3(Z.regreso.x, 14, Z.regreso.z + 46), V3(Z.regreso.x, 2, Z.regreso.z + 22), [[Z.regreso.x - 14, 0, Z.regreso.z + 21], [Z.regreso.x + 14, 5, Z.regreso.z + 23]]], lob: [Z.regreso.x - 17, Z.regreso.z + 26, -Math.PI * .3, 1.2] },
+  'A 30 días, 4% y 6%. A 90 días todavía no se puede medir.', 'SevenRooms se usa desde el 13 de agosto: la ventana de 90 días se podrá leer completa más adelante.',
+  'Novena: cuánto vuelve a 30, 60 y 90 días. A 30 días, 4% en San Jerónimo y 6% en Satélite. A 90 días todavía no se puede medir, porque SevenRooms se usa desde el 13 de agosto.',
+  api => { DY.posts.forEach(({ d, p }, i) => { gsap.killTweensOf(p.scale); p.scale.y = .001; gsap.to(p.scale, { y: 1, duration: 1, delay: .3 + i * .3, ease: 'expo.out' }); api.label(`<b>${d} días</b>${i ? 'aún sin dato' : '4% y 6%'}`, [p.position.x, 5.4, p.position.z], i ? '' : 'sj'); }); }, { q: '¿Cuánto vuelve en 30, 60 y 90 días?', data: ['Clientes_SevenRooms'] });
+
+const s52 = qs(10, 52, 'regreso', cam3('regreso', V3(0, 20, 32), V3(0, 1.5, -2), [[-24, 0, -10], [24, 5, 8]], { lob: [Z.regreso.x + 27, Z.regreso.z + 4, -Math.PI * .7, 1.4] }),
+  'Por canal casi no hay diferencia, y el modelo no encontró un tipo de cliente que regrese más.', 'En San Jerónimo regresa 5% de quien llega sin reservar y 6% de quien reserva por OpenTable. Por motivo de visita no hay registro.',
+  'Décima: quién regresa más. Por canal casi no hay diferencia: en San Jerónimo regresa 5% de quien llega sin reservar y 6% de quien reserva por OpenTable. Y el modelo no encontró un tipo de cliente que regrese más. Por motivo de visita no hay registro.',
+  api => { const R = W.HOOKS.regreso; R && R.channels(); api.label('<b>5%</b>sin reservar', [Z.regreso.x - 12, 4, Z.regreso.z - 6], 'sj'); api.label('<b>6%</b>OpenTable', [Z.regreso.x + 12, 4, Z.regreso.z - 6], 'sj'); }, { q: '¿Quién regresa más?', data: ['Clientes_SevenRooms'] });
+
+const s53 = qs(11, 53, 'estrellas', cam3('estrellas', V3(0, 9, 22), V3(0, 1.6, 0), [[-10, 0, -5], [12, 3, 5]], { lob: [Z.estrellas.x + 15, Z.estrellas.z + 5, -Math.PI * .7, 1.3] }),
+  '4.8 y 4.7. Las opiniones bajas repiten sabor, porción y servicio.', 'A la gente le gusta Asadito; quien se queja casi siempre habla de lo mismo.',
+  'Pregunta once: qué dicen las reseñas. 4.8 en San Jerónimo y 4.7 en Satélite. Las opiniones bajas repiten sabor, porción y servicio.',
+  api => { ST.rows.forEach((row, r) => row.forEach((s, i) => { gsap.to(s.scale, { x: 1, y: 1, z: 1, duration: .7, delay: .3 + r * .3 + i * .1, ease: 'back.out(2)' }); gsap.fromTo(s.rotation, { y: -Math.PI }, { y: 0, duration: 1.2, delay: .3 + r * .3 + i * .1, ease: 'expo.out' }); const pt = s.userData.part; if (pt) gsap.to(pt.scale, { x: pt.userData.frac, y: 1, z: 1, duration: .8, delay: 1.2 + r * .3 }); }));
+    api.label('<b>4.8</b>San Jerónimo', [Z.estrellas.x - 10.8, 1.6, Z.estrellas.z - 3], 'sj'); api.label('<b>4.7</b>Satélite', [Z.estrellas.x - 10.8, 1.6, Z.estrellas.z + 3], 'sa');
+    ['Sabor', 'Porción', 'Servicio'].forEach((w, i) => api.label(w, [Z.estrellas.x + 10, 1.4, Z.estrellas.z - 5 + i * 5], 'big')); }, { q: '¿Qué dicen las reseñas?', data: ['Resenas_Temas'] });
+
+const s54 = qs(12, 54, null, cam3('casa', V3(0, 13, 36), V3(0, 3, 0), [[-17, 0, -6], [17, 6, 6]], { lob: [0, 9, -Math.PI / 2, 3] }),
+  'Las dos, con ajuste y no con un concepto nuevo.', 'El concepto gusta. Lo que falta es una razón para venir un martes y una razón para volver.',
+  'La última: qué sucursal tiene futuro. Las dos, con ajuste y no con un concepto nuevo. El concepto gusta; lo que falta es una razón para venir entre semana y una razón para volver.',
+  api => { api.label('con ajuste', [-11, 7, 1], 'sj'); api.label('con ajuste', [11, 7, 1], 'sa'); }, { q: '¿Qué sucursal tiene futuro?' });
+
+/* ============ 55: el problema, en una frase ============ */
+const s55 = {
+  n: 55, ch: 'El problema', mode: '2d', title: 'El problema',
+  steps: [{ note: 'Una sola frase: el problema. Si la junta se acaba aquí, todos salen sabiendo qué está pasando. Entre semana Asadito no es la opción de todos los días, y quien viene una vez casi no vuelve. Por eso la venta depende de gente nueva cada mes y cualquier baja se siente completa. El concepto gusta: lo que falta es una razón para venir un martes y una razón para volver. Lo que sigue son los próximos pasos para llegar a las soluciones.' }],
+  build() {
+    const p = tpl(page('problema'), `<p class="tag rv">El problema</p><h1 class="rv pb-h">Entre semana, Asadito no es la opción de todos los días, y quien viene una vez casi no vuelve.</h1>
+      <p class="rv pb-l">Por eso la venta depende de gente nueva cada mes, y cualquier baja se siente completa. El concepto gusta: lo que falta es <b>una razón para venir un martes</b> y <b>una razón para volver</b>.</p>
+      <p class="rv lede">Lo que sigue son los próximos pasos para llegar a las soluciones.</p>`);
+    return { el: p, enter() { reveal(p, .2); } };
+  },
+};
+
+export const PART3 = [s41, s42, s43, s44, s45, s46, s47, s48, s49, s50, s51, s52, s53, s54, s55];

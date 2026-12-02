@@ -141,7 +141,7 @@ function drawCallouts() {
 /* ---------- multitudes: personas como figuras ---------- */
 export class Crowd {
   constructor(n, material) {
-    this.n = n; this.mesh = new T.InstancedMesh(FIG, material, n); this.mesh.castShadow = this.mesh.receiveShadow = true;
+    this.n = n; this.mesh = new T.InstancedMesh(FIG, material, n); this.mesh.castShadow = this.mesh.receiveShadow = true; this.mesh.frustumCulled = false;
     this.mesh.instanceMatrix.setUsage(T.DynamicDrawUsage); scene.add(this.mesh);
     this.cur = Array.from({ length: n }, () => ({ x: 0, y: 0, z: 0, s: 0, r: 0 })); this.from = null; this.to = null; this.d = new Float32Array(n); this.t = { v: 1 };
     this.o = new T.Object3D(); this.write(); CROWDS.push(this);
@@ -301,7 +301,7 @@ export function model(name) {
 /* ---------- zonas: cada parte de la maqueta se construye la primera vez que se visita ---------- */
 const ZONES = {}, BUILT = {};
 export function zone(name, build) { ZONES[name] = build; }
-async function ensure(name) { if (!name || BUILT[name]) return BUILT[name]; BUILT[name] = (async () => ZONES[name] && ZONES[name]())(); return BUILT[name]; }
+async function ensure(name) { if (Array.isArray(name)) return Promise.all(name.map(ensure)); if (!name || BUILT[name]) return BUILT[name]; BUILT[name] = (async () => ZONES[name] && ZONES[name]())(); return BUILT[name]; }
 
 /* ---------- cámara: vuelos, órbita y el paso desde el papel ---------- */
 let curBeat = null, flying = null, orbit = null, running = false, wantRun = false;
@@ -319,7 +319,7 @@ export async function show(b, { fromPaper = false, instant = false } = {}) {
   if (fromPaper || first) { cam.position.copy(overhead(t1)); camT.t.copy(t1); OFF.x = f.off.x * .0; OFF.y = 0; }
   const p0 = cam.position.clone(), t0 = camT.t.clone();
   gsap.to(OFF, { x: f.off.x, y: f.off.y, duration: instant || REDUCE ? 0 : 1.8, ease: 'power2.inOut' });
-  orbit = null;
+  orbit = null; if (!b.dance && lobS.dance) gsap.to(lobS, { dance: 0, duration: .4 });
   start();
   if (instant || REDUCE) { camT.p.copy(p1); camT.t.copy(t1); cam.position.copy(p1); b.enter && b.enter(api); moveLob(b, true); return; }
   const dist = p0.distanceTo(p1), lift = fromPaper ? 0 : Math.min(28, 4 + dist * .22);
@@ -364,11 +364,14 @@ function loop(now) {
   }
   cam.setViewOffset(innerWidth, innerHeight, OFF.x, OFF.y, innerWidth, innerHeight); cam.updateProjectionMatrix();
   cam.lookAt(camT.t); cam.updateMatrixWorld();
+  // la niebla se aleja con la cámara: de lejos la maqueta se sigue viendo clara
+  const dd = cam.position.distanceTo(camT.t); scene.fog.near = dd + 70; scene.fog.far = dd + 300;
   lobLoop(t); CROWDS.forEach(c => c.step(t)); TICKS.forEach(f => f(t));
   composer.render(); labelR.render(scene, cam); declutter(); drawCallouts();
   requestAnimationFrame(loop);
 }
 export const TICKS = [];
+export const HOOKS = {};
 export const dbg = () => ({ cam: cam.position.toArray().map(v => +v.toFixed(1)), t: camT.t.toArray().map(v => +v.toFixed(1)), flying: !!flying, k: flying && flying.o.t, cur: curBeat && curBeat.slide.n, running, wantRun });
 export const api = { label, callout, showCallout, setCalloutCenter, model, mesh, rbox, M, T, V3, scene: () => scene, cam: () => cam, lobster };
 

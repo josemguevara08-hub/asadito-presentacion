@@ -85,7 +85,7 @@ function go(i, instant) {
 function broadcast() {
   if (!bc || PRESENTER) return;
   const b = BEATS[cur], n = BEATS[cur + 1];
-  bc.postMessage({ t: 'state', i: cur, total: BEATS.length, ref: b.slide.n, pos: `${b.si + 1} de ${SLIDES.length}`, title: b.title || b.slide.title, note: b.note || '', ch: b.slide.ch, next: n ? (n.title || n.slide.title) : 'Fin' });
+  bc.postMessage({ t: 'state', i: cur, total: BEATS.length, ref: b.ref || b.slide.n, pos: `${b.si + 1} de ${SLIDES.length}`, title: b.title || b.slide.title, note: b.note || '', ch: b.slide.ch, next: n ? (n.title || n.slide.title) : 'Fin' });
 }
 
 /* ---------- presentador ---------- */
