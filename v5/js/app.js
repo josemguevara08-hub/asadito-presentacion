@@ -29,14 +29,14 @@ function chrome(b) {
   history.replaceState && history.replaceState(null, '', '#m' + (cur + 1));
 }
 function caption3d(b) {
-  const els = ['#capKicker', '#capQ', '#capNum', '#capTxt', '#capSub'].map(s => $(s)); gsap.killTweensOf(els); gsap.killTweensOf('#capTxt .w');
-  $('#capKicker').textContent = b.kicker || ''; $('#capQ').textContent = b.q || ''; $('#capNum').textContent = b.num || ''; $('#capSub').textContent = b.sub || '';
+  const els = ['#capKicker', '#capQ', '#capNum', '#capTxt', '#capSub', '#capLeg'].map(s => $(s)); gsap.killTweensOf(els); gsap.killTweensOf('#capTxt .w');
+  $('#capKicker').textContent = b.kicker || ''; $('#capQ').textContent = b.q || ''; $('#capNum').textContent = b.num || ''; $('#capSub').textContent = b.sub || ''; $('#capLeg').innerHTML = b.legend || '';
   $('#capTxt').innerHTML = (b.txt || '').split(' ').map(w => `<span class="w">${w} </span>`).join('');
   gsap.set(els, { opacity: 1, y: 0 });
   if (REDUCE) return;
   gsap.fromTo([$('#capKicker'), $('#capQ'), $('#capNum')], { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1, delay: .45, stagger: .08, ease: 'expo.out' });
   gsap.fromTo('#capTxt .w', { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: .8, delay: .6, stagger: .035, ease: 'expo.out' });
-  gsap.fromTo('#capSub', { opacity: 0 }, { opacity: 1, duration: .8, delay: 1.1 });
+  gsap.fromTo(['#capSub', '#capLeg'], { opacity: 0 }, { opacity: 1, duration: .8, delay: 1.1 });
 }
 
 async function mount2d(b, dir, fromMode) {

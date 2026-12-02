@@ -72,10 +72,15 @@ W.HOOKS.semana = { show(api, hl) {
       const { bars, sj, sa } = SEM; if (!bars) return;
       bars.forEach((b, n) => { const h = b.userData.h, i = Math.floor(n / 3); gsap.killTweensOf([b.scale, b.position]); b.visible = true; b.scale.y = .001; b.position.y = .25;
         gsap.to(b.scale, { y: h, duration: 1.3, delay: .2 + i * .1 + (n % 3) * .05, ease: 'expo.out' }); gsap.to(b.position, { y: .25 + h / 2, duration: 1.3, delay: .2 + i * .1 + (n % 3) * .05, ease: 'expo.out' }); });
-      D.dias.forEach((d, i) => api.label(d, [SZ.x - 3 * SDX + i * SDX, .3, SZ.z + 3.2], 'ground'));
-      [[5, sj[5], 'sj', -1], [5, sa[5], 'sa', 0], [5, MKT[5], '', 1], [0, sj[0], 'sj', -1], [0, MKT[0], '', 1]].forEach(([i, v, cls, j]) => api.label(`<b>${v.toFixed(0)}%</b>`, [SZ.x - 3 * SDX + i * SDX + j * 1.4, .25 + v * SH + 1.2, SZ.z], cls + ' small'));
-    
-      if (hl) { api.label('<b>de 2 a 5 pm</b>sábado y domingo', [SZ.x + 3 * SDX - 2.6, .25 + 26 * SH + 2.6, SZ.z], 'sj'); }
+      D.dias.forEach((d, i) => api.label(d, [SZ.x - 3 * SDX + i * SDX, .3, SZ.z + 3.2], 'ground axis'));
+      const top = (i, j) => V3(SZ.x - 3 * SDX + i * SDX + j * 1.4, .25 + bars[i * 3 + j + 1].userData.h + .1, SZ.z);
+      if (hl === 'q4') {
+        // cada cifra con su flecha y lo que significa
+        api.setCalloutCenter(V3(SZ.x, 3, SZ.z));
+        [[0, -1, 'sj', `<b>${sj[0].toFixed(0)}%</b><span>San Jerónimo, lunes: su día más vacío</span>`, -1], [1, 0, 'sa', `<b>${sa[1].toFixed(0)}%</b><span>Satélite, martes: su día más vacío</span>`, -1], [0, 1, 'mk', `<b>11.5%</b><span>Mercado: cada día de lunes a jueves</span>`, -1],
+          [6, -1, 'sj', `<b>${sj[6].toFixed(0)}%</b><span>de la venta semanal de San Jerónimo entra en domingo</span>`, 1], [5, 0, 'sa', `<b>${sa[5].toFixed(0)}%</b><span>de la venta semanal de Satélite entra en sábado</span>`, 1], [5, 1, 'mk', `<b>${MKT[5].toFixed(0)}%</b><span>Mercado: el sábado</span>`, 1]]
+          .forEach(([i, j, cls, h, side], k) => { const co = api.callout(h, top(i, j), side, 'cw keep ' + cls); api.later(() => api.showCallout(co, true), REDUCE ? 0 : 1300 + k * 180); });
+      } else [[5, sj[5], 'sj', -1], [5, sa[5], 'sa', 0], [5, MKT[5], '', 1], [0, sj[0], 'sj', -1], [0, MKT[0], '', 1]].forEach(([i, v, cls, j]) => api.label(`<b>${v.toFixed(0)}%</b>`, [SZ.x - 3 * SDX + i * SDX + j * 1.4, .25 + v * SH + 1.2, SZ.z], cls + ' small'));
 } };
 const s21b = {
   n: 21, ch: 'Pieza 1. La meta y el flujo de la semana', mode: '3d', zone: 'semana', title: 'La misma semana, contra el mercado', data: ['Hora_x_Dia'],

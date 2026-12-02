@@ -162,10 +162,11 @@ const s45 = qs(3, 45, 'regreso', cam3('regreso', V3(0, 20, 32), V3(0, 1.5, -4), 
   'Tercera: de qué zona viene. No hay domicilio registrado de los clientes. Lo que sí sabemos: 53% de la encuesta entró al pasar, y en San Jerónimo hay 7 empleadores de más de 250 personas a menos de 600 metros. En la maqueta, de cada 100 que pasan frente a la puerta, 53 entran.',
   api => { const R = W.HOOKS.regreso; R && R.passBy(53); api.label('<b>53%</b>entró al pasar', [Z.regreso.x - 10, 4, Z.regreso.z - 9], 'sj'); }, { q: '¿De qué zona viene?' });
 
-const s46 = qs(4, 46, 'semana', cam3('semana', V3(-10, 14, 34), V3(0, 5, 0), [[-18, 0, -1.5], [18, 15, 3]], { lob: [Z.semana.x + 21, Z.semana.z + 6, -Math.PI * .7, 1.4] }),
-  'Sábado y domingo, de 2 a 5. El lunes es el más vacío. Es comida, no cena.', 'La misma gráfica de días de la Pieza 1: el fin de semana carga la venta y el pico es la comida, de 2 a 5 de la tarde.',
-  'Cuarta: qué días y horas se llenan. Sábado y domingo, de 2 a 5 de la tarde. El lunes es el más vacío. Es comida, no cena. Es la misma gráfica que vimos en la Pieza 1.',
-  api => { W.HOOKS.semana && W.HOOKS.semana.show(api, true); }, { q: '¿Qué días y horas se llenan?' });
+const s46 = qs(4, 46, 'semana', cam3('semana', V3(-6, 14, 36), V3(0, 4.5, 0), [[-18, 0, -1.5], [18, 13, 3]], { sideRoom: 250, bandP: 150, mcam: V3(Z.semana.x - 4, 14, Z.semana.z + 36), lob: [Z.semana.x + 21, Z.semana.z + 6, -Math.PI * .7, 1.4],
+    legend: `<span><i style="background:#394DA5"></i>San Jerónimo</span><span><i style="background:#B57C3A"></i>Satélite</span><span><i style="background:var(--gris)"></i>Mercado (Womply, EE. UU.)</span>` }),
+  'Sábado y domingo, de 2 a 5 de la tarde. Es comida, no cena.', 'Cada columna es la parte de la venta de la semana que entra ese día. De 2 a 5 de la tarde entra 70% de la venta de la semana en San Jerónimo y 63% en Satélite; solo sábado y domingo en ese horario ya son un tercio de la semana (33% y 34%).',
+  'Cuarta: qué días y horas se llenan. Cada columna es qué parte de la venta de la semana entra ese día: azul San Jerónimo, cobre Satélite, gris el mercado. El fin de semana pesa más que en el mercado: en San Jerónimo el domingo se lleva 24 de cada 100 pesos; en Satélite, el sábado 28. El día más vacío es el lunes en San Jerónimo, con 6, y el martes en Satélite, con 5. Y la hora: de 2 a 5 de la tarde entra 70% de la venta de la semana en San Jerónimo y 63% en Satélite. Solo sábado y domingo de 2 a 5 ya son un tercio de la semana. Es comida, no cena.',
+  api => { W.HOOKS.semana && W.HOOKS.semana.show(api, 'q4'); }, { q: '¿Qué días y horas se llenan?', data: ['Hora_x_Dia'] });
 
 const s47 = qs(5, 47, 'salon', cam3('salon', V3(10, 12, 20), V3(4, 1, 0), [[-15, 0, -6], [15, 3, 7]], { lob: [Z.salon.x - 17, Z.salon.z + 8, -Math.PI * .3, 1.4] }),
   '1 o 2 personas entre semana; 3 o más el fin de semana.', 'Mesas de 5 o más en fin de semana: 18% en San Jerónimo y 16% en Satélite.',
