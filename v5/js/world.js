@@ -364,7 +364,7 @@ function clearLater() { LATER.forEach(clearTimeout); LATER = []; }
 export function reframe(spec, dur = 2.6) {
   if (!curBeat) return; measureUI();
   const f = fitPos(spec), p0 = cam.position.clone(), t0 = camT.t.clone(), p1 = f.pos, t1 = spec.cam[1], o = { t: 0 };
-  orbit = null; curBeat._frame = spec;
+  orbit = null; curBeat._frame = spec; if (flying) gsap.killTweensOf(flying.o);  // el vuelo de llegada ya no manda
   if (REDUCE) { camT.p.copy(p1); camT.t.copy(t1); OFF.x = f.off.x; OFF.y = f.off.y; return; }
   gsap.to(OFF, { x: f.off.x, y: f.off.y, duration: dur, ease: 'power2.inOut' });
   flying = { curve: new T.QuadraticBezierCurve3(p0, p0.clone().lerp(p1, .5).add(new T.Vector3(0, p0.distanceTo(p1) * .12, 0)), p1), t0, t1, o };
