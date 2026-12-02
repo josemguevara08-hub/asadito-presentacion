@@ -11,7 +11,7 @@ const GID = {"Léeme": "160850940", "Panel": "247042378", "1_Meta_y_Brecha": "14
 const link = (s, r) => `${SHEET}/edit#gid=${GID[s] || GID['Léeme']}${r ? '&range=' + r : ''}`;
 
 /* cada diapositiva puede tener varios pasos; cada paso es un momento */
-const BEATS = []; window.__beats = () => BEATS.map((b, i) => `m${i + 1} s${b.si + 1} ${b.slide.title}`).join('\n');
+const BEATS = []; window.__beats = () => BEATS.map((b, i) => `m${i + 1} s${b.si + 1} ${b.slide.title}`).join('\n'); window.__dump = () => JSON.stringify(BEATS.map((b, i) => ({ m: i + 1, s: b.si + 1, ch: b.slide.ch, title: b.slide.title, src: b.slide.src, data: b.slide.data, k: b.kicker, q: b.q, num: b.num, txt: b.txt, sub: b.sub, st: b.title, note: b.note })));
 SLIDES.forEach((s, si) => (s.steps || [{}]).forEach((st, k) => BEATS.push({ slide: s, si, k, zone: s.zone, ...st })));
 const PARTS = ['Apertura', 'Parte I', 'Parte II', 'Parte III', 'Parte IV'];
 

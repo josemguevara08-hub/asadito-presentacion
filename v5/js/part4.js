@@ -11,13 +11,20 @@ const s56 = partSlide(56, 'IV', 'Qué sigue', 'Los próximos pasos y cómo se ve
 const s57 = {
   n: 57, ch: 'Qué sigue', mode: '2d', title: 'TAM, SAM y SOM: el tamaño de la oportunidad', data: ['8_Historia', 'A134:H140'],
   src: 'Fuente: documento interno del equipo de Marketing (TAM); INEGI DENUE; 8_Historia, filas 135-140.',
-  steps: [{ note: 'TAM, SAM y SOM, explicado simple: el TAM es todo el mercado posible, unos 1.5 millones de personas; el SAM es la parte que de verdad podemos alcanzar entre semana, 2,414 personas en San Jerónimo y 569 en Satélite que trabajan cerca en empleadores grandes; y el SOM es lo que buscamos ganar, 3,000 comensales al mes. Los usaremos como indicadores: el SOM dice si llegamos; el SAM, si el mercado cercano alcanza. En Satélite, las oficinas no alcanzan solas.' }],
+  steps: [{ note: 'TAM, SAM y SOM, explicado simple, y a la derecha cómo se calcula cada uno: el TAM es todo el mercado posible, unos 1.5 millones de personas; el SAM es la parte que de verdad podemos alcanzar entre semana, 2,414 personas en San Jerónimo y 569 en Satélite que trabajan cerca en empleadores grandes; y el SOM es lo que buscamos ganar, 3,000 comensales al mes. Los usaremos como indicadores: el SOM dice si llegamos; el SAM, si el mercado cercano alcanza. En Satélite, las oficinas no alcanzan solas: para cubrir lo que falta de lunes a jueves, 434 visitas al mes, tendría que venir una vez al mes 76% de quienes trabajan cerca; en San Jerónimo, 18%.' }],
   build() {
-    const L = [['TAM', 'Todo el mercado posible', 'unos 1.5 millones de personas', 'Estudio de mercado previo a la apertura. Contexto, no meta.'], ['SAM', 'La parte que sí podemos alcanzar entre semana', '2,414 en SJ y 569 en Satélite', 'Personas que trabajan a 1.2 km en empleadores grandes (INEGI, piso).'], ['SOM', 'Lo que buscamos ganar', '3,000 comensales al mes', 'La meta de punto de equilibrio por sucursal. Hoy: 1,887 y 2,013.']];
+    // cada nivel con su fórmula, tal como está en 8_Historia, filas 135 a 140
+    const L = [['TAM', 'Todo el mercado posible', 'unos 1.5 millones de personas', 'Estudio de mercado previo a la apertura. Contexto, no meta.',
+        '<b>TAM</b> = personas del mercado del concepto', 'Dato del estudio de mercado del 24 de enero de 2025. No se calcula aquí.'],
+      ['SAM', 'La parte que sí podemos alcanzar entre semana', '2,414 en SJ y 569 en Satélite', 'Personas que trabajan a 1.2 km en empleadores grandes (INEGI, piso).',
+        '<b>SAM</b> = Σ empleados de cada empleador de 31 o más personas a 1.2 km', 'De cada empleador se cuenta el mínimo de su rango del INEGI: 31, 51, 101 o 251. Por eso es un piso.'],
+      ['SOM', 'Lo que buscamos ganar', '3,000 comensales al mes', 'La meta de punto de equilibrio por sucursal. Hoy: 1,887 y 2,013.',
+        '<b>SOM</b> = meta de punto de equilibrio = 3,000 comensales al mes', '3,000 ÷ 30.4 días = 99 personas por día.']];
     const p = tpl(page('tam'), `<h1 class="rv">TAM, SAM y SOM: el tamaño de la oportunidad</h1><p class="rv lede">Tres círculos, de lo más grande a lo que de verdad buscamos. Son los indicadores que medirán si lo que hagamos funciona.</p>
       <div class="tm-w"><svg class="tm-c" viewBox="0 0 400 400"><circle cx="200" cy="200" r="190" class="c1"/><circle cx="200" cy="268" r="122" class="c2"/><circle cx="200" cy="330" r="60" class="c3"/><text x="200" y="52" text-anchor="middle">TAM</text><text x="200" y="182" text-anchor="middle">SAM</text><text x="200" y="336" text-anchor="middle" class="w">SOM</text></svg>
-      <div class="tm-l">${L.map(([k, t, v, d]) => `<div class="rv"><span class="tag">${k}</span><b>${t}</b><span class="mid">${v}</span><p>${d}</p></div>`).join('')}</div></div>
-      <p class="pnote rv">Por qué importan: el SOM nos dice si llegamos; el SAM, si el mercado cercano alcanza. En Satélite, las oficinas no alcanzan solas.</p>`);
+      <div class="tm-l">${L.map(([k, t, v, d, f, fd]) => `<div class="rv tm-r"><div><span class="tag">${k}</span><b>${t}</b><span class="mid">${v}</span><p>${d}</p></div><div class="tm-f"><p class="fx">${f}</p><p>${fd}</p></div></div>`).join('')}</div></div>
+      <div class="tm-b"><p class="pnote rv">Por qué importan: el SOM nos dice si llegamos; el SAM, si el mercado cercano alcanza. En Satélite, las oficinas no alcanzan solas.</p>
+        <div class="rv tm-f ck"><p class="fx"><b>¿Alcanza el SAM?</b> Lo que falta de lunes a jueves ÷ SAM</p><p>100 personas por semana × 30.4 ÷ 7 = 434 al mes. En San Jerónimo, 434 ÷ 2,414 = 18% del SAM; en Satélite, 434 ÷ 569 = 76%.</p></div></div>`);
     return { el: p, enter() { reveal(p); if (!REDUCE) gsap.fromTo($$('.tm-c circle', p), { scale: 0, transformOrigin: '50% 100%', transformBox: 'fill-box' }, { scale: 1, duration: 1.2, delay: .4, stagger: .2, ease: 'expo.out' }); } };
   },
 };
