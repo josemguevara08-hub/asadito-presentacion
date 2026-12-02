@@ -209,10 +209,10 @@ const s7 = {
 };
 
 /* ============ 8. Lo que más se vende ============ */
-const dish = (img, rank, name, v, cls) => `<figure class="dish rv ${cls}">${img ? `<img src="../img/${img}.webp" alt="">` : `<div class="nofoto"><span>${name}</span><small>sin foto en la biblioteca</small></div>`}<figcaption><span class="rk">${rank}</span><b>${name}</b><span>$${v}k</span></figcaption></figure>`;
+const dish = (img, rank, name, v, cls) => `<figure class="dish rv ${cls}">${img ? `<img src="../img/${img}.webp" alt="">` : `<div class="nofoto"><span>${name}</span><small>No se encontró foto</small></div>`}<figcaption><span class="rk">${rank}</span><b>${name}</b><span>$${v}k</span></figcaption></figure>`;
 const s8 = {
   n: 8, ch: 'Contexto de ventas', mode: '2d', title: 'Lo que más se vende', data: ['Productos'],
-  src: 'Fuente: ElCheff, pestaña Productos (venta en pesos con IVA, abril a septiembre). La terrina de lechón no tiene foto en la biblioteca de platillos.',
+  src: 'Fuente: ElCheff, pestaña Productos (venta en pesos con IVA, abril a septiembre). No se encontró foto de calidad de la terrina de lechón ni de los pescados.',
   steps: [{ note: 'Lo primero: el Menú Ejecutivo de $290 es lo más vendido en las dos sucursales: $393 mil en San Jerónimo y $300 mil en Satélite de abril a septiembre. De lunes a jueves lo pide 30% y 34% de las personas. Después, San Jerónimo es casi todo mar: pescado a la talla, tostada de atún y coctel Acapulco. En Satélite, el primer lugar después del Menú Ejecutivo es la terrina de lechón.' }],
   build() {
     const p = tpl(page('top'), `<h1 class="rv">Lo más vendido en las dos sucursales es el Menú Ejecutivo de $290</h1>
@@ -220,8 +220,8 @@ const s8 = {
         <div class="me rv"><div class="row"><span class="mid sj" data-count="393" data-pre="$" data-suf="k">$393k</span><span class="mid sa" data-count="300" data-pre="$" data-suf="k">$300k</span></div><p class="lede">vendió en San Jerónimo y en Satélite de abril a septiembre.</p>
         <div class="row" style="margin-top:22px"><span class="mid sj" data-count="30" data-suf="%">30%</span><span class="mid sa" data-count="34" data-suf="%">34%</span></div><p class="lede">de las personas lo pide de lunes a jueves.</p></div>
         <div class="tops"><p class="tag rv">Después del Menú Ejecutivo, el top 3 de cada sucursal</p>
-          <div class="trow"><span class="tag sj rv">${SJ}</span>${dish('pescado_talla', 1, 'Pescado a la talla', 224, 'sj')}${dish('tostada_atun', 2, 'Tostada de atún', 204, 'sj')}${dish('coctel_acapulco', 3, 'Coctel Acapulco', 173, 'sj')}</div>
-          <div class="trow"><span class="tag sa rv">${SA}</span>${dish(null, 1, 'Terrina de lechón', 276, 'sa')}${dish('pescado_zarandeado', 2, 'Pescado zarandeado', 225, 'sa')}${dish('pescado_talla', 3, 'Pescado a la talla', 210, 'sa')}</div>
+          <div class="trow"><span class="tag sj rv">${SJ}</span>${dish(null, 1, 'Pescado a la talla', 224, 'sj')}${dish('tostada_atun', 2, 'Tostada de atún', 204, 'sj')}${dish('coctel_acapulco_v5', 3, 'Coctel Acapulco', 173, 'sj')}</div>
+          <div class="trow"><span class="tag sa rv">${SA}</span>${dish(null, 1, 'Terrina de lechón', 276, 'sa')}${dish(null, 2, 'Pescado zarandeado', 225, 'sa')}${dish(null, 3, 'Pescado a la talla', 210, 'sa')}</div>
         </div></div>`);
     return { el: p, enter() { reveal(p); countAll(p, .5); if (!REDUCE) gsap.fromTo($$('.dish img,.dish .nofoto', p), { scale: .85, rotate: -8 }, { scale: 1, rotate: 0, duration: 1.2, delay: .5, stagger: .08, ease: 'expo.out' }); } };
   },
