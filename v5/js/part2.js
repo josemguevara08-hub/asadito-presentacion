@@ -130,7 +130,11 @@ function cityMap(name, accent) {
   [.5, 1.5, 3].forEach(k => { const r = new T.Mesh(new T.TorusGeometry(k * KM, .05, 8, 200), new T.MeshBasicMaterial({ color: 0x1D2340, transparent: true, opacity: .35 })); r.rotation.x = Math.PI / 2; r.position.set(c.x, .86, c.z); W.api.scene().add(r); });
   // Asadito al centro
   const pin = mesh(new T.CylinderGeometry(.55, .55, 3.2, 32), accent, c.x, 2.4, c.z); mesh(new T.SphereGeometry(.95, 32, 16), accent, c.x, 4.2, c.z);
-  const comps = D.comp[name].map(q => { const a = (BEAR[name][q.n] ?? 0) * Math.PI / 180, r = q.d / 1000 * KM;
+  // cada lugar va sobre el anillo de su distancia (500 m, 1.5 km o 3 km), repartidos alrededor
+  const band = d => d <= 500 ? .5 : d <= 1500 ? 1.5 : 3, groups = {};
+  D.comp[name].forEach(q => (groups[band(q.d)] = groups[band(q.d)] || []).push(q));
+  const ang = q => { const g = groups[band(q.d)], i = g.indexOf(q); return (i / g.length) * Math.PI * 2 + band(q.d) * .9 + (name === SJ ? 0 : .4); };
+  const comps = D.comp[name].map(q => { const a = ang(q), r = band(q.d) * KM;
     const p = V3(c.x + Math.sin(a) * r, .8, c.z - Math.cos(a) * r), hh = q.t === 'p' ? 3.2 : 1.9;
     const m = mesh(new T.CylinderGeometry(.22, .22, hh, 16), q.t === 'p' ? M.tinta : M.gris, p.x, .8 + hh / 2, p.z); const b = mesh(new T.SphereGeometry(q.t === 'p' ? .5 : .38, 24, 12), q.t === 'p' ? M.tinta : M.gris, p.x, .8 + hh + .2, p.z);
     m.scale.y = b.scale.y = .001; m.visible = b.visible = false; return { q, p, m, b, hh }; });
@@ -146,12 +150,12 @@ function popComps(api, name, labels = true) {
 const ringLabels = (api, name) => { const c = MAPS[name].c; [[.5, '500 m'], [1.5, '1.5 km'], [3, '3 km']].forEach(([k, t]) => api.label(t, [c.x + k * KM * .71, .9, c.z + k * KM * .71], 'ground')); };
 const s24 = {
   n: 24, ch: 'Pieza 2. La competencia', mode: '3d', zone: 'mapas', title: 'La competencia está a una calle', data: null,
-  src: 'Fuente: benchmarking de competencia (13-nov) y Google Maps (30-nov-2026). Distancia en línea recta.',
+  src: 'Fuente: benchmarking de competencia (13-nov) y Google Maps (30-nov-2026). Cada lugar va en el anillo de su distancia en línea recta; la posición alrededor es ilustrativa.',
   steps: [
     { cam: [V3(MAPC[SJ].x - 6, 30, MAPC[SJ].z + 30), MAPC[SJ].clone().setY(1), [[MAPC[SJ].x - 17, 0, MAPC[SJ].z - 17], [MAPC[SJ].x + 17, 4, MAPC[SJ].z + 17]]], mcam: V3(MAPC[SJ].x, 36, MAPC[SJ].z + 24),
       lob: [MAPC[SJ].x + 19, MAPC[SJ].z + 12, -Math.PI * .75, 1.6],
       kicker: 'Restaurantes a menos de 3 km de San Jerónimo', txt: 'La competencia está a una calle.', sub: 'Columnas altas: marisquerías que compiten por propuesta. Bajas: competencia por conveniencia, incluso comida corrida y cadenas de cafetería. Anillos a 500 m, 1.5 km y 3 km.',
-      note: 'La competencia en un radio de 3 km, primero en San Jerónimo. Las columnas altas son marisquerías que compiten por propuesta: Los Arcos a 236 metros y Fisher\'s House a 1.5 km. Las bajas compiten por conveniencia: Tizataco con comida corrida a 320 metros, Chazz, Sanborns, Toks, Vips, Chili\'s. La distancia es real, en línea recta; la dirección es real donde teníamos coordenadas y aproximada en el resto.',
+      note: 'La competencia en un radio de 3 km, primero en San Jerónimo. Las columnas altas son marisquerías que compiten por propuesta: Los Arcos a 236 metros y Fisher\'s House a 1.5 km. Las bajas compiten por conveniencia: Tizataco con comida corrida a 320 metros, Chazz, Sanborns, Toks, Vips, Chili\'s. Cada restaurante va en el anillo de su distancia en línea recta; la posición alrededor del anillo es ilustrativa.',
       enter(api) { popComps(api, SJ); ringLabels(api, SJ); } },
     { cam: [V3(MAPC[SA].x + 6, 30, MAPC[SA].z + 30), MAPC[SA].clone().setY(1), [[MAPC[SA].x - 17, 0, MAPC[SA].z - 17], [MAPC[SA].x + 17, 4, MAPC[SA].z + 17]]], mcam: V3(MAPC[SA].x, 36, MAPC[SA].z + 24),
       lob: [MAPC[SA].x - 19, MAPC[SA].z + 12, -Math.PI * .25, 1.6],
@@ -421,7 +425,7 @@ const OFI = { [SJ]: [['Centro Pedregal', 117, 30], ['Fuego 61', 260, -40], ['IVO
 function offices(api, name) {
   const { c } = MAPS[name], { mesh, rbox, M, T } = W.api;
   if (!MAPS[name].ofi) {
-    MAPS[name].ofi = OFI[name].map(([n, d, a]) => { const r = d / 1000 * KM, t = a * Math.PI / 180, p = V3(c.x + Math.sin(t) * r, .8, c.z - Math.cos(t) * r);
+    MAPS[name].ofi = OFI[name].map(([n, d, a], i) => { const r = (d <= 500 ? .5 : 1.5) * KM, t = (i * 120 + 30) * Math.PI / 180, p = V3(c.x + Math.sin(t) * r, .8, c.z - Math.cos(t) * r);
       const b = mesh(rbox(1.3, 4, 1.3, .1), name === SJ ? M.azul : M.cobre, p.x, .8 + 2, p.z); b.scale.y = .001; b.position.y = .8; return { n, d, p, b }; });
     const ring = (k, op) => { const r = new T.Mesh(new T.TorusGeometry(k * KM, .09, 8, 200), new T.MeshBasicMaterial({ color: name === SJ ? 0x394DA5 : 0xB57C3A, transparent: true, opacity: 0 })); r.rotation.x = Math.PI / 2; r.position.set(c.x, .9, c.z); api.scene().add(r); return r; };
     MAPS[name].walk = ring(.923); MAPS[name].inegi = ring(1.2);
@@ -438,7 +442,7 @@ const s39 = {
     { cam: [V3(MAPC[SJ].x - 4, 22, MAPC[SJ].z + 18), MAPC[SJ].clone().setY(1), [[MAPC[SJ].x - 7, 0, MAPC[SJ].z - 7], [MAPC[SJ].x + 7, 6, MAPC[SJ].z + 7]]], mcam: V3(MAPC[SJ].x, 28, MAPC[SJ].z + 16),
       lob: [MAPC[SJ].x + 9, MAPC[SJ].z + 6, -Math.PI * .75, 1.2],
       kicker: 'San Jerónimo', num: '2,414', txt: 'personas como mínimo trabajan en empleadores grandes a 1.2 km.', sub: '7 prospectos a 15 minutos caminando, entre ellos Centro Pedregal a 117 m, Fuego 61 a 260 m e IVO Pedregal a 271 m. Convenios vigentes: Totalplay y Be Grand.',
-      note: 'El potencial local, sobre el mismo mapa de la competencia. Hay 7 prospectos a 15 minutos caminando de San Jerónimo, sin contar los convenios vigentes con Totalplay y Be Grand: Centro Pedregal a 117 metros, Fuego 61 a 260, IVO Pedregal a 271. Según INEGI, al menos 2,414 personas trabajan en empleadores grandes a 1.2 km. La dirección de cada edificio en la maqueta es aproximada; la distancia es real.',
+      note: 'El potencial local, sobre el mismo mapa de la competencia. Hay 7 prospectos a 15 minutos caminando de San Jerónimo, sin contar los convenios vigentes con Totalplay y Be Grand: Centro Pedregal a 117 metros, Fuego 61 a 260, IVO Pedregal a 271. Según INEGI, al menos 2,414 personas trabajan en empleadores grandes a 1.2 km. Cada edificio va en el anillo de su distancia; la posición alrededor es ilustrativa.',
       enter(api) { offices(api, SJ); } },
     { cam: [V3(MAPC[SA].x + 4, 22, MAPC[SA].z + 18), MAPC[SA].clone().setY(1), [[MAPC[SA].x - 7, 0, MAPC[SA].z - 7], [MAPC[SA].x + 7, 6, MAPC[SA].z + 7]]], mcam: V3(MAPC[SA].x, 28, MAPC[SA].z + 16),
       lob: [MAPC[SA].x - 9, MAPC[SA].z + 6, -Math.PI * .25, 1.2],
