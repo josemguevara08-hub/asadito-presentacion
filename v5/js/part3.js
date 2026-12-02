@@ -108,7 +108,7 @@ W.zone('conv', () => {
   CV.core.position.copy(CP); CV.core.scale.setScalar(.01); W.api.scene().add(CV.core);
 });
 const converge = api => {
-  const R = 13, home = (i) => { const a = i / 6 * Math.PI * 2; return V3(CP.x + Math.cos(a) * R, CP.y + Math.sin(a) * R * .55, CP.z + Math.sin(a) * 2); };
+  const home = (i) => { const a = i / 6 * Math.PI * 2; return V3(CP.x + Math.cos(a) * 16, CP.y + Math.sin(a) * 8, CP.z + Math.sin(a) * 2); };
   gsap.killTweensOf(CV.core.scale); gsap.killTweensOf(CV.core.material); CV.core.scale.setScalar(.01); CV.core.material.opacity = 0;
   const labs = [];
   CV.tok.forEach((t, i) => { const z = PIECE_AT[i][1], h = home(i); gsap.killTweensOf([t.position, t.scale, t.rotation]);
@@ -118,13 +118,13 @@ const converge = api => {
     tl.to(t.scale, { x: 1, y: 1, z: 1, duration: .7, ease: 'back.out(2)' }, 0).to(t.position, { y: 7, duration: .9, ease: 'power2.out' }, 0)
       .to(t.position, { x: h.x, y: h.y, z: h.z, duration: 1.6, ease: 'power2.inOut' }, 1.3).to(t.rotation, { y: Math.PI * 2, duration: 2.4, ease: 'power1.inOut' }, 1.2)
       // el nombre aparece cuando la pieza ya está en el anillo, sin encimarse con las demás
-      .add(() => { const o = h.clone().sub(CP).multiplyScalar(1.55).add(CP); lb = api.label(`<b>${i + 1}</b>${PIECE_AT[i][0]}`, [o.x, o.y, o.z], PIECE_AT[i][2] === 'azul' ? 'sj' : 'sa'); }, 2.9)
+      .add(() => { const o = h.clone().add(V3(0, i === 1 || i === 2 ? 3.3 : -3.3, 0)); lb = api.label(`<b>${i + 1}</b>${PIECE_AT[i][0]}`, [o.x, o.y, o.z], PIECE_AT[i][2] === 'azul' ? 'sj' : 'sa'); }, 2.9)
       .to(t.position, { x: CP.x, y: CP.y, z: CP.z, duration: 1, ease: 'power3.in' }, 4.4 - i * .1).to(t.scale, { x: .2, y: .2, z: .2, duration: 1, ease: 'power3.in' }, 4.4 - i * .1)
       .add(() => lb && lb.element.classList.remove('on'), 4.4 - i * .1)
       .add(() => { t.visible = false; }, 5.4 - i * .1);
     if (REDUCE) tl.progress(1);
   });
-  api.later(() => api.reframe({ cam: [V3(CP.x, CP.y + 8, CP.z + 46), CP.clone(), [[CP.x - 21, CP.y - 12, CP.z - 3], [CP.x + 21, CP.y + 12, CP.z + 3]]] }, 2.8), REDUCE ? 0 : 1300);
+  api.later(() => api.reframe({ cam: [V3(CP.x, CP.y + 8, CP.z + 46), CP.clone(), [[CP.x - 23, CP.y - 12, CP.z - 3], [CP.x + 23, CP.y + 12, CP.z + 3]]] }, 2.8), REDUCE ? 0 : 1300);
   // el impacto: un destello que crece desde el centro
   gsap.to(CV.core.material, { opacity: 1, duration: .25, delay: REDUCE ? 0 : 5.45 });
   gsap.to(CV.core.scale, { x: 40, y: 40, z: 40, duration: 1.1, delay: REDUCE ? 0 : 5.5, ease: 'expo.in' });
