@@ -124,7 +124,7 @@ const converge = api => {
       .add(() => { t.visible = false; }, 5.4 - i * .1);
     if (REDUCE) tl.progress(1);
   });
-  api.later(() => api.reframe({ cam: [V3(CP.x, CP.y + 8, CP.z + 46), CP.clone(), [[CP.x - 23, CP.y - 12, CP.z - 3], [CP.x + 23, CP.y + 12, CP.z + 3]]] }, 2.8), REDUCE ? 0 : 1300);
+  api.later(() => api.reframe({ cam: [V3(CP.x, CP.y + 8, CP.z + 46), CP.clone(), [[CP.x - 23, CP.y - 14, CP.z - 3], [CP.x + 23, CP.y + 14, CP.z + 3]]] }, 2.8), REDUCE ? 0 : 1300);
   // el impacto: un destello que crece desde el centro
   gsap.to(CV.core.material, { opacity: 1, duration: .25, delay: REDUCE ? 0 : 5.45 });
   gsap.to(CV.core.scale, { x: 40, y: 40, z: 40, duration: 1.1, delay: REDUCE ? 0 : 5.5, ease: 'expo.in' });
