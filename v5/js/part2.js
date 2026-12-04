@@ -248,12 +248,12 @@ const s26 = {
 const s27 = {
   n: 27, ch: 'Pieza 2. La competencia', mode: '2d', title: 'La comida no cabe en una hora; la noche sí tiene venta', data: ['SevenRooms_Registros'],
   src: 'Fuentes: SevenRooms, tiempo de mesa lunes a jueves (24-nov); ElCheff por hora (Hora_x_Dia, apertura a octubre).',
-  steps: [{ note: 'Dos datos de tiempo. La mesa entre semana se queda más de una hora: 76 minutos una mesa de 1 en San Jerónimo y 71 en Satélite; una de 2, 107 y 85. Para quien tiene una hora de comida, no cabe. Y cuando el restaurante abre de noche, hay venta después de las 6: el jueves en Satélite, 28 de cada 100 pesos del día. Es un indicio, no una conclusión.' }],
+  steps: [{ note: 'Dos datos de tiempo. La mesa entre semana se queda más de una hora: 76 minutos una mesa de 1 en San Jerónimo y 71 en Satélite; una de 2, 107 y 85. Para quien tiene una hora de comida, no cabe. Y cuando el restaurante abre de noche, hay venta después de las 6: el jueves en Satélite, 28 de cada 100 pesos del día, contando pedidos hechos después de las 6, con la sobremesa de mesas que llegaron antes; de las mesas sentadas desde las 5:30 son 16. Es un indicio, no una conclusión.' }],
   build() {
     const p = tpl(page('tiempo'), `${HABLA(['Miguel'])}<h1 class="rv">La comida no cabe en una hora; la noche sí tiene venta</h1>
       <div class="ti-g"><div class="rv"><p class="tag">Minutos en la mesa, lunes a jueves</p><div class="clk"></div></div>
-      <div class="rv"><p class="tag">Venta del día que entra después de las 6 pm</p><div class="chhost"></div><p class="note">Lunes a miércoles cierra a las 7; jueves a sábado, a las 9.</p></div></div>
-      <p class="pnote rv">La mesa entre semana se queda más de una hora. Y cuando hay noche, hay venta: el jueves en Satélite, 28 de cada 100 pesos del día entran después de las 6.</p>`);
+      <div class="rv"><p class="tag">Venta del día que entra después de las 6 pm</p><div class="chhost"></div><p class="note">Son pedidos hechos después de las 6, con la sobremesa de mesas que llegaron antes. Lunes a miércoles cierra a las 7; jueves a sábado, a las 9.</p></div></div>
+      <p class="pnote rv">La mesa entre semana se queda más de una hora. Y cuando hay noche, hay venta: el jueves en Satélite, 28 de cada 100 pesos del día entran en pedidos después de las 6. De las mesas que se sentaron desde las 5:30, son 16.</p>`);
     const clocks = () => { const hst = $('.clk', p);
       hst.innerHTML = [['Mesa de 1', 76, 71], ['Mesa de 2', 107, 85]].map(([n, a, b]) => `<div class="mn"><b>${n}</b>${[[a, 'sj'], [b, 'sa']].map(([m, c]) => `<div class="mn-r ${c}"><i style="--w:${m / 120 * 100}%"></i><span>${m} min</span></div>`).join('')}</div>`).join('') + `<div class="hr1"><span>una hora de comida</span></div>`;
       if (!REDUCE) gsap.fromTo($$('.mn-r i', hst), { scaleX: 0 }, { scaleX: 1, transformOrigin: 'left', duration: 1.3, delay: .5, stagger: .12, ease: 'expo.out' }); };
@@ -296,7 +296,7 @@ const vsSlide = (n, who, img, rows, foot, note) => ({
 const s29 = vsSlide(29, 'Miguel', 'miguel3d', [
   ['Opción práctica y fresca en horario de oficina', 'La mesa de 1 se queda 76 min en SJ y 71 en Satélite de lunes a jueves.', 'no'],
   ['Cerca, sin grandes traslados', '7 empleadores de más de 250 personas a menos de 600 m de SJ; 53% de la gente entró al pasar.', 'si'],
-  ['Relajarse después del trabajo con una comida ligera y un trago', 'De lunes a jueves, después de las 6 pm entra 12% y 18% de la venta; de lunes a miércoles se cierra a las 7.', 'no'],
+  ['Relajarse después del trabajo con una comida ligera y un trago', 'De lunes a jueves, después de las 6 pm entra 12% y 18% de la venta, en pedidos con sobremesa incluida; de lunes a miércoles se cierra a las 7.', 'no'],
   ['Sin pretensiones, con buena calidad y servicio', 'Menú Ejecutivo a $290 contra comidas completas de $199; en las opiniones bajas se repite el servicio.', 'mid']],
   'Miguel existe cerca, pero hoy Asadito no le resuelve la comida diaria ni la salida de la oficina.',
   'Ponemos frente a frente lo que Miguel buscaría según el documento de buyer persona, el público objetivo, y lo que muestran los datos, el público real. Cerca sí: hay empresas grandes a menos de 600 metros y 53% entra al pasar. Pero la mesa dura más de una hora, la noche entre semana casi no existe y el precio compite con comidas de 199. Miguel existe cerca, pero hoy Asadito no le resuelve la comida diaria ni la salida de la oficina.');

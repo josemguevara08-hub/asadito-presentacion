@@ -231,14 +231,14 @@ const s8 = {
 const s9 = {
   n: 9, ch: 'Contexto de ventas', mode: '2d', title: 'Cuándo llega la gente', data: ['Hora_x_Dia'],
   src: 'Fuente: ElCheff por hora (Hora_x_Dia, apertura a octubre); personas por día abril a octubre en 8_Historia, fila 63.',
-  steps: [{ note: 'Cuándo llega la gente. El pico es la comida, de 2 a 5, sobre todo sábado y domingo. De cada 100 personas de la semana, 61 llegan de viernes a domingo en San Jerónimo y 69 en Satélite. De la venta de un día promedio, cerca de 20% entra después de las 6 pm. Dato exacto por si preguntan: contando todos los días, 12.5% en San Jerónimo y 15.8% en Satélite; de lunes a jueves, 12% y 18%.' }],
+  steps: [{ note: 'Cuándo llega la gente. El pico es la comida, de 2 a 5, sobre todo sábado y domingo. De cada 100 personas de la semana, 61 llegan de viernes a domingo en San Jerónimo y 69 en Satélite. De la venta de un día promedio, cerca de 20% entra después de las 6 pm. Dato exacto por si preguntan: contando todos los días, 12.5% en San Jerónimo y 15.8% en Satélite; de lunes a jueves, 12% y 18%. Ese porcentaje cuenta pedidos hechos después de las 6, e incluye la sobremesa de mesas que llegaron antes. De la venta de mesas que se sentaron desde las 5:30, son 9.3% en San Jerónimo y 14.5% en Satélite.' }],
   build() {
     const p = tpl(page('heat'), `<h1 class="rv">La gente llega a comer, y sobre todo el fin de semana</h1>
       <p class="rv lede">Qué parte de la venta de la semana cae en cada día y hora. Más intenso, más venta.</p>
       <div class="ht-g"><div class="rv"><p class="tag sj">${SJ}</p><div class="hm" data-s="${SJ}"></div></div><div class="rv"><p class="tag sa">${SA}</p><div class="hm" data-s="${SA}"></div></div>
         <div class="ht-k">
           <div class="rv"><span class="mid"><span class="sj" data-count="61">61</span> y <span class="sa" data-count="69">69</span></span><p class="lede">de cada 100 personas de la semana llegan de viernes a domingo.</p></div>
-          <div class="rv"><span class="mid">cerca de <span data-count="20" data-suf="%">20%</span></span><p class="lede">de la venta de un día promedio entra después de las 6 pm.</p></div>
+          <div class="rv"><span class="mid">cerca de <span data-count="20" data-suf="%">20%</span></span><p class="lede">de la venta de un día promedio entra después de las 6 pm.</p><p class="note">Son pedidos hechos después de las 6, con la sobremesa de mesas que llegaron antes. De las mesas que se sentaron desde las 5:30 viene 9.3% de la venta en San Jerónimo y 14.5% en Satélite.</p></div>
         </div></div>`);
     const draw = (host, name) => {
       const rows = D.heat[name], mx = Math.max(...rows.flat()), Wd = host.clientWidth, cw = Math.min(34, (Wd - 40) / 10), g = 3, Hh = 7 * (cw + g) + 26;
