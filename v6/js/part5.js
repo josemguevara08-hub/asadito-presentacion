@@ -67,7 +67,7 @@ const s64 = {
   steps: [{ note: 'Quinta parte, para el equipo de Marketing: cuánto regresa cada peso del plan de medios y cómo vamos a medir cada paso, desde que alguien ve un anuncio hasta que se sienta a la mesa y vuelve. Todo lo que verán son ejemplos para entender las cuentas: los tickets salen del Excel, pero los costos de cada platillo todavía no llegan.' }],
   build() {
     const p = tpl(page('part p5-part'), `<div class="rv num">V</div><h1 class="rv">Cuánto regresa cada peso y cómo se mide</h1>
-      <p class="rv lede">Ejemplos para entender las cuentas del plan de medios. Los costos reales de cada platillo llegan después.</p>
+      <p class="rv lede">Propuesta de herramientas de medición y fórmulas para el plan de medios, con su nombre en el mundo analítico. Los números son ejemplos; los costos reales de cada platillo llegan después.</p>
       <div class="p5-chain" aria-hidden="true"><span>${ic('coin')}<small>un peso</small></span><i></i><span>${ic('eye')}<small>lo ven</small></span><i></i><span>${ic('table')}<small>se sientan</small></span><i></i><span>${ic('loop')}<small>vuelven</small></span></div>`);
     return { el: p, enter() {
       reveal(p, .1); if (REDUCE) return;
@@ -81,7 +81,7 @@ const s64 = {
 // $100 con IVA: 13.79 de IVA; de los 86.21 sin IVA, 32% ingredientes, 40% queda y el resto otros costos
 const COINS = [['iva', 14], ['ing', 28], ['otr', 24], ['que', 34]];
 const s65 = {
-  n: 65, ch: 'Cuánto regresa', mode: '2d', title: 'De cada $100, ¿cuánto nos queda?', data: ['8_Historia', 'A52:H81'],
+  n: 65, ch: 'Cuánto regresa', mode: '2d', title: 'Margen de contribución: de cada $100, ¿cuánto nos queda?', data: ['8_Historia', 'A52:H81'],
   src: 'Ejemplo para explicar. Ingredientes: mediana de 32% en restaurantes de servicio completo (National Restaurant Association, 2024, vía Toast). Ceviche: carta de Asadito. Ticket sin IVA: 8_Historia, abril a octubre.',
   steps: [
     { title: 'Lo que paga la mesa', note: 'Empecemos con algo muy simple: cada vez que una mesa paga 100 pesos. Cada moneda es un peso.' },
@@ -92,7 +92,7 @@ const s65 = {
   build() {
     const order = COINS.flatMap(([k, n]) => Array(n).fill(k));
     const row = (k, v, t, s = '') => `<div class="p5-lg" data-k="${k}"><i class="${k}"></i><b>$${v}</b><span>${t}${s ? `<small>${s}</small>` : ''}</span></div>`;
-    const p = tpl(page('p5 p5-100'), `<h1 class="rv">De cada $100, ¿cuánto nos queda?</h1>
+    const p = tpl(page('p5 p5-100'), `<h1 class="rv">Margen de contribución: de cada $100, ¿cuánto nos queda?</h1>
       <div class="p5-100g"><div class="p5-coins rv" aria-hidden="true">${order.map((k, i) => `<i data-k="${k}" data-i="${i}"></i>`).join('')}</div>
         <div class="p5-side">
           <div class="p5-lg" data-k="all"><i class="all"></i><b>$100</b><span>lo que paga la mesa</span></div>
@@ -122,11 +122,11 @@ const s65 = {
 /* ============ 66: cuántas personas extra paga cada partida ============ */
 const MS = [[.30, '30%'], [.40, '40%'], [.50, '50%'], [.68, '68%']];
 const s66 = {
-  n: 66, ch: 'Cuánto regresa', mode: '2d', title: '¿Cuántas personas extra necesita cada partida para pagarse?', data: ['8_Historia', 'A52:H81'],
+  n: 66, ch: 'Cuánto regresa', mode: '2d', title: 'Punto de equilibrio: ¿cuántas personas extra necesita cada partida?', data: ['8_Historia', 'A52:H81'],
   src: 'Presupuesto: plan de medios «Plan a la vista 2027», con IVA, $402,000. Ticket sin IVA de las dos sucursales, abril a octubre: $566 (8_Historia). Margen: ejemplo. Plan de +225 por semana: equipo de Marketing.',
   steps: [{ note: 'El punto de equilibrio de cada partida: cuántas personas extra tienen que llegar para que lo que dejan pague lo que cuesta. Es el costo entre la contribución por persona; se usa para saber, antes de aprobar un gasto, cuántos clientes extra necesita. Cada punto son 20 personas. Con un margen de 40%, la cartelera necesita 531 personas extra; todo el plan, 1,776 en 90 días: unas 69 por semana en cada sucursal. El plan del equipo de Marketing busca 225 por semana, así que la meta está muy por arriba del equilibrio. Pueden cambiar el margen con los botones: con 68%, solo restando ingredientes, todo baja casi a la mitad.' }],
   build() {
-    const p = tpl(page('p5 p5-be scroll'), `<div class="p5-hd"><h1 class="rv">¿Cuántas personas extra necesita cada partida para pagarse?</h1>
+    const p = tpl(page('p5 p5-be scroll'), `<div class="p5-hd"><h1 class="rv">Punto de equilibrio: ¿cuántas personas extra necesita cada partida?</h1>
         <div class="p5-chips rv" role="group" aria-label="Margen de ejemplo"><span>Margen</span>${MS.map(([m, l]) => `<button class="${m === M0 ? 'on' : ''}" data-m="${m}">${l}</button>`).join('')}</div></div>
       <div class="p5-fns one rv">${fn('Punto de equilibrio en personas (BEP, Break-Even Point)', 'costo de la partida ÷ contribución por persona', 'Para saber cuántos clientes extra necesita una inversión para pagarse, antes de aprobarla. Cada punto son 20 personas.')}</div>
       <div class="p5-rows">${PLAN.map(([n, c, k]) => `<div class="p5-r rv">${ic(k)}<span class="n">${n}<small>$${fmt(c)}</small></span><div class="p5-dots" data-c="${c}"></div><b class="v" data-c="${c}"></b></div>`).join('')}</div>
@@ -152,7 +152,7 @@ const s66 = {
 /* ============ 67: ROAS y ganancia ============ */
 const EX = { cost: 10000, pp: 60 };
 const s67 = {
-  n: 67, ch: 'Cuánto regresa', mode: '2d', title: 'ROAS y ganancia: dos preguntas distintas',
+  n: 67, ch: 'Cuánto regresa', mode: '2d', title: 'ROAS y ROI: dos preguntas distintas',
   src: 'Fórmulas estándar: ROAS = venta ÷ gasto; ROAS de equilibrio = 1 ÷ margen. Gasto y personas del ejemplo: ilustrativos. Ticket sin IVA: $566 (8_Historia).',
   steps: [
     { title: 'El ROAS', note: 'Dos preguntas distintas. La primera es el ROAS: cuánto vendimos por cada peso que gastamos. Ejemplo: gastamos 10 mil pesos y llegan 60 personas extra. Venden 60 por 566: 33,960 pesos. ROAS de 3.4: por cada peso, 3.40 de venta.' },
@@ -163,7 +163,7 @@ const s67 = {
     const sale = EX.pp * TKP, ct = TKP * M0, gain = EX.pp * ct - EX.cost, roas = sale / EX.cost;
     const ppl = Array.from({ length: EX.pp }, () => `<i>${ic('person')}</i>`).join('');
     const ticks = [0, 1, 2, 3, 4, 5, 6];
-    const p = tpl(page('p5 p5-roas'), `<h1 class="rv">ROAS y ganancia: dos preguntas distintas</h1>
+    const p = tpl(page('p5 p5-roas'), `<h1 class="rv">ROAS y ROI: dos preguntas distintas</h1>
       <div class="p5-rg">
         <div class="p5-col rv"><span class="tag">Gastamos</span><b class="mid">$${fmt(EX.cost)}</b><span class="tag">y llegan</span><div class="p5-ppl">${ppl}</div><b class="sm">${EX.pp} personas extra</b></div>
         <div class="p5-col p5-q" data-q="1"><span class="tag">¿Cuánto vendimos por cada peso?</span><b class="big">${roas.toFixed(1)}</b><span class="lbl">ROAS</span><p class="fx">${EX.pp} × $${TKP} = $${fmt(sale)}<br>$${fmt(sale)} ÷ $${fmt(EX.cost)} = ${roas.toFixed(1)}</p>${fn('Retorno sobre la inversión en publicidad (ROAS, Return On Ad Spend)', 'venta ÷ gasto en medios', 'Para comparar canales y anuncios entre sí. Es el número que reportan Meta y Google.')}</div>
@@ -190,11 +190,11 @@ const ACC = [
   ['mic', 'Open mic', 'El productor vende boletos; Asadito cobra el consumo', '?', 'asistentes', 'Sin renta de sala. Solo cuenta lo que consumen.'],
 ];
 const s68 = {
-  n: 68, ch: 'Cuánto regresa', mode: '2d', title: 'Cada acción tiene su propia cuenta', data: ['8_Historia', 'A52:H120'],
+  n: 68, ch: 'Cuánto regresa', mode: '2d', title: 'Punto de equilibrio por acción: cada una tiene su propia cuenta', data: ['8_Historia', 'A52:H120'],
   src: 'Tickets sin IVA: 8_Historia y extracción de ElCheff del 3 de diciembre (mesas desde las 5:30, lunes a jueves). Menú Ejecutivo: $290 y $245 con IVA. Descuento de 15% y mesa de 8: ejemplos. Margen de 40%: ejemplo.',
   steps: [{ note: 'Cada acción del plan tiene su propia cuenta, porque cambia el ticket. La pregunta es la misma para todas: cuántas personas necesitamos para pagar 10 mil pesos. La comida completa deja menos por persona: 100 personas en San Jerónimo y 119 en Satélite. El after office, con el ticket de las mesas que abren desde las 5:30: 46 y 48. El precio de gafete: un descuento de 15% sube la exigencia de 45 a 71 personas, porque el descuento también lo usa quien ya venía. El festejo godín se cuenta por mesas: con mesas de 8, 6 mesas. La taquiza y el open mic todavía no tienen precio: la cuenta es la misma en cuanto lo tengan.' }],
   build() {
-    const p = tpl(page('p5 p5-acc scroll'), `<h1 class="rv">Cada acción tiene su propia cuenta</h1>
+    const p = tpl(page('p5 p5-acc scroll'), `<h1 class="rv">Punto de equilibrio por acción: cada una tiene su propia cuenta</h1>
       <p class="rv lede p5-rule">¿Cuántas personas pagan <b>$10,000</b>? Margen de 40% (ejemplo). <b class="sj">San Jerónimo</b> y <b class="sa">Satélite</b>.</p>
       <div class="p5-fns rv">${fn('Punto de equilibrio por acción (BEP, Break-Even Point)', '$10,000 ÷ (ticket de esa acción × margen)', 'Para comparar acciones que dejan distinto por persona.')}${fn('Contribución con descuento (Discounted contribution)', 'precio × (1 − descuento) − costo', 'Para ver cuánto se come una promoción de lo que deja cada cliente.')}</div>
       <div class="p5-ag">${ACC.map(([k, t, tk, n, u, w]) => `<div class="p5-a rv">${ic(k)}<b class="t">${t}</b><span class="tkt">${tk}</span><div class="n">${n}</div><span class="u">${u} para pagar $10,000</span><p class="w">${w}</p></div>`).join('')}</div>`);
@@ -204,12 +204,12 @@ const s68 = {
 
 /* ============ 69: la calculadora ============ */
 const s69 = {
-  n: 69, ch: 'Cuánto regresa', mode: '2d', title: 'Calculadora: muévele y mira qué pasa',
+  n: 69, ch: 'Cuánto regresa', mode: '2d', title: 'Análisis de escenarios: muévele y mira qué pasa',
   src: 'Calculadora con ejemplos. Escenarios: la mitad, lo esperado y 1.5 veces, con probabilidades de 25%, 50% y 25% (ejemplo). No guarda nada: al salir, vuelve a empezar.',
   steps: [{ note: 'La calculadora. Elegimos qué pagamos, cuántas personas extra creemos que llegan, cuántas de ellas habrían venido de todos modos, el ticket y el margen. Abajo salen el ROAS, la ganancia y el punto de equilibrio, y los tres escenarios: si llega la mitad, lo esperado o una vez y media. El valor esperado pondera los tres; el riesgo es lo que perdemos si sale el bajo. No guarda nada: es para pensar juntos.' }],
   build() {
     const OPTS = [...PLAN.map(r => [r[0], r[1]]), ['Todo el plan', TOTAL]];
-    const p = tpl(page('p5 p5-calc scroll'), `<h1 class="rv">Calculadora: muévele y mira qué pasa</h1>
+    const p = tpl(page('p5 p5-calc scroll'), `<h1 class="rv">Análisis de escenarios: muévele y mira qué pasa</h1>
       <div class="p5-cg">
         <div class="p5-in rv">
           <span class="p5-l">¿Qué pagamos?</span><div class="p5-chips w">${OPTS.map(([n, c], i) => `<button data-i="${i}">${n}</button>`).join('')}</div>
@@ -266,15 +266,15 @@ const BSC = [
   ['team', 'Equipo', '¿El equipo sabe y registra?', [['Meseros que conocen las promociones', 'Visita sorpresa', 'cada 2 semanas'], ['Datos completos en SevenRooms', 'SevenRooms, por turno', 'nombre, teléfono y motivo']]],
 ];
 const s70 = {
-  n: 70, ch: 'Cómo medir cada paso', mode: '2d', title: 'Un tablero con cuatro ventanas', data: ['8_Historia', 'A52:H120'],
+  n: 70, ch: 'Cómo medir cada paso', mode: '2d', title: 'Balanced Scorecard: un tablero con cuatro ventanas', data: ['8_Historia', 'A52:H120'],
   src: 'Marco: balanced scorecard, Kaplan y Norton (Harvard Business Review, 1992). Punto de partida al 31 de octubre: 8_Historia, SevenRooms y Google. Venta por semana: venta sin IVA del mes × 7 ÷ 30.4.',
   steps: [{ note: 'Antes de medir cada paso, el tablero completo: un balanced scorecard, cuatro ventanas que se miran juntas, como los relojes de un avión. Se lee de abajo hacia arriba. Si el equipo sabe las promociones y registra bien, el plan sale como se diseñó; si el plan sale bien, los clientes nos eligen y vuelven; y si vuelven, llega el dinero. Cada ventana tiene dos o tres indicadores con su semáforo: verde, llegamos a la meta; amarillo, ojo; rojo, hay que cambiar algo. Se decide con la tendencia de cuatro semanas, no con una semana roja. Las metas de cada indicador se ponen al diseñar las pruebas.' }],
   build() {
     const wk = s => Math.round(BV[s].venta_mes * 7 / 30.4);
     BSC[0][3][2][2] = `hoy $${fmt(wk(SJ))} y $${fmt(wk(SA))}`;
-    const p = tpl(page('p5 p5-bsc scroll'), `<div class="p5-hd"><h1 class="rv">Un tablero con cuatro ventanas</h1>
+    const p = tpl(page('p5 p5-bsc scroll'), `<div class="p5-hd"><h1 class="rv">Balanced Scorecard: un tablero con cuatro ventanas</h1>
         <div class="p5-sem rv"><span><i class="g"></i>llegamos</span><span><i class="y"></i>ojo</span><span><i class="r"></i>hay que cambiar algo</span></div></div>
-      <div class="p5-fns one rv">${fn('Cuadro de mando integral (BSC, Balanced Scorecard)', 'cuatro vistas: dinero, clientes, cómo lo hacemos y equipo', 'Para seguir una estrategia con pocos indicadores y no ver solo las ventas. Se lee de abajo hacia arriba: si el equipo sabe, el plan sale bien; si sale bien, los clientes vuelven; si vuelven, llega el dinero.')}</div>
+      <div class="p5-fns one rv">${fn('Balanced Scorecard (BSC, cuadro de mando integral)', 'cuatro vistas: dinero, clientes, cómo lo hacemos y equipo', 'Para seguir una estrategia con pocos indicadores y no ver solo las ventas. Se lee de abajo hacia arriba: si el equipo sabe, el plan sale bien; si sale bien, los clientes vuelven; si vuelven, llega el dinero.')}</div>
       <div class="p5-map">${BSC.map(([k, t, q, kp], i) => `<div class="p5-w" data-i="${i}"><div class="h">${ic(k)}<b>${t}</b><span>${q}</span></div>
         <div class="k">${kp.map(([a, s, v]) => `<div><i class="p5-dot"></i><b>${a}</b><span>${v}</span><small>${s}</small></div>`).join('')}</div></div>`).join('<div class="p5-up" aria-hidden="true"><i></i></div>')}</div>`);
     return { el: p, enter() {
@@ -289,25 +289,25 @@ const s70 = {
 
 /* ============ 71: del anuncio a la mesa ============ */
 const PATH = [
-  ['eye', 'Lo ve', ['Alcance en Meta Ads', 'Vistas de creadores', 'Impactos de cartelera, del proveedor']],
-  ['bulb', 'Lo recuerda', ['Pregunta en mesa: ¿dónde nos viste?', 'Búsquedas de «Asadito de Mar»']],
-  ['search', 'Nos busca', ['Google Business Profile: llamadas, cómo llegar, menú', 'GA4 con UTM', 'QR escaneados', 'Google Ads, pronto']],
-  ['door', 'Llega', ['SevenRooms: reservas y de dónde vienen', 'Personas en punto de venta']],
-  ['plate', 'Pide', ['Ticket en punto de venta', 'Código de la promoción']],
-  ['loop', 'Vuelve', ['SevenRooms: visitas por cliente', 'WhatsApp y correo']],
-  ['star', 'Nos recomienda', ['Reseñas en Google', 'Fotos y menciones']],
+  ['eye', 'Lo ve', ['Meta Ads Manager: alcance', 'Reporte de creadores: vistas', 'Reporte del proveedor de cartelera: impactos']],
+  ['bulb', 'Lo recuerda', ['Encuesta en mesa: ¿dónde nos viste?', 'Google Trends: búsquedas de «Asadito de Mar»']],
+  ['search', 'Nos busca', ['Google Business Profile: llamadas, cómo llegar, menú', 'Google Analytics 4 (GA4) con UTM', 'QR con UTM', 'Google Ads, pronto']],
+  ['door', 'Llega', ['SevenRooms: reservas y de dónde vienen', 'Punto de venta (Simphony y ElCheff): personas']],
+  ['plate', 'Pide', ['Punto de venta: ticket', 'Código de la promoción']],
+  ['loop', 'Vuelve', ['SevenRooms: visitas por cliente', 'CRM por WhatsApp y correo']],
+  ['star', 'Nos recomienda', ['Google Business Profile: reseñas', 'Encuesta NPS', 'Menciones y fotos (UGC)']],
 ];
 const s71 = {
-  n: 71, ch: 'Cómo medir cada paso', mode: '2d', title: 'Del anuncio a la mesa, paso por paso',
+  n: 71, ch: 'Cómo medir cada paso', mode: '2d', title: 'Embudo de conversión: del anuncio a la mesa',
   src: 'Herramientas: Meta Ads, Google Business Profile, GA4, SevenRooms, punto de venta (Simphony y ElCheff) y encuesta en mesa. Google Ads entra después.',
   steps: [
     { title: 'Los siete pasos', note: 'Del anuncio a la mesa hay siete pasos: lo ve, lo recuerda, nos busca, llega, pide, vuelve y nos recomienda. El plan de medios trabaja sobre todos, pero cada medio empuja un paso distinto.' },
     { title: 'Con qué se mide cada paso', note: 'Y cada paso tiene con qué medirse. Que nos vea: el alcance de Meta, las vistas de los creadores y los impactos que reporta el proveedor de cartelera. Que nos recuerde: la pregunta en mesa y las búsquedas de la marca. Que nos busque: Google Business Profile, con llamadas, cómo llegar y clics al menú; GA4 con UTM y los QR. Que llegue y pida: SevenRooms y el punto de venta. Que vuelva: SevenRooms. Que nos recomiende: reseñas, fotos y menciones. Google Ads se suma pronto.' },
   ],
   build() {
-    const p = tpl(page('p5 p5-path scroll'), `<h1 class="rv">Del anuncio a la mesa, paso por paso</h1>
+    const p = tpl(page('p5 p5-path scroll'), `<h1 class="rv">Embudo de conversión: del anuncio a la mesa</h1>
       <div class="p5-pg">${PATH.map(([k, t, tools], i) => `<div class="p5-st" style="--i:${i}"><div class="ico">${ic(k)}</div><b>${t}</b><ul class="tl">${tools.map(x => `<li${/pronto/.test(x) ? ' class="soon"' : ''}>${x}</li>`).join('')}</ul></div>`).join('')}</div>
-      <div class="p5-fns one p5-q">${fn('Tasa de conversión del embudo (CVR, Conversion Rate)', 'tasa de cada paso = los que pasan al siguiente ÷ los que llegaron a ese paso', 'Para ver en qué paso se pierde la gente y a qué medio le toca empujarlo.')}</div>`);
+      <div class="p5-fns one p5-q">${fn('Embudo de conversión y su tasa (Conversion funnel, CVR)', 'tasa de cada paso = los que pasan al siguiente ÷ los que llegaron a ese paso', 'Para ver en qué paso se pierde la gente y a qué medio le toca empujarlo.')}</div>`);
     const set = (k, anim) => { $$('.p5-q', p).forEach(e => tog(e, k >= 1)); const tl = $$('.tl', p), was = tl[0].classList.contains('on'); tl.forEach(e => e.classList.toggle('on', k >= 1)); if (anim && k >= 1 && !was && !REDUCE) gsap.fromTo($$('.tl li', p), { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: .5, stagger: .04, ease: 'expo.out' }); };
     return { el: p, enter(k) {
       reveal(p); set(k, true); if (REDUCE) return;
@@ -327,20 +327,20 @@ const TRACE = [
   [['chat'], 'CRM: WhatsApp y correo', [['team', 'Un grupo de 10 a 20% que no recibe el mensaje']]],
 ];
 const s72 = {
-  n: 72, ch: 'Cómo medir cada paso', mode: '2d', title: 'Cada anuncio deja una huella',
+  n: 72, ch: 'Cómo medir cada paso', mode: '2d', title: 'Atribución por canal: cada anuncio deja una huella',
   src: 'Grupo sin mensaje: práctica de medición de incrementalidad (Olo, Meta y Google). API de conversiones de Meta: desde mayo de 2025 incluye las ventas en tienda.',
   steps: [{ note: 'Para saber de dónde viene cada persona, cada anuncio tiene que dejar una huella. La cartelera, un QR distinto en cada cartel y la pregunta en mesa. Meta, UTM en cada anuncio, y podemos regresarle las ventas con la API de conversiones. Cada creador, su código. Las cartas y el photospot, fotos y menciones. La correspondencia a oficinas, un QR por empresa y el código del precio de gafete. Y el CRM, un grupo de 10 a 20% que no recibe el mensaje: así sabemos cuántos habrían venido de todos modos. Las huellas dicen quién usó el canal; no dicen quién habría venido sin él. Eso es lo que sigue.' }],
   build() {
-    const p = tpl(page('p5 p5-tr scroll'), `<h1 class="rv">Cada anuncio deja una huella</h1>
+    const p = tpl(page('p5 p5-tr scroll'), `<h1 class="rv">Atribución por canal: cada anuncio deja una huella</h1>
       <div class="p5-tg">${TRACE.map(([ks, n, hs]) => `<div class="p5-t rv"><div class="c">${ks.map(k => ic(k)).join('')}<b>${n}</b></div><div class="f">${ic('foot')}${ic('foot')}${ic('foot')}</div><div class="h">${hs.map(([k, t]) => `<span>${ic(k)}${t}</span>`).join('')}</div></div>`).join('')}</div>
-      <div class="p5-fns rv">${fn('Atribución por canal (Channel attribution)', 'visitas con la huella del canal ÷ todas las visitas con huella', 'Para saber qué canal usó cada persona. No dice quién habría venido de todos modos.')}${fn('Grupo de control (Holdout group)', 'visitas del grupo con mensaje − visitas del grupo sin mensaje', 'Para saber cuántas visitas trajo de verdad el mensaje.')}</div>`);
+      <div class="p5-fns rv">${fn('Atribución por canal (Channel attribution)', 'visitas con la huella del canal ÷ todas las visitas con huella', 'Para saber qué canal usó cada persona. No dice quién habría venido de todos modos.')}${fn('Etiquetas UTM (UTM, Urchin Tracking Module)', 'utm_source, utm_medium y utm_campaign en cada liga y cada QR', 'Para que Google Analytics 4 sepa de qué anuncio vino cada visita.')}${fn('Prueba con grupo de control (Holdout test)', 'visitas del grupo con mensaje − visitas del grupo sin mensaje', 'Para saber cuántas visitas trajo de verdad el mensaje.')}</div>`);
     return { el: p, enter() { reveal(p); if (!REDUCE) gsap.fromTo($$('.p5-t .f svg', p), { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: .35, delay: i => .7 + i * .1, ease: 'power2.out' }); } };
   },
 };
 
 /* ============ 73: cuánto trajo de verdad ============ */
 const s73 = {
-  n: 73, ch: 'Cómo medir cada paso', mode: '2d', title: '¿Cuánto trajo de verdad la campaña?',
+  n: 73, ch: 'Cómo medir cada paso', mode: '2d', title: 'Diferencias en diferencias: ¿cuánto trajo de verdad la campaña?',
   src: 'Método: diferencias en diferencias, contra los días de la semana sin acción y el periodo previo. Ejemplo ilustrativo. Cuaresma 2027: del 10 de febrero al 28 de marzo. Revisiones: línea de tiempo de la Fase 3.',
   steps: [
     { title: 'Las dos plantas', note: 'La pregunta final: cuánto trajo de verdad la campaña. Piensen en dos plantas iguales. A una la regamos: son los días con la acción. A la otra no: los días sin acción. Las dos crecen un poco solas, por ejemplo por la Cuaresma, que en un restaurante de mariscos sí mueve. La que regamos pasa de 10 a 16; la otra, de 10 a 12. Lo que hizo el riego no son 6, son 4: lo que creció una menos lo que creció la otra. Eso se llama diferencias en diferencias.' },
@@ -350,7 +350,7 @@ const s73 = {
     const pl = (cls, h0, h1, lab, water) => `<div class="p5-pl ${cls}"><div class="pot">${water ? `<span class="dr">${ic('drop')}${ic('drop')}</span>` : ''}<div class="stem" style="--h0:${h0};--h1:${h1}">${ic('leaf')}</div></div><b>${lab}</b><span class="nums">10 <i>→</i> <em>${h1}</em></span></div>`;
     const days = [['1 feb', 'Arranca', 0], ['2 mar', 'Revisión', 29], ['31 mar', 'Revisión', 58], ['1 may', 'Cierre', 89]];
     const L = d => (d / 89 * 100).toFixed(2);
-    const p = tpl(page('p5 p5-did scroll'), `<h1 class="rv">¿Cuánto trajo de verdad la campaña?</h1>
+    const p = tpl(page('p5 p5-did scroll'), `<h1 class="rv">Diferencias en diferencias: ¿cuánto trajo de verdad la campaña?</h1>
       <div class="p5-dg"><div class="p5-plants rv">${pl('w', 10, 16, 'Con la acción', true)}${pl('n', 10, 12, 'Sin la acción', false)}</div>
         <div class="p5-dx rv"><p class="fx"><b>(16 − 10)</b> − <b>(12 − 10)</b></p><b class="big">4</b><p class="u">es lo que trajo la acción. Lo demás habría pasado igual.</p>${fn('Diferencias en diferencias (DiD, Difference-in-Differences)', '(después − antes, con acción) − (después − antes, sin acción)', 'Para separar lo que hizo una acción de lo que habría pasado igual, como la Cuaresma.')}</div></div>
       <div class="p5-cal p5-q" data-q="1"><div class="tr"><i class="cu" style="left:${L(9)}%;width:${(L(55) - L(9)).toFixed(2)}%"><span>Cuaresma</span></i><i class="ss" style="left:${L(48)}%;width:${(L(55) - L(48)).toFixed(2)}%"><span>Semana Santa</span></i>
@@ -368,12 +368,12 @@ const ROMI_P = 2500, ROMI = (ROMI_P * TKP * M0 - TOTAL) / TOTAL;  // ejemplo
 
 /* todo el plan junto: MER, % de ventas y ROMI */
 const sMER = {
-  n: 0, ch: 'Cuánto regresa', mode: '2d', title: 'Tres maneras de ver todo el plan junto', data: ['8_Historia', 'A52:H81'],
+  n: 0, ch: 'Cuánto regresa', mode: '2d', title: 'MER y ROMI: tres maneras de ver todo el plan', data: ['8_Historia', 'A52:H81'],
   src: 'Venta sin IVA de las dos sucursales, abril a octubre (8_Historia): $' + fmt(VM) + ' al mes. Plan de medios: $402,000 con IVA en 3 meses. Referencia de gasto en marketing: Toast (EE. UU.), de 3 a 6% de la venta. ROMI con 2,500 personas extra y margen de 40%: ejemplo.',
   steps: [{ note: 'Tres maneras de ver todo el plan junto. La primera, el MER: toda la venta entre todo el gasto de marketing. En 3 meses Asadito vende unos 6.6 millones sin IVA; entre 402 mil da 16.5. Ojo: incluye lo que se vendería sin campaña, por eso sirve para vigilar la mezcla, no para decir si la campaña funcionó. La segunda, cuánto de la venta se va en marketing: 134 mil al mes contra 2.2 millones de venta, 6.1%, apenas arriba del 3 a 6% que sugiere Toast en Estados Unidos. La tercera, el ROMI: la ganancia de las personas extra contra lo que costó. Si llegaran 2,500 personas extra con margen de 40%, dejarían 566 mil; menos 402 mil, quedan 164 mil: un ROMI de 41%.' }],
   build() {
     const bar = Array.from({ length: 100 }, (_, i) => `<i class="${i < Math.round(PCT * 100) ? 'on' : ''}"></i>`).join('');
-    const p = tpl(page('p5 p5-mer scroll'), `<h1 class="rv">Tres maneras de ver todo el plan junto</h1>
+    const p = tpl(page('p5 p5-mer scroll'), `<h1 class="rv">MER y ROMI: tres maneras de ver todo el plan</h1>
       <div class="p5-rg">
         <div class="p5-col rv"><span class="tag">Toda la venta por cada peso de marketing</span><b class="big">${MER3.toFixed(1)}</b><p class="fx">$${fmt(VM * 3)} en 3 meses ÷ $${fmt(TOTAL)}</p>
           ${fn('Eficiencia de marketing (MER, Marketing Efficiency Ratio)', 'venta total ÷ gasto total de marketing', 'Para vigilar todo el gasto junto. Incluye lo que se vendería sin campaña.')}</div>
@@ -389,7 +389,7 @@ const sMER = {
 /* cuánto cuesta que nos vean: impresiones, alcance, frecuencia, CPM */
 const CPMREF = [['Facebook, Instagram, Waze o Maps', 25, 'phone'], ['Stopper de Metrobús', 4.30, 'mupi']];  // plan de CPK, 2023, en pesos
 const sCPM = {
-  n: 0, ch: 'Cuánto regresa', mode: '2d', title: '¿Cuánto cuesta que nos vean?',
+  n: 0, ch: 'Cuánto regresa', mode: '2d', title: 'CPM, alcance y frecuencia: ¿cuánto cuesta que nos vean?',
   src: 'CPM de referencia: plan de California Pizza Kitchen (2023), en anexos de la Fase 3. Impresiones, alcance y frecuencia de Meta Ads: ejemplo.',
   steps: [
     { title: 'Impresiones y alcance', note: 'Primero, que nos vean. Las impresiones son las veces que se ve un anuncio; el alcance son las personas distintas que lo vieron; y la frecuencia es cuántas veces lo vio cada una. Ejemplo con Meta: 50 mil pesos con un CPM de 25 pesos, la referencia del plan de California Pizza Kitchen, compran 2 millones de impresiones. Si las vieron 400 mil personas, cada una lo vio 5 veces.' },
@@ -398,7 +398,7 @@ const sCPM = {
   build() {
     const imp = 50000 / 25 * 1000, reach = 400000, fr = imp / reach;
     const mx = Math.max(...CPMREF.map(r => r[1]));
-    const p = tpl(page('p5 p5-cpm scroll'), `<h1 class="rv">¿Cuánto cuesta que nos vean?</h1>
+    const p = tpl(page('p5 p5-cpm scroll'), `<h1 class="rv">CPM, alcance y frecuencia: ¿cuánto cuesta que nos vean?</h1>
       <div class="p5-cg2">
         <div class="rv"><div class="p5-eyes" aria-hidden="true">${Array.from({ length: 5 }, () => `<span>${ic('person')}<i>${Array.from({ length: 5 }, () => ic('eye')).join('')}</i></span>`).join('')}</div>
           <p class="p5-cap">Cada persona vio el anuncio <b>${fr}</b> veces</p>
@@ -420,12 +420,12 @@ const FUN = (() => { const g = 50000, imp = 2000000, cl = imp * .01, rs = cl * .
   ['table', 'Se sientan', vi, 'visitas, 8 de cada 10 reservas', g / vi, 'Costo por visita o por cliente (CPA, Cost Per Acquisition)', 'gasto ÷ personas que llegaron'],
 ] }; })();
 const sFUN = {
-  n: 0, ch: 'Cuánto regresa', mode: '2d', title: 'Cada paso cuesta más',
+  n: 0, ch: 'Cuánto regresa', mode: '2d', title: 'Costo por etapa del embudo: cada paso cuesta más',
   src: 'Ejemplo ilustrativo con Meta Ads ($50,000). CPM de $25: referencia del plan de California Pizza Kitchen (2023). Tasas de clic, reserva y llegada: ejemplo. Contribución por persona: $566 × 40% (ejemplo).',
   steps: [{ note: 'Cada paso del embudo cuesta más, porque en cada uno se queda gente. Con los mismos 50 mil pesos de Meta: 2 millones de impresiones a 25 pesos el millar; si 1 de cada 100 da clic, son 20 mil clics a 2.50; si 2 de cada 100 clics reservan o llaman, 400 reservas a 125 pesos; y si llegan 8 de cada 10, 320 visitas a 156 pesos cada una. La pregunta final: ¿cuesta menos traer a una persona que lo que deja? Aquí cada visita deja 226 y cuesta 156: sí paga, pero solo si esas personas no habrían venido de todos modos.' }],
   build() {
     const mx = FUN.rows[0][2], ct = TKP * M0;
-    const p = tpl(page('p5 p5-fun scroll'), `<h1 class="rv">Cada paso cuesta más</h1>
+    const p = tpl(page('p5 p5-fun scroll'), `<h1 class="rv">Costo por etapa del embudo: cada paso cuesta más</h1>
       <p class="rv lede p5-rule">Los mismos <b>$50,000</b> de Meta Ads, paso por paso (ejemplo).</p>
       <div class="p5-fl">${FUN.rows.map(([k, t, n, u, c, nm, f], i) => `<div class="p5-fr rv"><div class="ico">${ic(k)}</div><div class="bw"><i style="--w:${Math.max(3, Math.pow(n / mx, .32) * 100).toFixed(1)}%"></i><span><b>${fmt(n)}</b> ${u}</span></div><div class="c"><b>$${c < 10 ? c.toFixed(2) : fmt(Math.round(c))}</b><span>cada uno</span></div>${fn(nm, f, '')}</div>`).join('')}</div>
       <div class="p5-vsr rv"><span>Cada visita cuesta <b class="neg">$${Math.round(FUN.rows[3][4])}</b> y deja <b class="pos">$${Math.round(ct)}</b></span>
@@ -437,13 +437,13 @@ const sFUN = {
 /* cuánto cuesta un cliente nuevo y cuánto vale */
 const CAC_EX = 200, RET = .06;
 const sCAC = {
-  n: 0, ch: 'Cuánto regresa', mode: '2d', title: '¿Cuánto cuesta un cliente nuevo y cuánto vale?', data: ['3_Regreso'],
+  n: 0, ch: 'Cuánto regresa', mode: '2d', title: 'CAC y CLV: ¿cuánto cuesta un cliente nuevo y cuánto vale?', data: ['3_Regreso'],
   src: 'Regreso: 5 y 7 de cada 100 clientes nuevos (8_Historia); se usa 6 para el ejemplo. Costo por cliente nuevo de $200 y 4 visitas al año: ejemplos. La regla de 3 a 1 viene de empresas de software; no hay una regla publicada para restaurantes.',
   steps: [{ note: 'Cuánto cuesta un cliente nuevo y cuánto vale. El costo de adquisición, CAC, es lo que gastamos entre los clientes nuevos que llegaron: por ejemplo, 200 pesos. El valor de vida, CLV, es todo lo que deja ese cliente mientras siga viniendo. Hoy regresan entre 5 y 7 de cada 100, así que un cliente nuevo deja poco más de una visita: unos 240 pesos. Si viniera 4 veces al año, dejaría 906. La relación entre los dos dice si vale la pena: hoy 240 contra 200 apenas alcanza; con 4 visitas, cada peso regresa 4.5. Por eso subir el regreso cambia toda la cuenta.' }],
   build() {
     const ct = TKP * M0, v1 = ct * (1 + RET), v4 = ct * 4;
     const pig = (v, k, t) => `<div class="p5-pig"><div class="cn">${Array.from({ length: k }, () => ic('coin')).join('')}</div><b>$${fmt(Math.round(v))}</b><span>${t}</span></div>`;
-    const p = tpl(page('p5 p5-cac scroll'), `<h1 class="rv">¿Cuánto cuesta un cliente nuevo y cuánto vale?</h1>
+    const p = tpl(page('p5 p5-cac scroll'), `<h1 class="rv">CAC y CLV: ¿cuánto cuesta un cliente nuevo y cuánto vale?</h1>
       <div class="p5-cg3">
         <div class="rv"><span class="tag">Cuesta traerlo (ejemplo)</span><b class="big neg">$${CAC_EX}</b>
           ${fn('Costo de adquisición de cliente (CAC, Customer Acquisition Cost)', 'gasto de marketing ÷ clientes nuevos', 'Para saber cuánto pagamos por cada cliente que llega por primera vez.')}</div>
@@ -459,12 +459,12 @@ const sCAC = {
 
 /* nos conocen: marca */
 const sMARCA = {
-  n: 0, ch: 'Cómo medir cada paso', mode: '2d', title: '¿Nos conocen?', data: ['6_Voz_del_Cliente'],
+  n: 0, ch: 'Cómo medir cada paso', mode: '2d', title: 'Brand tracking: ¿nos conocen?', data: ['6_Voz_del_Cliente'],
   src: 'Encuesta en mesa de la agencia, 167 respuestas del 24 de septiembre al 31 de octubre. Google Business Profile de San Jerónimo, junio a noviembre: 13 de cada 100 búsquedas usan el nombre de la marca.',
   steps: [{ note: 'Antes de que alguien venga, tiene que conocernos. Hoy, 53 de cada 100 personas en mesa dicen que nos vieron al pasar y solo 4 por un anuncio. Y en Google, de cada 100 búsquedas que encuentran a San Jerónimo, solo 13 usan nuestro nombre: las demás buscan mariscos o restaurantes cerca. Si la campaña funciona, esos dos números suben: más gente que llega por un anuncio y más gente que nos busca por nombre. Para medirlo usamos la pregunta en mesa, la recordación con y sin ayuda, y la participación de búsquedas frente a la competencia.' }],
   build() {
     const dots = (n, c) => `<div class="dg">${Array.from({ length: 100 }, (_, i) => `<i class="${i < n ? c : ''}"></i>`).join('')}</div>`;
-    const p = tpl(page('p5 p5-marca scroll'), `<h1 class="rv">¿Nos conocen?</h1>
+    const p = tpl(page('p5 p5-marca scroll'), `<h1 class="rv">Brand tracking: ¿nos conocen?</h1>
       <div class="p5-cg3">
         <div class="rv"><span class="tag">De cada 100 en mesa, nos conocieron</span><div class="p5-two"><div><b class="mid">53</b><span>al pasar</span>${dots(53, 'on')}</div><div><b class="mid">4</b><span>por un anuncio</span>${dots(4, 'on')}</div></div>
           ${fn('Origen declarado (How did you hear about us)', 'respuestas de un canal ÷ respuestas totales', 'Para saber por dónde llega la gente, aunque sea lo que la gente recuerda.')}</div>
@@ -482,14 +482,14 @@ const sMARCA = {
 
 /* vuelven y nos recomiendan */
 const sRET = {
-  n: 0, ch: 'Cómo medir cada paso', mode: '2d', title: '¿Vuelven y nos recomiendan?', data: ['3_Regreso'],
+  n: 0, ch: 'Cómo medir cada paso', mode: '2d', title: 'Análisis de cohortes y NPS: ¿vuelven y nos recomiendan?', data: ['3_Regreso'],
   src: 'Regreso: 8_Historia y SevenRooms (5 y 7 de cada 100; meta al día 90, 10 y 14). Calificaciones: Google Business Profile (4.8 y 4.7). NPS: Bain & Company. Regreso sin hacer nada: 7 de cada 100 (Toast, EE. UU.).',
   steps: [{ note: 'Lo último del camino: que vuelvan y nos recomienden. Hoy regresan 5 de cada 100 clientes nuevos en San Jerónimo y 7 en Satélite; la meta al día 90 es 10 y 14. Lo contrario del regreso es la pérdida de clientes. Para la recomendación hay una pregunta estándar, el NPS: del 0 al 10, ¿qué tanto nos recomendarías? Los de 9 y 10 son promotores, los de 0 a 6 detractores; se resta uno al otro. Y en Google seguimos la calificación y cuántas reseñas llegan cada mes.' }],
   build() {
     const dots = (n, g) => `<div class="dg">${Array.from({ length: 100 }, (_, i) => `<i class="${i < n ? 'on' : i < g ? 'goal' : ''}"></i>`).join('')}</div>`;
     const sc = Array.from({ length: 11 }, (_, i) => `<i class="${i <= 6 ? 'd' : i <= 8 ? 'p' : 'pr'}">${i}</i>`).join('');
     const R = D.regreso;
-    const p = tpl(page('p5 p5-ret scroll'), `<h1 class="rv">¿Vuelven y nos recomiendan?</h1>
+    const p = tpl(page('p5 p5-ret scroll'), `<h1 class="rv">Análisis de cohortes y NPS: ¿vuelven y nos recomiendan?</h1>
       <div class="p5-cg3">
         <div class="rv"><span class="tag">De cada 100 nuevos regresan, hoy y la meta</span><div class="p5-two"><div><b class="mid sj">${R[SJ].de_100} <small>meta 10</small></b><span>${SJ}</span>${dots(R[SJ].de_100, 10)}</div><div><b class="mid sa">${R[SA].de_100} <small>meta 14</small></b><span>${SA}</span>${dots(R[SA].de_100, 14)}</div></div>
           ${fn('Tasa de regreso (Retention rate)', 'clientes nuevos que volvieron ÷ clientes nuevos', 'Para saber si la primera visita convence. Toast (EE. UU.) da 7 de cada 100 como lo normal sin hacer nada.')}
@@ -507,13 +507,13 @@ const sRET = {
 
 /* las métricas que engañan */
 const sVAN = {
-  n: 0, ch: 'Cómo medir cada paso', mode: '2d', title: 'Lo que se ve bonito y lo que paga',
+  n: 0, ch: 'Cómo medir cada paso', mode: '2d', title: 'Métricas de vanidad contra métricas de negocio',
   src: 'Métricas de vanidad: se reportan fácil pero no prueban ventas. Valor de medios ganados (EMV): cifra estimada por cada proveedor, sin una regla única.',
   steps: [{ note: 'Una advertencia antes de cerrar. Hay números que se ven bonitos pero no pagan nada: likes, seguidores, impresiones, vistas o el valor de medios que reportan algunos creadores. Se llaman métricas de vanidad. Sirven para saber si la gente nos ve, pero nunca para decir que la campaña funcionó. Lo que paga está del otro lado: personas extra, lo que dejan, el ROAS incremental y el regreso. Cuando nos presenten un reporte, la pregunta es: ¿y cuántas personas extra se sentaron?' }],
   build() {
     const L = [['eye', 'Impresiones y vistas'], ['heart', 'Likes y seguidores'], ['camera', 'Valor de medios ganados (EMV)'], ['star', 'Interacción (Engagement rate)']];
     const Rr = [['person', 'Personas extra'], ['coin', 'Contribución y ganancia'], ['scale', 'ROAS incremental (iROAS)'], ['loop', 'Regreso (Retention rate)']];
-    const p = tpl(page('p5 p5-van scroll'), `<h1 class="rv">Lo que se ve bonito y lo que paga</h1>
+    const p = tpl(page('p5 p5-van scroll'), `<h1 class="rv">Métricas de vanidad contra métricas de negocio</h1>
       <div class="p5-vg"><div class="p5-vb rv"><span class="tag">Se ve bonito</span>${L.map(([k, t]) => `<div class="b">${ic(k)}<b>${t}</b></div>`).join('')}</div>
         <div class="p5-vm rv" aria-hidden="true">${ic('scale')}</div>
         <div class="p5-vb pay rv"><span class="tag">Paga</span>${Rr.map(([k, t]) => `<div class="b">${ic(k)}<b>${t}</b></div>`).join('')}</div></div>
@@ -529,15 +529,17 @@ const MAPA = [
   ['money', 'Cuánto deja', [['Food cost', 'costo del platillo'], ['CM', 'margen de contribución'], ['BEP', 'punto de equilibrio'], ['ROAS', 'venta por peso'], ['BE ROAS', 'la línea de no perder'], ['ROI y ROMI', 'ganancia por peso'], ['MER', 'toda la venta por peso']]],
   ['heart', 'Clientes', [['CLV o LTV', 'valor de vida'], ['LTV:CAC', 'valor contra costo'], ['Payback', 'visitas para recuperar'], ['Retention', 'tasa de regreso'], ['Churn', 'pérdida'], ['NPS', 'recomendación'], ['CSAT', 'satisfacción']]],
   ['bulb', 'Marca', [['SOS', 'participación de búsquedas'], ['SOV', 'participación de voz'], ['Recall', 'recordación'], ['Brand lift', 'impacto de marca'], ['Reach y frecuencia', 'a cuántos y cuántas veces']]],
-  ['search', 'Lo que sí trajo', [['Lift', 'personas incrementales'], ['iROAS', 'ROAS incremental'], ['CVR', 'tasa de conversión'], ['Atribución', 'huella por canal'], ['Holdout', 'grupo de control'], ['DiD', 'diferencias en diferencias']]],
-  ['gear', 'Para decidir', [['EV', 'valor esperado'], ['Riesgo', 'pérdida en el bajo'], ['BSC', 'tablero de cuatro ventanas']]],
+  ['search', 'Lo que sí trajo', [['Lift', 'personas incrementales'], ['iROAS', 'ROAS incremental'], ['CVR', 'tasa de conversión']]],
+  ['gear', 'Para decidir', [['EV', 'valor esperado'], ['Riesgo', 'pérdida en el bajo'], ['Escenarios', 'Scenario analysis']]],
+  ['scale', 'Herramientas de medición', [['BSC', 'Balanced Scorecard'], ['Funnel', 'embudo de conversión'], ['Attribution', 'atribución por canal'], ['UTM', 'etiquetas de ligas y QR'], ['Holdout', 'grupo de control'], ['DiD', 'diferencias en diferencias'], ['Cohortes', 'Cohort analysis'], ['NPS', 'encuesta de recomendación'], ['Brand tracking', 'seguimiento de marca']]],
+  ['phone', 'Software', [['GA4', 'Google Analytics 4'], ['Ads Manager', 'Meta Ads'], ['Google Ads', 'pronto'], ['GBP', 'Google Business Profile'], ['SevenRooms', 'reservas y CRM'], ['POS', 'Simphony y ElCheff'], ['Trends', 'Google Trends']]],
 ];
 const sMAPA = {
-  n: 0, ch: 'Cómo medir cada paso', mode: '2d', title: 'Todas las fórmulas en una hoja',
-  src: 'Resumen de las fórmulas de esta parte, con su sigla en inglés como aparece en Meta, Google y los reportes de agencia.',
-  steps: [{ note: 'Todas las fórmulas en una hoja, en seis familias: cuánto cuesta, cuánto deja, clientes, marca, lo que sí trajo y para decidir. La sigla es la que van a ver en Meta, en Google y en los reportes de la agencia. Si solo se quedan con tres: la contribución por persona, el punto de equilibrio y las personas incrementales.' }],
+  n: 0, ch: 'Cómo medir cada paso', mode: '2d', title: 'Todas las herramientas y fórmulas en una hoja',
+  src: 'Resumen de la propuesta: fórmulas, herramientas de medición y software, con su sigla en inglés como aparece en Meta, Google y los reportes de agencia.',
+  steps: [{ note: 'Toda la propuesta en una hoja: las fórmulas en seis familias, las herramientas de medición con su nombre, como el Balanced Scorecard, el holdout o las diferencias en diferencias, y el software de donde salen los datos. La sigla es la que van a ver en Meta, en Google y en los reportes de la agencia. Si solo se quedan con tres: la contribución por persona, el punto de equilibrio y las personas incrementales.' }],
   build() {
-    const p = tpl(page('p5 p5-mapa scroll'), `<h1 class="rv">Todas las fórmulas en una hoja</h1>
+    const p = tpl(page('p5 p5-mapa scroll'), `<h1 class="rv">Todas las herramientas y fórmulas en una hoja</h1>
       <div class="p5-mg">${MAPA.map(([k, t, xs]) => `<div class="p5-mf rv"><div class="h">${ic(k)}<b>${t}</b></div><div class="ps">${xs.map(([a, d]) => `<span><em>${a}</em>${d}</span>`).join('')}</div></div>`).join('')}</div>
       <p class="rv p5-rule">Si solo te quedas con tres: <b>contribución por persona</b>, <b>punto de equilibrio</b> y <b>personas incrementales</b>.</p>`);
     return { el: p, enter() { reveal(p, .1); if (!REDUCE) gsap.fromTo($$('.p5-mf .ps span', p), { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: .4, delay: .5, stagger: .02 }); } };
