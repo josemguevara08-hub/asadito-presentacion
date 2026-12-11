@@ -80,14 +80,16 @@ const s64 = {
 /* ============ 65: de cada $100, cuánto queda ============ */
 // $100 con IVA: 13.79 de IVA; de los 86.21 sin IVA, 32% ingredientes, 40% queda y el resto otros costos
 const COINS = [['iva', 14], ['ing', 28], ['otr', 24], ['que', 34]];
+const SUB = [...Array(26).fill('fij'), ...Array(4).fill('mkt'), ...Array(4).fill('uti')];  // las 34 de cerca: marketing 3 a 5, utilidad 3 a 4 (Toast)
 const s65 = {
   n: 65, ch: 'Cuánto regresa', mode: '2d', title: 'Margen de contribución: de cada $100, ¿cuánto nos queda?', data: ['8_Historia', 'A52:H81'],
-  src: 'Ejemplo para explicar. Ingredientes: mediana de 32% en restaurantes de servicio completo (National Restaurant Association, 2024, vía Toast). Ceviche: carta de Asadito. Ticket sin IVA: 8_Historia, abril a octubre.',
+  src: 'Ejemplo para explicar. Ingredientes: mediana de 32% en restaurantes de servicio completo (National Restaurant Association, 2024, vía Toast). Marketing de 3 a 6% y utilidad neta de 3 a 5% de la venta: Toast (EE. UU.). Ceviche: carta de Asadito. Ticket sin IVA: 8_Historia, abril a octubre.',
   steps: [
     { title: 'Lo que paga la mesa', note: 'Empecemos con algo muy simple: cada vez que una mesa paga 100 pesos. Cada moneda es un peso.' },
     { title: 'El IVA', note: 'De esos 100, 14 son IVA. No son nuestros: van al SAT. Por eso todas las cuentas se hacen sin IVA.' },
     { title: 'Los ingredientes', note: 'Luego, los ingredientes. Lo típico en restaurantes de servicio completo es que cuesten 32 de cada 100 pesos del precio sin IVA: aquí, unos 28. Un ejemplo de cómo se calcula: si el pescado cuesta 150 pesos el kilo y al limpiarlo se aprovecha la mitad, el kilo útil cuesta 300. Un ceviche lleva 180 gramos: 54 pesos de pescado, 32% de su precio sin IVA. Son números de ejemplo; los reales los da cocina.' },
-    { title: 'Lo que queda', note: 'Hay otros costos que suben con cada persona: personal extra, comisiones de tarjeta, desechables. En el ejemplo son 24. Lo que queda, 34 de cada 100, es el margen: 40% del precio sin IVA. Con eso se paga la campaña. A eso se le llama margen de contribución. Así, cada persona deja 566 pesos sin IVA por 40%: 226 pesos, la contribución por persona. Si solo restáramos ingredientes, quedaría 68%.' },
+    { title: 'Lo que queda', note: 'Hay otros costos que suben con cada persona: personal extra, comisiones de tarjeta, desechables. En el ejemplo son 24. Lo que queda, 34 de cada 100, es el margen: 40% del precio sin IVA. No es utilidad todavía: con eso se pagan la renta, los sueldos fijos, el marketing y, al final, la utilidad. A eso se le llama margen de contribución. Así, cada persona deja 566 pesos sin IVA por 40%: 226 pesos, la contribución por persona. Si solo restáramos ingredientes, quedaría 68%.' },
+    { title: 'Las 34, de cerca', note: 'Y de esas 34 monedas, ¿cuántas se van a marketing en la vida real? En restaurantes, lo típico es de 3 a 6 pesos de cada 100 de venta: entre 3 y 5 de nuestras monedas. La utilidad del dueño suele ser de 3 a 5 de cada 100: otras 3 o 4 monedas. Lo demás, de 25 a 28, paga renta, sueldos fijos y servicios. El plan de Asadito equivale a 6.1% de la venta: unas 5 monedas, en la orilla alta. Ojo: para saber si una campaña se paga sí se usan las 34 monedas de cada persona extra, porque una persona extra no sube la renta ni los sueldos fijos.' },
   ],
   build() {
     const order = COINS.flatMap(([k, n]) => Array(n).fill(k));
@@ -96,21 +98,26 @@ const s65 = {
       <div class="p5-100g"><div class="p5-coins rv" aria-hidden="true">${order.map((k, i) => `<i data-k="${k}" data-i="${i}"></i>`).join('')}</div>
         <div class="p5-side">
           <div class="p5-lg" data-k="all"><i class="all"></i><b>$100</b><span>lo que paga la mesa</span></div>
-          ${row('iva', 14, 'IVA, para el SAT')}${row('ing', 28, 'ingredientes', 'lo típico: 32 de cada 100 sin IVA')}${row('otr', 24, 'otros costos que suben con cada persona', 'ejemplo')}${row('que', 34, 'queda para pagar la campaña', 'margen de 40%. Solo restando ingredientes, quedaría 68%')}
-          <div class="p5-fish" data-step="2">${ic('fish')}<span><b>$150</b> el kg</span><em>÷</em><span><b>50%</b> se aprovecha</span><em>×</em><span><b>180 g</b> en un ceviche</span><em>=</em><span class="r"><b>$54</b> de pescado</span></div>
+          ${row('iva', 14, 'IVA, para el SAT')}${row('ing', 28, 'ingredientes', 'lo típico: 32 de cada 100 sin IVA')}${row('otr', 24, 'otros costos que suben con cada persona', 'ejemplo')}${row('que', 34, 'queda para renta, sueldos fijos, marketing y utilidad', 'margen de 40%. Solo restando ingredientes, quedaría 68%')}
+          <div class="p5-fish" data-step="2" data-until="3">${ic('fish')}<span><b>$150</b> el kg</span><em>÷</em><span><b>50%</b> se aprovecha</span><em>×</em><span><b>180 g</b> en un ceviche</span><em>=</em><span class="r"><b>$54</b> de pescado</span></div>
+          <div class="p5-near" data-step="4" data-collapse><span class="tag">Las 34 monedas, de cerca</span>
+            <div><i class="fij"></i><b>$25 a $28</b><span>renta, sueldos fijos y servicios</span></div>
+            <div><i class="mkt"></i><b>$3 a $5</b><span>marketing: lo típico es 3 a 6% de la venta. El plan de Asadito es 6.1%, unas $5</span></div>
+            <div><i class="uti"></i><b>$3 a $4</b><span>utilidad: lo típico es 3 a 5% de la venta</span></div></div>
         </div></div>
-      <div class="p5-fns">${fn('Costo del platillo, costeo de receta (Food cost)', 'precio por kg ÷ aprovechamiento × gramos', 'Para fijar precios y vigilar cuánto cuesta servir cada plato.', 'data-step="2"')}
+      <div class="p5-fns">${fn('Costo del platillo, costeo de receta (Food cost)', 'precio por kg ÷ aprovechamiento × gramos', 'Para fijar precios y vigilar cuánto cuesta servir cada plato.', 'data-step="2" data-until="3"')}
+        ${fn('Utilidad neta (Net profit margin)', 'lo que queda después de todo ÷ venta', 'Lo que de verdad le queda al dueño. En restaurantes suele ser de 3 a 5 de cada 100.', 'data-step="4" data-collapse')}
         ${fn('Margen de contribución (CM, Contribution Margin)', '(precio sin IVA − costos que suben con cada persona) ÷ precio sin IVA', 'Para saber qué parte de cada venta queda para pagar todo lo demás.', 'data-step="3"')}
-        ${fn('Contribución por persona (Contribution per cover)', `ticket sin IVA × margen = $${TKP} × 40% = $${Math.round(TKP * M0)}`, 'Lo que deja cada cliente. Es la base de todas las cuentas de una campaña.', 'data-step="3"')}</div>`);
+        ${fn('Contribución por persona (Contribution per cover)', `ticket sin IVA × margen = $${TKP} × 40% = $${Math.round(TKP * M0)}`, 'Lo que deja cada cliente para pagar lo fijo, el marketing y la utilidad. Una persona extra no sube la renta: por eso su contribución completa se compara con lo que costó traerla.', 'data-step="3"')}</div>`);
     const coins = $$('.p5-coins i', p), lgs = $$('.p5-lg', p);
     let k0 = -1;
     const set = (k, dir) => {
       const keys = ['all', 'iva', 'ing', 'que'], vis = keys.slice(1, k + 1).concat(k >= 3 ? ['otr'] : []);
-      coins.forEach(c => c.className = vis.includes(c.dataset.k) ? c.dataset.k : '');
+      coins.forEach(c => c.className = vis.includes(c.dataset.k) ? (k >= 4 && c.dataset.k === 'que' ? SUB[+c.dataset.i - 66] : c.dataset.k) : '');
       lgs.forEach(l => tog(l, l.dataset.k === 'all' || vis.includes(l.dataset.k)));
-      $$('[data-step]', p).forEach(e => tog(e, k >= +e.dataset.step));
+      $$('[data-step]', p).forEach(e => { const gone = (e.dataset.until && k > +e.dataset.until) || (e.hasAttribute('data-collapse') && k < +e.dataset.step); e.style.display = gone ? 'none' : ''; tog(e, !gone && k >= +e.dataset.step); });
       if (!REDUCE && k > k0) {
-        const ch = coins.filter(c => vis.includes(c.dataset.k) && (k === 3 ? ['otr', 'que'].includes(c.dataset.k) : c.dataset.k === keys[k]));
+        const ch = coins.filter(c => vis.includes(c.dataset.k) && (k === 4 ? c.dataset.k === 'que' : k === 3 ? ['otr', 'que'].includes(c.dataset.k) : c.dataset.k === keys[k]));
         gsap.fromTo(ch, { scale: .2 }, { scale: 1, duration: .5, stagger: .012, ease: 'back.out(2.2)' });
       }
       k0 = k;
