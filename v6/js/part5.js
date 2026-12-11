@@ -57,6 +57,8 @@ const I = {
   drop: '<path d="M12 3s6.2 6.6 6.2 11.2a6.2 6.2 0 0 1-12.4 0C5.8 9.6 12 3 12 3z"/>',
   scale: '<path d="M12 3.5v16.5M6.5 20h11M4 7.5h16M4 7.5l-2.2 6.2h4.4zM20 7.5l-2.2 6.2h4.4z"/>',
 };
+// ficha de fórmula: nombre, la fórmula y para qué se usa en proyectos como este
+const fn = (name, f, use, attr = '') => `<div class="p5-fn" ${attr}><b>${name}</b><span class="f">${f}</span><small>${use}</small></div>`;
 const ic = (k, c = '') => `<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
 
 /* ============ 64: portada de la quinta parte ============ */
@@ -85,7 +87,7 @@ const s65 = {
     { title: 'Lo que paga la mesa', note: 'Empecemos con algo muy simple: cada vez que una mesa paga 100 pesos. Cada moneda es un peso.' },
     { title: 'El IVA', note: 'De esos 100, 14 son IVA. No son nuestros: van al SAT. Por eso todas las cuentas se hacen sin IVA.' },
     { title: 'Los ingredientes', note: 'Luego, los ingredientes. Lo típico en restaurantes de servicio completo es que cuesten 32 de cada 100 pesos del precio sin IVA: aquí, unos 28. Un ejemplo de cómo se calcula: si el pescado cuesta 150 pesos el kilo y al limpiarlo se aprovecha la mitad, el kilo útil cuesta 300. Un ceviche lleva 180 gramos: 54 pesos de pescado, 32% de su precio sin IVA. Son números de ejemplo; los reales los da cocina.' },
-    { title: 'Lo que queda', note: 'Hay otros costos que suben con cada persona: personal extra, comisiones de tarjeta, desechables. En el ejemplo son 24. Lo que queda, 34 de cada 100, es el margen: 40% del precio sin IVA. Con eso se paga la campaña. Así, cada persona deja 566 pesos sin IVA por 40%: 226 pesos. Si solo restáramos ingredientes, quedaría 68%.' },
+    { title: 'Lo que queda', note: 'Hay otros costos que suben con cada persona: personal extra, comisiones de tarjeta, desechables. En el ejemplo son 24. Lo que queda, 34 de cada 100, es el margen: 40% del precio sin IVA. Con eso se paga la campaña. A eso se le llama margen de contribución. Así, cada persona deja 566 pesos sin IVA por 40%: 226 pesos, la contribución por persona. Si solo restáramos ingredientes, quedaría 68%.' },
   ],
   build() {
     const order = COINS.flatMap(([k, n]) => Array(n).fill(k));
@@ -97,7 +99,9 @@ const s65 = {
           ${row('iva', 14, 'IVA, para el SAT')}${row('ing', 28, 'ingredientes', 'lo típico: 32 de cada 100 sin IVA')}${row('otr', 24, 'otros costos que suben con cada persona', 'ejemplo')}${row('que', 34, 'queda para pagar la campaña', 'margen de 40%. Solo restando ingredientes, quedaría 68%')}
           <div class="p5-fish" data-step="2">${ic('fish')}<span><b>$150</b> el kg</span><em>÷</em><span><b>50%</b> se aprovecha</span><em>×</em><span><b>180 g</b> en un ceviche</span><em>=</em><span class="r"><b>$54</b> de pescado</span></div>
         </div></div>
-      <div class="p5-fx" data-step="3"><span>Lo que deja cada persona</span><b>=</b><span>ticket sin IVA × margen</span><b class="eq">$${TKP} × 40% = $${Math.round(TKP * M0)}</b></div>`);
+      <div class="p5-fns">${fn('Costo del platillo (costeo de receta)', 'precio por kg ÷ aprovechamiento × gramos', 'Para fijar precios y vigilar cuánto cuesta servir cada plato.', 'data-step="2"')}
+        ${fn('Margen de contribución', '(precio sin IVA − costos que suben con cada persona) ÷ precio sin IVA', 'Para saber qué parte de cada venta queda para pagar todo lo demás.', 'data-step="3"')}
+        ${fn('Contribución por persona', `ticket sin IVA × margen = $${TKP} × 40% = $${Math.round(TKP * M0)}`, 'Lo que deja cada cliente. Es la base de todas las cuentas de una campaña.', 'data-step="3"')}</div>`);
     const coins = $$('.p5-coins i', p), lgs = $$('.p5-lg', p);
     let k0 = -1;
     const set = (k, dir) => {
@@ -120,11 +124,11 @@ const MS = [[.30, '30%'], [.40, '40%'], [.50, '50%'], [.68, '68%']];
 const s66 = {
   n: 66, ch: 'Cuánto regresa', mode: '2d', title: '¿Cuántas personas extra necesita cada partida para pagarse?', data: ['8_Historia', 'A52:H81'],
   src: 'Presupuesto: plan de medios «Plan a la vista 2027», con IVA, $402,000. Ticket sin IVA de las dos sucursales, abril a octubre: $566 (8_Historia). Margen: ejemplo. Plan de +225 por semana: equipo de Marketing.',
-  steps: [{ note: 'El punto de equilibrio de cada partida: cuántas personas extra tienen que llegar para que lo que dejan pague lo que cuesta. Es el costo entre lo que deja cada persona. Cada punto son 20 personas. Con un margen de 40%, la cartelera necesita 531 personas extra; todo el plan, 1,776 en 90 días: unas 69 por semana en cada sucursal. El plan del equipo de Marketing busca 225 por semana, así que la meta está muy por arriba del equilibrio. Pueden cambiar el margen con los botones: con 68%, solo restando ingredientes, todo baja casi a la mitad.' }],
+  steps: [{ note: 'El punto de equilibrio de cada partida: cuántas personas extra tienen que llegar para que lo que dejan pague lo que cuesta. Es el costo entre la contribución por persona; se usa para saber, antes de aprobar un gasto, cuántos clientes extra necesita. Cada punto son 20 personas. Con un margen de 40%, la cartelera necesita 531 personas extra; todo el plan, 1,776 en 90 días: unas 69 por semana en cada sucursal. El plan del equipo de Marketing busca 225 por semana, así que la meta está muy por arriba del equilibrio. Pueden cambiar el margen con los botones: con 68%, solo restando ingredientes, todo baja casi a la mitad.' }],
   build() {
     const p = tpl(page('p5 p5-be scroll'), `<div class="p5-hd"><h1 class="rv">¿Cuántas personas extra necesita cada partida para pagarse?</h1>
         <div class="p5-chips rv" role="group" aria-label="Margen de ejemplo"><span>Margen</span>${MS.map(([m, l]) => `<button class="${m === M0 ? 'on' : ''}" data-m="${m}">${l}</button>`).join('')}</div></div>
-      <p class="rv lede p5-rule">Costo ÷ lo que deja cada persona = personas extra. Cada punto son 20 personas.</p>
+      <div class="p5-fns one rv">${fn('Punto de equilibrio en personas', 'costo de la partida ÷ contribución por persona', 'Para saber cuántos clientes extra necesita una inversión para pagarse, antes de aprobarla. Cada punto son 20 personas.')}</div>
       <div class="p5-rows">${PLAN.map(([n, c, k]) => `<div class="p5-r rv">${ic(k)}<span class="n">${n}<small>$${fmt(c)}</small></span><div class="p5-dots" data-c="${c}"></div><b class="v" data-c="${c}"></b></div>`).join('')}</div>
       <div class="p5-tot rv"><div><span>Todo el plan</span><b class="big-n" data-tot></b><small>personas extra en 90 días</small></div>
         <div class="p5-vs"><div><i data-w="wk"></i><span><b data-wk></b> por semana en cada sucursal para pagarse</span></div><div><i class="goal" style="--w:100%"></i><span><b>225</b> por semana busca el plan del equipo de Marketing</span></div></div></div>`);
@@ -153,7 +157,7 @@ const s67 = {
   steps: [
     { title: 'El ROAS', note: 'Dos preguntas distintas. La primera es el ROAS: cuánto vendimos por cada peso que gastamos. Ejemplo: gastamos 10 mil pesos y llegan 60 personas extra. Venden 60 por 566: 33,960 pesos. ROAS de 3.4: por cada peso, 3.40 de venta.' },
     { title: 'La ganancia', note: 'La segunda es la ganancia: si nos quedó algo. De esa venta, cada persona deja 226 pesos. 60 por 226 son 13,584; menos los 10 mil de la campaña, quedan 3,584 pesos de ganancia.' },
-    { title: 'La línea de 2.5', note: 'La regla: con un margen de 40%, el ROAS tiene que pasar de 2.5, que es 1 entre 40%. Abajo de la línea vendimos, pero perdimos. Si el margen fuera 30%, la línea sube a 3.3; con 68%, baja a 1.5. Por eso no basta el ROAS: hay que saber el margen.' },
+    { title: 'La línea de 2.5', note: 'La regla: con un margen de 40%, el ROAS tiene que pasar de 2.5, que es 1 entre 40%. Se llama ROAS de equilibrio. Abajo de la línea vendimos, pero perdimos. Si el margen fuera 30%, la línea sube a 3.3; con 68%, baja a 1.5. Por eso no basta el ROAS: hay que saber el margen.' },
   ],
   build() {
     const sale = EX.pp * TKP, ct = TKP * M0, gain = EX.pp * ct - EX.cost, roas = sale / EX.cost;
@@ -162,14 +166,14 @@ const s67 = {
     const p = tpl(page('p5 p5-roas'), `<h1 class="rv">ROAS y ganancia: dos preguntas distintas</h1>
       <div class="p5-rg">
         <div class="p5-col rv"><span class="tag">Gastamos</span><b class="mid">$${fmt(EX.cost)}</b><span class="tag">y llegan</span><div class="p5-ppl">${ppl}</div><b class="sm">${EX.pp} personas extra</b></div>
-        <div class="p5-col p5-q" data-q="1"><span class="tag">¿Cuánto vendimos por cada peso?</span><b class="big">${roas.toFixed(1)}</b><span class="lbl">ROAS</span><p class="fx">${EX.pp} × $${TKP} = $${fmt(sale)}<br>$${fmt(sale)} ÷ $${fmt(EX.cost)} = ${roas.toFixed(1)}</p></div>
-        <div class="p5-col p5-q" data-q="2"><span class="tag">¿Nos quedó algo?</span><b class="big g">${sMoney(gain)}</b><span class="lbl">ganancia</span><p class="fx">${EX.pp} × $${Math.round(ct)} = $${fmt(Math.round(EX.pp * ct))}<br>$${fmt(Math.round(EX.pp * ct))} − $${fmt(EX.cost)} = ${sMoney(gain)}</p></div>
+        <div class="p5-col p5-q" data-q="1"><span class="tag">¿Cuánto vendimos por cada peso?</span><b class="big">${roas.toFixed(1)}</b><span class="lbl">ROAS</span><p class="fx">${EX.pp} × $${TKP} = $${fmt(sale)}<br>$${fmt(sale)} ÷ $${fmt(EX.cost)} = ${roas.toFixed(1)}</p>${fn('ROAS, retorno sobre la inversión en publicidad', 'venta ÷ gasto en medios', 'Para comparar canales y anuncios entre sí. Es el número que reportan Meta y Google.')}</div>
+        <div class="p5-col p5-q" data-q="2"><span class="tag">¿Nos quedó algo?</span><b class="big g">${sMoney(gain)}</b><span class="lbl">ganancia</span><p class="fx">${EX.pp} × $${Math.round(ct)} = $${fmt(Math.round(EX.pp * ct))}<br>$${fmt(Math.round(EX.pp * ct))} − $${fmt(EX.cost)} = ${sMoney(gain)}</p>${fn('Ganancia de la campaña (contribución neta)', 'personas extra × contribución por persona − gasto', 'Para saber si la campaña dejó dinero, no solo ventas. Dividida entre el gasto da el ROI.')}</div>
       </div>
       <div class="p5-line p5-q" data-q="3"><div class="p5-ruler"><div class="lose" style="width:${2.5 / 6 * 100}%"><span>vendimos, pero perdimos</span></div><div class="win"><span>ganamos</span></div>
         ${ticks.map(t => `<u style="left:${t / 6 * 100}%">${t}</u>`).join('')}
         <em class="m" style="left:${(1 / .30) / 6 * 100}%">30%</em><em class="m main" style="left:${2.5 / 6 * 100}%">2.5</em><em class="m" style="left:${(1 / .68) / 6 * 100}%">68%</em>
         <span class="ptr" style="left:${roas / 6 * 100}%">${roas.toFixed(1)}</span></div>
-        <p class="p5-rule"><b>ROAS de equilibrio = 1 ÷ margen.</b> Con 40%, 1 ÷ 0.40 = 2.5. Con 30%, 3.3. Con 68%, 1.5.</p></div>`);
+        <div class="p5-fns one">${fn('ROAS de equilibrio', '1 ÷ margen. Con 40%, 2.5; con 30%, 3.3; con 68%, 1.5', 'La línea mínima que tiene que pasar cada canal para no perder dinero.')}</div></div>`);
     const set = k => $$('.p5-q', p).forEach(e => tog(e, k >= +e.dataset.q - 1));
     return { el: p, enter(k) { reveal(p); set(k); if (!REDUCE) gsap.fromTo($$('.p5-ppl i', p), { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: .4, delay: .6, stagger: .015 }); }, step(k) { set(k); } };
   },
@@ -192,6 +196,7 @@ const s68 = {
   build() {
     const p = tpl(page('p5 p5-acc scroll'), `<h1 class="rv">Cada acción tiene su propia cuenta</h1>
       <p class="rv lede p5-rule">¿Cuántas personas pagan <b>$10,000</b>? Margen de 40% (ejemplo). <b class="sj">San Jerónimo</b> y <b class="sa">Satélite</b>.</p>
+      <div class="p5-fns rv">${fn('Punto de equilibrio por acción', '$10,000 ÷ (ticket de esa acción × margen)', 'Para comparar acciones que dejan distinto por persona.')}${fn('Contribución con descuento', 'precio × (1 − descuento) − costo', 'Para ver cuánto se come una promoción de lo que deja cada cliente.')}</div>
       <div class="p5-ag">${ACC.map(([k, t, tk, n, u, w]) => `<div class="p5-a rv">${ic(k)}<b class="t">${t}</b><span class="tkt">${tk}</span><div class="n">${n}</div><span class="u">${u} para pagar $10,000</span><p class="w">${w}</p></div>`).join('')}</div>`);
     return { el: p, enter() { reveal(p); if (!REDUCE) gsap.fromTo($$('.p5-a .ic', p), { rotate: -12, scale: .5 }, { rotate: 0, scale: 1, duration: .8, delay: .5, stagger: .08, ease: 'back.out(2)' }); } };
   },
@@ -212,6 +217,7 @@ const s69 = {
           <label><span class="p5-l">De esas, ya habrían venido<b data-o="ya"></b></span><input type="range" data-k="ya" min="0" max="60" step="5"></label>
           <label><span class="p5-l">Ticket sin IVA por persona<b data-o="tk"></b></span><input type="range" data-k="tk" min="200" max="800" step="1"><small class="mk"><span>Comida completa $250</span><span>Satélite $543</span><span>San Jerónimo $590</span></small></label>
           <label><span class="p5-l">Margen<b data-o="m"></b></span><input type="range" data-k="m" min="20" max="75" step="1"><small class="mk"><span>ejemplo 40%</span><span>solo ingredientes 68%</span></small></label>
+          <div class="p5-fns mini">${fn('Personas incrementales', 'llegan × (1 − % que ya venían)', 'Contar solo a quien trajo la campaña.')}${fn('ROAS incremental', 'venta de las personas incrementales ÷ gasto', 'El ROAS que sí se puede creer.')}${fn('Valor esperado', '25% × bajo + 50% × esperado + 25% × alto', 'Resumir tres escenarios en un número.')}${fn('Riesgo', 'lo que se pierde si sale el bajo', 'Saber cuánto podemos perder antes de aprobar.')}</div>
         </div>
         <div class="p5-out rv">
           <div class="o1"><span class="p5-l">La campaña trajo</span><b class="mid" data-o="inc"></b><span class="p5-l">personas que no habrían venido</span>
@@ -268,7 +274,7 @@ const s70 = {
     BSC[0][3][2][2] = `hoy $${fmt(wk(SJ))} y $${fmt(wk(SA))}`;
     const p = tpl(page('p5 p5-bsc scroll'), `<div class="p5-hd"><h1 class="rv">Un tablero con cuatro ventanas</h1>
         <div class="p5-sem rv"><span><i class="g"></i>llegamos</span><span><i class="y"></i>ojo</span><span><i class="r"></i>hay que cambiar algo</span></div></div>
-      <p class="rv lede p5-rule">Se lee de abajo hacia arriba: si el equipo sabe, el plan sale bien; si sale bien, los clientes vuelven; si vuelven, llega el dinero.</p>
+      <div class="p5-fns one rv">${fn('Balanced scorecard (cuadro de mando integral)', 'cuatro vistas: dinero, clientes, cómo lo hacemos y equipo', 'Para seguir una estrategia con pocos indicadores y no ver solo las ventas. Se lee de abajo hacia arriba: si el equipo sabe, el plan sale bien; si sale bien, los clientes vuelven; si vuelven, llega el dinero.')}</div>
       <div class="p5-map">${BSC.map(([k, t, q, kp], i) => `<div class="p5-w" data-i="${i}"><div class="h">${ic(k)}<b>${t}</b><span>${q}</span></div>
         <div class="k">${kp.map(([a, s, v]) => `<div><i class="p5-dot"></i><b>${a}</b><span>${v}</span><small>${s}</small></div>`).join('')}</div></div>`).join('<div class="p5-up" aria-hidden="true"><i></i></div>')}</div>`);
     return { el: p, enter() {
@@ -300,8 +306,9 @@ const s71 = {
   ],
   build() {
     const p = tpl(page('p5 p5-path scroll'), `<h1 class="rv">Del anuncio a la mesa, paso por paso</h1>
-      <div class="p5-pg">${PATH.map(([k, t, tools], i) => `<div class="p5-st" style="--i:${i}"><div class="ico">${ic(k)}</div><b>${t}</b><ul class="tl">${tools.map(x => `<li${/pronto/.test(x) ? ' class="soon"' : ''}>${x}</li>`).join('')}</ul></div>`).join('')}</div>`);
-    const set = (k, anim) => { const tl = $$('.tl', p), was = tl[0].classList.contains('on'); tl.forEach(e => e.classList.toggle('on', k >= 1)); if (anim && k >= 1 && !was && !REDUCE) gsap.fromTo($$('.tl li', p), { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: .5, stagger: .04, ease: 'expo.out' }); };
+      <div class="p5-pg">${PATH.map(([k, t, tools], i) => `<div class="p5-st" style="--i:${i}"><div class="ico">${ic(k)}</div><b>${t}</b><ul class="tl">${tools.map(x => `<li${/pronto/.test(x) ? ' class="soon"' : ''}>${x}</li>`).join('')}</ul></div>`).join('')}</div>
+      <div class="p5-fns one p5-q">${fn('Embudo de conversión', 'tasa de cada paso = los que pasan al siguiente ÷ los que llegaron a ese paso', 'Para ver en qué paso se pierde la gente y a qué medio le toca empujarlo.')}</div>`);
+    const set = (k, anim) => { $$('.p5-q', p).forEach(e => tog(e, k >= 1)); const tl = $$('.tl', p), was = tl[0].classList.contains('on'); tl.forEach(e => e.classList.toggle('on', k >= 1)); if (anim && k >= 1 && !was && !REDUCE) gsap.fromTo($$('.tl li', p), { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: .5, stagger: .04, ease: 'expo.out' }); };
     return { el: p, enter(k) {
       reveal(p); set(k, true); if (REDUCE) return;
       gsap.fromTo($$('.p5-st', p), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .8, delay: i => .4 + i * .16, ease: 'expo.out' });
@@ -326,7 +333,7 @@ const s72 = {
   build() {
     const p = tpl(page('p5 p5-tr scroll'), `<h1 class="rv">Cada anuncio deja una huella</h1>
       <div class="p5-tg">${TRACE.map(([ks, n, hs]) => `<div class="p5-t rv"><div class="c">${ks.map(k => ic(k)).join('')}<b>${n}</b></div><div class="f">${ic('foot')}${ic('foot')}${ic('foot')}</div><div class="h">${hs.map(([k, t]) => `<span>${ic(k)}${t}</span>`).join('')}</div></div>`).join('')}</div>
-      <p class="rv p5-rule">Las huellas dicen quién usó el canal. No dicen quién habría venido de todos modos.</p>`);
+      <div class="p5-fns rv">${fn('Atribución por canal', 'visitas con la huella del canal ÷ todas las visitas con huella', 'Para saber qué canal usó cada persona. No dice quién habría venido de todos modos.')}${fn('Grupo de control (holdout)', 'visitas del grupo con mensaje − visitas del grupo sin mensaje', 'Para saber cuántas visitas trajo de verdad el mensaje.')}</div>`);
     return { el: p, enter() { reveal(p); if (!REDUCE) gsap.fromTo($$('.p5-t .f svg', p), { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: .35, delay: i => .7 + i * .1, ease: 'power2.out' }); } };
   },
 };
@@ -345,7 +352,7 @@ const s73 = {
     const L = d => (d / 89 * 100).toFixed(2);
     const p = tpl(page('p5 p5-did scroll'), `<h1 class="rv">¿Cuánto trajo de verdad la campaña?</h1>
       <div class="p5-dg"><div class="p5-plants rv">${pl('w', 10, 16, 'Con la acción', true)}${pl('n', 10, 12, 'Sin la acción', false)}</div>
-        <div class="p5-dx rv"><p class="fx"><b>(16 − 10)</b> − <b>(12 − 10)</b></p><b class="big">4</b><p class="u">es lo que trajo la acción. Lo demás habría pasado igual.</p></div></div>
+        <div class="p5-dx rv"><p class="fx"><b>(16 − 10)</b> − <b>(12 − 10)</b></p><b class="big">4</b><p class="u">es lo que trajo la acción. Lo demás habría pasado igual.</p>${fn('Diferencias en diferencias', '(después − antes, con acción) − (después − antes, sin acción)', 'Para separar lo que hizo una acción de lo que habría pasado igual, como la Cuaresma.')}</div></div>
       <div class="p5-cal p5-q" data-q="1"><div class="tr"><i class="cu" style="left:${L(9)}%;width:${(L(55) - L(9)).toFixed(2)}%"><span>Cuaresma</span></i><i class="ss" style="left:${L(48)}%;width:${(L(55) - L(48)).toFixed(2)}%"><span>Semana Santa</span></i>
         ${days.map(([d, t, x]) => `<u style="left:${L(x)}%"><b>${d}</b><span>${t}</span></u>`).join('')}</div></div>`);
     const grow = () => { if (REDUCE) return; $$('.stem', p).forEach((s, i) => gsap.fromTo(s, { '--g': 0 }, { '--g': 1, duration: 1.8, delay: .6 + i * .2, ease: 'expo.out' })); gsap.fromTo($$('.dr svg', p), { y: -18, opacity: 0 }, { y: 4, opacity: 1, duration: .7, delay: .3, stagger: .25, repeat: 1, ease: 'power1.in' }); };
