@@ -334,10 +334,10 @@ const s72 = {
 /* ============ 73: cuánto trajo de verdad ============ */
 const s73 = {
   n: 73, ch: 'Cómo medir cada paso', mode: '2d', title: '¿Cuánto trajo de verdad la campaña?',
-  src: 'Método: diferencias en diferencias, comparando sucursales y días de la semana. Ejemplo ilustrativo. Cuaresma 2027: del 10 de febrero al 28 de marzo. Revisiones: línea de tiempo de la Fase 3.',
+  src: 'Método: diferencias en diferencias, contra los días de la semana sin acción y el periodo previo. Ejemplo ilustrativo. Cuaresma 2027: del 10 de febrero al 28 de marzo. Revisiones: línea de tiempo de la Fase 3.',
   steps: [
-    { title: 'Las dos plantas', note: 'La pregunta final: cuánto trajo de verdad la campaña. Piensen en dos plantas iguales. A una la regamos, que es la sucursal o el día con la acción; a la otra no. Las dos crecen un poco solas, por ejemplo por la Cuaresma, que en un restaurante de mariscos sí mueve. La que regamos pasa de 10 a 16; la otra, de 10 a 12. Lo que hizo el riego no son 6, son 4: lo que creció una menos lo que creció la otra. Eso se llama diferencias en diferencias.' },
-    { title: 'Cuándo lo revisamos', note: 'Y lo revisamos en fechas fijas: arranque el 1 de febrero, revisiones el 2 y el 31 de marzo y cierre el 1 de mayo. La Cuaresma va del 10 de febrero al 28 de marzo y Semana Santa del 21 al 28: esas semanas se comparan siempre contra la otra sucursal, nunca solas.' },
+    { title: 'Las dos plantas', note: 'La pregunta final: cuánto trajo de verdad la campaña. Piensen en dos plantas iguales. A una la regamos: son los días con la acción. A la otra no: los días sin acción. Las dos crecen un poco solas, por ejemplo por la Cuaresma, que en un restaurante de mariscos sí mueve. La que regamos pasa de 10 a 16; la otra, de 10 a 12. Lo que hizo el riego no son 6, son 4: lo que creció una menos lo que creció la otra. Eso se llama diferencias en diferencias.' },
+    { title: 'Cuándo lo revisamos', note: 'Y lo revisamos en fechas fijas: arranque el 1 de febrero, revisiones el 2 y el 31 de marzo y cierre el 1 de mayo. La Cuaresma va del 10 de febrero al 28 de marzo y Semana Santa del 21 al 28: esas semanas se comparan siempre contra los días sin acción de la misma semana, nunca solas, porque las dos sucursales arrancan a la vez.' },
   ],
   build() {
     const pl = (cls, h0, h1, lab, water) => `<div class="p5-pl ${cls}"><div class="pot">${water ? `<span class="dr">${ic('drop')}${ic('drop')}</span>` : ''}<div class="stem" style="--h0:${h0};--h1:${h1}">${ic('leaf')}</div></div><b>${lab}</b><span class="nums">10 <i>→</i> <em>${h1}</em></span></div>`;
