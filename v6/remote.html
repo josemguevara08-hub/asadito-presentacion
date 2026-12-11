@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F4F0E9">
+<title>Control remoto, Asadito de Mar</title>
+<link rel="icon" href="../img/favicon.png">
+<style>
+@font-face{font-family:"Instrument Serif";src:url(../fonts/instrument-serif-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Instrument Sans";src:url(../fonts/instrument-sans-latin-400-normal.woff2) format("woff2");font-display:swap}
+:root{--paper:#F4F0E9;--azul:#394DA5;--tinta:#1D2340;--gris:#6A6E80;--linea:rgba(29,35,64,.14)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--paper);color:var(--tinta);font-family:"Instrument Sans",system-ui,sans-serif}
+body{display:grid;grid-template-rows:auto 1fr auto;padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 16px);gap:14px}
+header{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--gris)}
+header img{width:34px}
+#st{margin-left:auto;display:flex;align-items:center;gap:6px}
+#st i{width:9px;height:9px;border-radius:50%;background:#C9C2B6}
+#st.on i{background:#3BA56B}
+main{overflow-y:auto;display:grid;gap:10px;align-content:start}
+#ch{font-size:13px;color:var(--gris)}
+#now{font:400 30px/1.08 "Instrument Serif",serif;margin:0}
+#pos{font-size:13px;color:var(--gris)}
+#notes{font-size:17px;line-height:1.5;border-top:1px solid var(--linea);padding-top:12px;white-space:pre-wrap}
+#next{font-size:14px;color:var(--gris)} #next b{display:block;font:400 19px/1.2 "Instrument Serif",serif;color:var(--tinta);margin-top:2px}
+footer{display:grid;grid-template-columns:1fr 1.6fr;gap:12px}
+button{border:0;border-radius:22px;font:600 18px "Instrument Sans",sans-serif;padding:0;height:96px;touch-action:manipulation}
+#prev{background:#E6E0D6;color:var(--tinta)}
+#nxt{background:var(--azul);color:#fff}
+button:active{transform:scale(.97)}
+#err{display:none;font-size:15px;line-height:1.4}
+</style>
+</head>
+<body>
+<header><img src="../img/lobster2d.svg" alt=""><span>Control remoto</span><span id="st"><i></i><span id="stt">Conectando</span></span></header>
+<main>
+  <p id="err">Abre este control escaneando el código QR que aparece en la presentación.</p>
+  <span id="ch"></span><h1 id="now">Esperando la presentación</h1><span id="pos"></span>
+  <div id="notes"></div><div id="next"></div>
+</main>
+<footer><button id="prev">Atrás</button><button id="nxt">Siguiente</button></footer>
+<script>
+const code = (new URLSearchParams(location.search).get('s') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const $ = s => document.querySelector(s);
+let ws = null, wait = 500;
+function connect() {
+  if (!code) { $('#err').style.display = 'block'; $('#stt').textContent = 'Sin código'; return; }
+  ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/sala/' + code);
+  ws.onopen = () => { wait = 500; $('#st').classList.add('on'); $('#stt').textContent = 'Conectado'; ws.send(JSON.stringify({ t: 'hello' })); };
+  ws.onclose = () => { $('#st').classList.remove('on'); $('#stt').textContent = 'Reconectando'; setTimeout(connect, wait = Math.min(wait * 2, 5000)); };
+  ws.onmessage = e => { let d; try { d = JSON.parse(e.data); } catch (x) { return; }
+    if (d.t !== 'state') return;
+    $('#ch').textContent = d.ch; $('#now').textContent = d.title; $('#pos').textContent = d.pos; $('#notes').textContent = d.note;
+    $('#next').innerHTML = '<span>Sigue</span><b></b>'; $('#next b').textContent = d.next; $('main').scrollTop = 0; };
+}
+const send = c => { if (ws && ws.readyState === 1) { ws.send(JSON.stringify({ t: 'cmd', c })); if (navigator.vibrate) navigator.vibrate(12); } };
+$('#prev').onclick = () => send('prev'); $('#nxt').onclick = () => send('next');
+document.addEventListener('visibilitychange', () => { if (!document.hidden && (!ws || ws.readyState > 1)) connect(); });
+connect();
+</script>
+</body>
+</html>

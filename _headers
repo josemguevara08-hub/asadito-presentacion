@@ -16,3 +16,7 @@
   Cache-Control: no-cache
 /v5/models/*
   Cache-Control: public, max-age=86400
+/v6/*
+  Cache-Control: no-cache
+/v6/models/*
+  Cache-Control: public, max-age=86400
