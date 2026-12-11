@@ -890,3 +890,12 @@ body.fs{cursor:none}
 .p5-near i{width:14px;height:14px;border-radius:50%}.p5-near i.fij{background:#9AA6D6}.p5-near i.mkt{background:var(--cobre)}.p5-near i.uti{background:var(--azul)}
 .p5-near b{font:400 22px/1 var(--serif)}.p5-near div:nth-child(3) b{color:var(--cobre)}
 .p5-near span{font-size:13px;line-height:1.3}
+.p5-why{display:grid;gap:10px;padding:12px 16px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px var(--linea);opacity:0}
+.p5-why.on{opacity:1}
+.p5-why .w2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.p5-why .w2>div{display:grid;gap:2px;align-content:start;padding:8px 10px;border-radius:10px;background:#F3F0EA}
+.p5-why .w2>div.x{background:#E6EEFC}
+.p5-why .pp{display:flex;gap:2px;font-size:26px;color:var(--gris)}.p5-why .x .pp{color:var(--azul)}
+.p5-why .w2 b{font:400 19px/1.1 var(--serif)}.p5-why .x b{color:var(--azul)}
+.p5-why .w2 span:last-child{font-size:12.5px;line-height:1.3}
+.p5-why p{margin:0;font:400 clamp(17px,1.3vw,20px)/1.25 var(--serif)}
