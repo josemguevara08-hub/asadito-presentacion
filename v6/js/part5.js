@@ -182,29 +182,29 @@ const sFORM = {
   },
 };
 
-/* ============ cómo se ve junto al plan de las láminas 56 y 57 de esta presentación ============ */
-const VUELVEN = [[SJ, 5, 10, 70], [SA, 7, 14, 112]];                                  // lámina 57: regreso hoy, meta al día 90 y personas más al mes
+/* ============ ¿lo propuesto cubre el plan de medios? ============ */
+const VUELVEN = [[SJ, 5, 10, 70], [SA, 7, 14, 112]];                                  // regreso hoy, lo propuesto al día 90 y personas más al mes
 const sCMP = {
-  n: 0, ch: 'Cuánto regresa', mode: '2d', title: 'Así se ve junto al plan de las láminas 56 y 57',
-  src: `Lámina 56: plan del equipo de Marketing, +225 personas por semana por sucursal sobre la semana de abril a octubre (8_Historia, filas 67 a 81). Lámina 57: regreso de 5 y 7 de cada 100, meta de 10 y 14 al día 90, unas 70 y 112 personas más al mes (8_Historia, filas 99 a 108). Costo del plan sin IVA: $${fmt(TOTAL_SIN)}. Contribución por persona: ticket sin IVA $${TKP} por 40%. Excel v16, Matriz_Acciones.`,
+  n: 0, ch: 'Cuánto regresa', mode: '2d', title: '¿Lo propuesto cubre el plan de medios?',
+  src: `Lo propuesto por el equipo de Marketing: +225 personas por semana por sucursal sobre la semana de abril a octubre (8_Historia, filas 67 a 81) y duplicar el regreso, de 5 y 7 a 10 y 14 de cada 100 al día 90, unas 70 y 112 personas más al mes (8_Historia, filas 99 a 108). Costo del plan sin IVA: $${fmt(TOTAL_SIN)}. Contribución por persona: ticket sin IVA $${TKP} por 40%. Excel v16, Matriz_Acciones.`,
   steps: [
-    { title: 'Más gente nueva', note: `La lámina 56 pedía 225 personas más por semana en cada sucursal. Con los costos reales, el plan se paga con unas ${Math.round(X.plan.p40s / 2 / X.semanas)} por semana: ${Math.round(X.plan.p40s / X.meta_personas * 100)} de cada 100 de la meta. Lo demás ya es ganancia.` },
-    { title: 'Que vuelvan', note: `La lámina 57 pedía duplicar el regreso: de 5 a 10 de cada 100 en San Jerónimo y de 7 a 14 en Satélite, unas 70 y 112 personas más al mes. Cada una deja ${Math.round(TKX * M0)} pesos sin IVA: unos ${fmt(Math.round(182 * TKX * M0 / 100) * 100)} pesos más al mes, sin pagar por traer gente nueva.` },
+    { title: 'Gente nueva', note: `¿Cuadra? Para cubrir el plan de medios hacen falta ${fmt(X.plan.p40s)} personas extra en 90 días: unas ${Math.round(X.plan.p40s / 2 / X.semanas)} por semana en cada sucursal. Lo propuesto son 225. Con ${Math.round(X.plan.p40s / X.meta_personas * 100)} de cada 100 de lo propuesto, el plan se paga; lo demás ya es ganancia.` },
+    { title: 'Que vuelvan', note: `Además, lo propuesto es duplicar el regreso: de 5 a 10 de cada 100 en San Jerónimo y de 7 a 14 en Satélite, unas 70 y 112 personas más al mes. Cada una deja ${Math.round(TKX * M0)} pesos sin IVA: unos ${fmt(Math.round(182 * TKX * M0 / 100) * 100)} pesos más al mes, sin pagar por traer gente nueva.` },
   ],
   build() {
     const wk = Math.round(X.plan.p40s / 2 / X.semanas), pct = Math.round(X.plan.p40s / X.meta_personas * 100), ct = TKX * M0;
     const bar = s => { const pl = D.plan[s], max = pl.objetivo_semana; return `<div class="cb"><span class="n">${s}</span>
         <div class="tr"><i class="hoy" style="width:${(pl.base_semana / max * 100).toFixed(1)}%"></i><i class="pg" style="width:${(wk / max * 100).toFixed(1)}%"></i><i class="mt" style="width:${((225 - wk) / max * 100).toFixed(1)}%"></i></div>
-        <span class="v"><b>${fmt(pl.base_semana)}</b> hoy <b class="ok">+${wk}</b> se paga <b class="mt">+225</b> meta</span></div>`; };
+        <span class="v"><b>${fmt(pl.base_semana)}</b> hoy <b class="ok">+${wk}</b> cubre el plan <b class="mt">+225</b> propuesto</span></div>`; };
     const dots = (n, on, on2) => Array.from({ length: n }, (_, i) => `<i class="${i < on ? 'a' : i < on2 ? 'b' : ''}"></i>`).join('');
-    const p = tpl(page('p5 p5-cmp'), `<h1 class="rv">Así se ve junto al plan de las láminas 56 y 57</h1>${tags(SIN)}
+    const p = tpl(page('p5 p5-cmp'), `<div class="p5-hd"><h1 class="rv">¿Lo propuesto cubre el plan de medios?</h1><span class="p5-ok rv">Sí cuadra</span></div>${tags(SIN)}
       <div class="p5-cv">
-        <div class="pn rv"><span class="tag">Lámina 56: más gente nueva</span>
-          <div class="hl"><b class="big-n">${pct}%</b><span>de la meta de 225 por semana basta para pagar el plan</span></div>
+        <div class="pn rv"><span class="tag">Gente nueva: lo que pide el plan de medios contra lo propuesto</span>
+          <div class="hl"><b class="big-n">${pct}%</b><span>de lo propuesto basta para cubrir el plan de medios</span></div>
           ${bar(SJ)}${bar(SA)}
-          ${rol('decidir', 'Decidir', 'Punto de equilibrio', 'BEP', `cuánta gente extra paga el plan: ${fmt(X.plan.p40s)} en 90 días`, 'saber que la meta del plan sobra para pagarse')}</div>
-        <div class="pn p5-q" data-q="2"><span class="tag">Lámina 57: que vuelvan</span>
-          <div class="hl"><b class="big-n">+$${fmt(Math.round(182 * ct / 100) * 100)}</b><span>al mes sin IVA si se duplica el regreso, sin pagar por gente nueva</span></div>
+          ${rol('decidir', 'Decidir', 'Punto de equilibrio', 'BEP', `cuánta gente extra paga el plan: ${fmt(X.plan.p40s)} en 90 días`, 'saber si lo propuesto alcanza para cubrirlo')}</div>
+        <div class="pn p5-q" data-q="2"><span class="tag">Además: que vuelvan como se propuso</span>
+          <div class="hl"><b class="big-n">+$${fmt(Math.round(182 * ct / 100) * 100)}</b><span>al mes sin IVA si el regreso se duplica como se propuso, sin pagar por gente nueva</span></div>
           ${VUELVEN.map(([s, h, m, pp]) => `<div class="vb"><span class="n">${s}</span><div class="dg">${dots(100, h, m)}</div><span class="v"><b>${h}</b> a <b class="ok">${m}</b> de cada 100: <b>+${pp}</b> personas, <b>+$${fmt(Math.round(pp * ct / 100) * 100)}</b> al mes</span></div>`).join('')}
           ${rol('entender', 'Entender', 'Tasa de regreso', 'Retention rate', 'quién vuelve en 30 días', 'saber cuánto rinde cada cliente nuevo')}</div>
       </div>`);
