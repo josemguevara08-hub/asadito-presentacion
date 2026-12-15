@@ -164,6 +164,71 @@ const sFORM = {
 };
 const rol = (c, t, q) => `<div class="p5-rol rv"><span class="k ${c}">${t}</span><span>${q}</span></div>`;
 
+const sCALC = {
+  n: 0, ch: 'Cuánto regresa', mode: '2d', title: 'Calculadora: muévele y mira qué pasa',
+  src: 'Calculadora con valores de partida hipotéticos (personas que llegan, las que ya venían). Costos por partida: Excel v16, sin IVA o con IVA. Escenarios: la mitad, lo esperado y 1.5 veces, con probabilidades de 25%, 50% y 25% (supuesto). No guarda nada: al salir, vuelve a empezar.',
+  steps: [{ note: 'Cuatro pasos: elegir qué pagamos, mover cuánta gente llega, ajustar ticket y margen, y leer el resultado en verde o rojo.' }, { note: 'Uno: toca qué partida se paga, o todo el plan.' }, { note: 'Dos: mueve cuántas personas extra llegan y cuántas habrían venido solas.' }, { note: 'Tres: ajusta lo que gasta cada persona y el margen.' }, { note: 'Cuatro: lee el resultado. Verde se paga; rojo todavía no.' }],
+  build() {
+    const OPTS = [...PLAN.map(r => [r[0], r[1], r[3]]), ['Todo el plan', TOTAL, TOTAL_SIN]];
+    const GUIA = [['Elige qué pagamos', 'Toca una partida o todo el plan.'], ['Mueve cuánta gente llega', 'Las personas extra y cuántas habrían venido solas.'], ['Ajusta ticket y margen', 'Cuánto gasta cada una y cuánto nos queda.'], ['Lee el resultado', 'Verde: se paga. Rojo: no se paga.']];
+    const bd = n => `<i class="gn">${n}</i>`;
+    const p = tpl(page('p5 p5-calc scroll'), `<div class="p5-hd"><h1 class="rv">Calculadora: muévele y mira qué pasa</h1><div class="p5-chips rv" data-ivas role="group" aria-label="IVA del costo"><span>Costo</span><button class="on" data-v="0">Sin IVA</button><button data-v="1">Con IVA</button></div></div>${tags(HIP, '<span class="p5-iva sin" data-ivatag>Cifras sin IVA</span>')}
+      <div class="p5-gd rv">${GUIA.map(([t, d], i) => `<div class="g" data-gg="${i + 1}">${bd(i + 1)}<span><b>${t}</b>${d}</span></div>`).join('')}</div>
+      <div class="p5-cg">
+        <div class="p5-in rv">
+          <div class="gr" data-g="1"><span class="p5-l">${bd(1)}¿Qué pagamos?</span><div class="p5-chips w" data-opts>${OPTS.map(([n], i) => `<button data-i="${i}">${n}</button>`).join('')}</div></div>
+          <div class="gr" data-g="2"><label><span class="p5-l">${bd(2)}Personas extra que llegan<b data-o="pers"></b></span><input type="range" data-k="pers" min="0" step="10"></label>
+          <label><span class="p5-l">De esas, ya habrían venido solas<b data-o="ya"></b></span><input type="range" data-k="ya" min="0" max="60" step="5"></label></div>
+          <div class="gr" data-g="3"><label><span class="p5-l">${bd(3)}Ticket sin IVA por persona<b data-o="tk"></b></span><input type="range" data-k="tk" min="200" max="800" step="1"><small class="mk"><span>Comida completa $${Math.round(PR[0].sin)}</span><span>Satélite $${Math.round(X.ticket.sa)}</span><span>San Jerónimo $${Math.round(X.ticket.sj)}</span></small></label>
+          <label><span class="p5-l">Margen: lo que nos queda<b data-o="m"></b></span><input type="range" data-k="m" min="20" max="75" step="1"><small class="mk"><span>base 40%</span><span>solo ingredientes 69%</span></small></label></div>
+        </div>
+        <div class="p5-out rv" data-g="4">
+          <div class="p5-verd" data-o="verd"></div>
+          <div class="o1"><span class="p5-l">${bd(4)}La campaña trajo</span><b class="mid" data-o="inc"></b><span class="p5-l">personas que no habrían venido</span>
+            <div class="p5-bar"><i data-o="incbar"></i><u data-o="bebar"><span data-o="be"></span></u></div></div>
+          <div class="o2"><div><span class="p5-l">ROAS</span><b class="mid" data-o="roas"></b><small data-o="roasbe"></small></div><div><span class="p5-l">Ganancia</span><b class="mid" data-o="gain"></b><small>después de pagar la campaña</small></div></div>
+          <div class="o3"><span class="p5-l">Si llega la mitad, lo esperado o una vez y media</span><div class="p5-sc">${['Bajo', 'Esperado', 'Alto'].map((n, i) => `<div data-s="${i}"><div class="bx"><i></i></div><b></b><span>${n}</span></div>`).join('')}</div>
+            <p class="p5-ev" data-o="ev"></p></div>
+        </div>
+      </div>`);
+    const focus = k => { $$('[data-g]', p).forEach(e => e.classList.toggle('dim', k > 0 && +e.dataset.g !== k)); $$('[data-gg]', p).forEach(e => e.classList.toggle('now', k > 0 && +e.dataset.gg === k)); };
+    const st = { iva: 0 }, inp = k => $(`input[data-k="${k}"]`, p), out = k => $(`[data-o="${k}"]`, p);
+    const choose = (i, anim) => {
+      st.sel = i; st.inv = OPTS[i][st.iva ? 1 : 2];
+      const b0 = be(st.inv, TKX, M0), mx = Math.max(100, Math.ceil(b0 * 3 / 100) * 100);
+      inp('pers').max = mx; st.pers = Math.round(b0 * 1.6 / 10) * 10;
+      $$('[data-opts] button', p).forEach(b => b.classList.toggle('on', +b.dataset.i === i));
+      $$('[data-ivas] button', p).forEach(b => b.classList.toggle('on', +b.dataset.v === st.iva));
+      const tag = $('[data-ivatag]', p); tag.textContent = st.iva ? 'Costo con IVA' : 'Cifras sin IVA'; tag.className = 'p5-iva ' + (st.iva ? 'con' : 'sin');
+      sync(); calc(anim);
+    };
+    const sync = () => ['pers', 'ya', 'tk', 'm'].forEach(k => inp(k).value = st[k]);
+    const calc = anim => {
+      const m = st.m / 100, inc = Math.round(st.pers * (1 - st.ya / 100)), ct = st.tk * m, gain = inc * ct - st.inv, roas = inc * st.tk / st.inv, b = be(st.inv, st.tk, m), rb = 1 / m;
+      out('pers').textContent = fmt(st.pers); out('ya').textContent = st.ya + '%'; out('tk').textContent = '$' + st.tk; out('m').textContent = st.m + '%';
+      const vd = out('verd'); vd.textContent = gain >= 0 ? 'Sí se paga' : 'Todavía no se paga'; vd.className = 'p5-verd ' + (gain >= 0 ? 'ok' : 'no');
+      out('inc').textContent = fmt(inc); out('be').textContent = `equilibrio: ${fmt(b)}`;
+      const scale = Math.max(inc, b) * 1.15 || 1; out('incbar').style.width = (inc / scale * 100).toFixed(1) + '%'; out('bebar').style.left = (b / scale * 100).toFixed(1) + '%';
+      out('incbar').classList.toggle('ok', inc >= b);
+      out('roas').textContent = roas.toFixed(1); out('roas').className = 'mid ' + (roas >= rb ? 'pos' : 'neg'); out('roasbe').textContent = `la línea es ${rb.toFixed(1)}`;
+      out('gain').textContent = sMoney(gain); out('gain').className = 'mid ' + (gain >= 0 ? 'pos' : 'neg');
+      const sc = [.5, 1, 1.5].map(f => Math.round(st.pers * f * (1 - st.ya / 100)) * ct - st.inv), ev = .25 * sc[0] + .5 * sc[1] + .25 * sc[2];
+      const mxa = Math.max(...sc.map(Math.abs)) || 1;
+      $$('.p5-sc > div', p).forEach((d, i) => { const v = sc[i], bar = $('i', d); $('b', d).textContent = sMoney(v); $('b', d).className = v >= 0 ? 'pos' : 'neg';
+        bar.className = v >= 0 ? 'pos' : 'neg'; bar.style.height = (Math.abs(v) / mxa * 50).toFixed(1) + '%'; });
+      out('ev').innerHTML = `Valor esperado: <b class="${ev >= 0 ? 'pos' : 'neg'}">${sMoney(ev)}</b>. ` + (sc[0] < 0 ? `Si sale el bajo, perdemos <b class="neg">${money(-sc[0])}</b>.` : 'Aun en el bajo, ganamos.');
+      if (anim && !REDUCE) gsap.fromTo(out('incbar'), { scaleX: .6 }, { scaleX: 1, transformOrigin: 'left', duration: .5, ease: 'expo.out' });
+    };
+    $$('[data-opts] button', p).forEach(b => b.onclick = () => choose(+b.dataset.i, true));
+    $$('[data-ivas] button', p).forEach(b => b.onclick = () => { st.iva = +b.dataset.v; choose(st.sel, true); });
+    $$('input', p).forEach(i => i.oninput = () => { st[i.dataset.k] = +i.value; calc(false); });
+    const reset = () => { Object.assign(st, { iva: 0, ya: 20, tk: TKP, m: M0 * 100 }); choose(OPTS.length - 1, false); };
+    return { el: p, enter() { reset(); focus(0); reveal(p); }, step(k) { focus(k); }, leave() { reset(); focus(0); } };
+  },
+};
+
+/* ============ 82: cuánto cuesta un cliente nuevo y cuánto vale (proyección, al final) ============ */
+
 /* ============ la mesa de discusión ============ */
 const MESA = [['team', 'Tablero de 90 días', 'cuatro ventanas para leer el piloto'], ['plant', 'Diferencias en diferencias', 'cuánto trajo de verdad la campaña'], ['foot', 'Grupo de control', 'un grupo sin mensaje para comparar'], ['person', 'CAC y CLV', 'cuánto cuesta y cuánto vale un cliente'], ['coin', 'MER y ROMI', 'cuánto deja toda la venta por cada peso'], ['loop', 'Cohortes y NPS', 'quién vuelve y quién nos recomienda'], ['eye', 'CPM, GRP y alcance', 'cuánto cuesta que nos vean'], ['star', 'Encuesta de marca', 'cuánta gente nos recuerda']];
 const sMESA = {
@@ -359,5 +424,5 @@ const sPRON = {
 };
 
 /* ============ 81: la calculadora ============ */
-export const PART5 = [s64, sRUTA, sVER, sINT, sDAT, sLLE, sCON, sFALTA, sFORM, sMARGEN, sBEP, sACC, sROAS, sPRON, sMESA];
+export const PART5 = [s64, sRUTA, sVER, sINT, sDAT, sLLE, sCON, sFALTA, sFORM, sMARGEN, sBEP, sACC, sROAS, sPRON, sCALC, sMESA];
 PART5.forEach((s, i) => s.n = 64 + i);
