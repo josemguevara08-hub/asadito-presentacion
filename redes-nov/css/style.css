@@ -255,3 +255,4 @@ body.presenter #presenter{display:grid;grid-template-rows:auto 1fr auto;height:1
 
 .kpi .big{font-size:clamp(44px,5.2vw,96px)}
 .kpi .mid{font-size:clamp(30px,3.2vw,54px)}
+.slide{overflow-x:hidden}
