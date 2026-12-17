@@ -85,7 +85,7 @@ const delta = (now, before, mode = 'pct') => {
   if (before == null || now == null) return '';
   let d, t;
   if (mode === 'pct' && before > 0) { d = now / before - 1; t = fmt(Math.abs(d) * 100) + '%'; }
-  else { d = now - before; t = mode === 'sec' ? fmt(Math.abs(d), 1) + ' s' : fmt(Math.abs(d)); }
+  else { d = now - before; t = mode === 'sec' ? fmt(Math.abs(d), 1) + ' s' : mode === 'abs1' ? fmt(Math.abs(d), 1) : fmt(Math.abs(d)); }
   const c = Math.abs(d) < 0.005 ? 'eq' : d > 0 ? 'up' : 'down';
   return `<span class="delta ${c}">${c === 'eq' ? '=' : c === 'up' ? '▲' : '▼'} ${t}</span>`;
 };
@@ -180,7 +180,7 @@ for (const m of M) {
     } else {
       k.push(`<div class="kpi lead rv"><div class="big">${N(cnt(m.met[2]), L.sem)}</div><p class="lab"><b>interacciones por publicación</b></p>${vs(m.met[2], m.met[1], 'octubre')}</div>`);
     }
-    if (m.senal != null) k.push(`<div class="kpi rv"><div class="mid">${N(cnt(m.senal, 1), L.sem)}</div><p class="lab"><b>de cada 100 la guardan o comparten</b> (meta 1.5)</p>${vs(m.senal, m.senal_oct, 'octubre', 'abs', v => fmt(v, 1))}</div>`);
+    if (m.senal != null) k.push(`<div class="kpi rv"><div class="mid">${N(cnt(m.senal, 1), L.sem)}</div><p class="lab"><b>de cada 100 la guardan o comparten</b> (meta 1.5)</p>${vs(m.senal, m.senal_oct, 'octubre', 'abs1', v => fmt(v, 1))}</div>`);
     if (B !== 'Terra') k.push(`<div class="kpi rv"><div class="mid">${N(cnt(s.nuevos), L.seg)}</div><p class="lab"><b>seguidores nuevos</b></p>${vs(s.nuevos, s.nuevos_oct)}</div>`);
     k.push(`<div class="kpi rv"><div class="mid">${N(cnt(s.netos, 0, s.netos > 0 ? '+' : ''), L.seg)}</div><p class="lab"><b>seguidores netos</b> (${fmt(s.nuevos)} llegaron, ${fmt(s.fueron)} se fueron)</p>${vs(s.netos, s.netos_oct, 'octubre', 'abs', sgn)}</div>`);
     const tot = s.alc_f != null && s.alc_nf != null ? s.alc_f + s.alc_nf : null;
