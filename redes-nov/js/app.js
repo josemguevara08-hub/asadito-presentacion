@@ -38,34 +38,34 @@ const COLORNAME = { Verde: 'Va bien', Amarillo: 'A medias', Rojo: 'Hay que mover
 
 /* Lo que dice cada marca. «*» = la pauta pudo influir. */
 const MSG = {
-  'Asadito de Mar': { portada: 'Su mejor mes en Instagram', sub: 'Más seguidores que nunca y publicaciones que llegan solas a más gente que en agosto.',
-    why: '<b>Verde porque las dos partes salieron bien.</b> De cada 100 personas que vieron una publicación sin pauta, 2.4 la guardaron o la compartieron (la meta es 1.5). Y cada publicación llegó a 996 cuentas sin pauta, 44% más que en agosto.',
-    top: 'El humor de oficina gana', topSub: 'La posada llegó a 2,933 cuentas sin pauta y la compartieron 206 veces.', bottom: 'Los reels de antojo sin chiste se quedaron abajo.',
-    si: 'Humor de oficina con un plan real: la posada, la comida del viernes, el cierre de mes.', no: 'Reels de antojo sin una idea detrás.' },
-  'Tacos Romita': { portada: 'Llegamos a menos gente', sub: 'Cada publicación llegó a menos cuentas sin pauta que en agosto y que en octubre.',
-    why: '<b>Rojo porque bajaron las dos partes.</b> De cada 100 que vieron una publicación sin pauta, 0.7 la guardaron o compartieron (la meta es 1.5). Y cada publicación llegó a 551 cuentas sin pauta, 43% menos que en agosto. Publicó 8 reels contra 14 de octubre y se quedó sin pauta del 16 al 19.',
-    top: 'La curiosidad funciona', topSub: '«¿Cecina y jamón serrano en el mismo taco?» fue la que más llegó y la que más seguidores trajo.', bottom: 'Los reels de antojo sin historia no pasaron de 340 cuentas.',
-    si: 'Preguntas curiosas sobre el producto y lo que pasa detrás de la barra.', no: 'Reels de antojo sin una idea detrás.' },
-  'Pedazo de Cielo': { portada: 'Más del doble de conversaciones', sub: '91 conversaciones en Instagram contra 41 en octubre.* La gente pregunta antes de pedir.',
-    why: '<b>Verde.</b> De cada 100 que vieron una publicación sin pauta, 1.8 la guardaron o compartieron (la meta es 1.5). Y llegaron 91 conversaciones, contra 16 en agosto y 41 en octubre.*',
-    top: 'Regalo y amistad conectan', topSub: 'La amiga que nunca llega con las manos vacías fue la que más interacción tuvo.', bottom: 'El carrusel de «pídela por app» casi no movió a nadie.',
-    si: 'Reels de regalo y amistad, con la tarta como pretexto.', no: 'Carruseles que solo avisan dónde pedir.' },
-  'Casamarena': { portada: 'Más interacción, poco se guarda', sub: 'Las publicaciones tienen más interacción que en agosto, pero casi nadie las guarda ni las comparte.',
-    why: '<b>Amarillo porque una parte salió bien y otra no.</b> Las interacciones subieron a 55 por publicación, 29% más que en agosto. Pero solo 1.3 de cada 100 guardan o comparten (la meta es 1.5).',
-    top: 'Ganan la mesa llena y el reel', topSub: 'El reel del grupo, la fuente de Sea You Sunday y el langostino al ajillo.', bottom: 'Los carruseles de un solo platillo fueron los más bajos.',
+  'Asadito de Mar': { portada: 'Su mejor mes en Instagram', sub: 'Récord de seguidores y más alcance sin pauta que en agosto.',
+    why: '<b>Verde:</b> 2.4 de cada 100 la guardan o comparten (meta 1.5) y cada publicación llegó a 44% más cuentas sin pauta que en agosto.',
+    top: 'El humor de oficina gana', topSub: 'La posada: 2,933 cuentas sin pauta y 206 compartidos.', bottom: '',
+    si: 'Humor de oficina con un plan real.', no: 'Reels de antojo sin una idea detrás.' },
+  'Tacos Romita': { portada: 'Toca recuperar alcance', sub: 'Las publicaciones llegaron a menos cuentas sin pauta que en agosto.',
+    why: '<b>Rojo:</b> 0.7 de cada 100 la guardan o comparten (meta 1.5) y cada publicación llegó a 43% menos cuentas sin pauta que en agosto.',
+    top: 'La curiosidad funciona', topSub: '«¿Cecina y jamón serrano?» fue la que más llegó y más seguidores trajo.', bottom: '',
+    si: 'Preguntas curiosas y lo que pasa detrás de la barra.', no: 'Reels de antojo sin una idea detrás.' },
+  'Pedazo de Cielo': { portada: 'Más del doble de conversaciones', sub: '91 conversaciones contra 41 en octubre.*',
+    why: '<b>Verde:</b> 1.8 de cada 100 la guardan o comparten y llegaron 91 conversaciones (16 en agosto).*',
+    top: 'Regalo y amistad conectan', topSub: 'La amiga que nunca llega con las manos vacías fue la más fuerte.', bottom: '',
+    si: 'Reels de regalo y amistad.', no: 'Carruseles que solo avisan dónde pedir.' },
+  'Casamarena': { portada: 'Más interacción que en agosto', sub: 'El siguiente paso: que la guarden y la compartan.',
+    why: '<b>Amarillo:</b> 55 interacciones por publicación (29% más que en agosto), pero 1.3 de cada 100 la guardan o comparten (meta 1.5).',
+    top: 'Ganan la mesa llena y el reel', topSub: 'Sea You Sunday y el langostino al ajillo.', bottom: '',
     si: 'Sea You Sunday en reel, con la mesa llena.', no: 'Carruseles de un platillo suelto.' },
-  'Zeru Lomas': { portada: 'Un mes sin publicaciones propias', sub: 'En su perfil salieron 3 publicaciones, las 3 del menú navideño del grupo, y 12 historias.',
-    why: '<b>Amarillo.</b> Sus 3 publicaciones (todas del grupo) tuvieron 67 interacciones cada una, pero solo 1.3 de cada 100 las guardaron o compartieron. Y no hubo nada propio de Lomas.',
-    top: 'Lo que salió en su perfil', topSub: 'Las 3 publicaciones del menú navideño, ordenadas por interacción.', bottom: '',
-    si: 'Eventos con comunidad, como el Mahjong de octubre.', no: 'Un mes entero sin nada propio.' },
-  'Zeru San Ángel': { portada: 'Casi el triple de interacción que en agosto', sub: 'Los reels jalaron mucho más que los carruseles de platillos.',
-    why: '<b>Amarillo.</b> Tuvo 40 interacciones por publicación, más del doble que en agosto. Pero solo 1.2 de cada 100 guardan o comparten (la meta es 1.5).',
-    top: 'Los reels ganan', topSub: 'El del menú navideño del grupo y el de desayunos y cenas.', bottom: 'Carruseles de un platillo: de 18 a 27 interacciones.',
-    si: 'Reels del lugar y del momento: desayuno, cena, la terraza.', no: 'Carrusel tras carrusel de platillos.' },
-  'Terra': { portada: 'Llegaron menos seguidores', sub: '110 seguidores nuevos. En agosto fueron 606.',
-    why: '<b>Rojo porque llegaron 110 seguidores nuevos contra 606 en agosto.</b> Meta no da el alcance de @terra_x_zeru (su página de Facebook no tiene el Instagram vinculado), así que solo se puede medir con seguidores.',
-    top: 'Chefs y reconocimientos', topSub: 'La cena con chef invitada y el reconocimiento como mejor apertura fueron lo más visto.', bottom: '',
-    si: 'Chefs invitados, maridajes y reconocimientos.', no: 'Un mes sin reels propios del chef.' }
+  'Zeru Lomas': { portada: 'Un mes con el contenido del grupo', sub: 'El menú navideño del grupo y sus historias.',
+    why: '<b>Amarillo:</b> 67 interacciones por publicación, pero 1.3 de cada 100 la guardan o comparten (meta 1.5).',
+    top: 'Lo que salió en su perfil', topSub: 'Las publicaciones del menú navideño.', bottom: '',
+    si: 'Eventos con comunidad, como el Mahjong.', no: 'Depender solo de publicaciones del grupo.' },
+  'Zeru San Ángel': { portada: 'Casi el triple de interacción', sub: 'Contra agosto. Los reels jalaron más que los carruseles.',
+    why: '<b>Amarillo:</b> 40 interacciones por publicación (más del doble que en agosto), pero 1.2 de cada 100 la guardan o comparten (meta 1.5).',
+    top: 'Los reels ganan', topSub: 'El del menú navideño y el de desayunos y cenas.', bottom: '',
+    si: 'Reels del lugar y del momento.', no: 'Carrusel tras carrusel de platillos.' },
+  'Terra': { portada: 'Toca atraer seguidores', sub: 'Llegaron menos seguidores nuevos que en agosto.',
+    why: '<b>Rojo:</b> 110 seguidores nuevos contra 606 en agosto. Es lo único que se puede medir hasta vincular su Instagram a Facebook.',
+    top: 'Chefs y reconocimientos', topSub: 'Lo más visto del mes.', bottom: '',
+    si: 'Chefs invitados, maridajes y reconocimientos.', no: 'Publicaciones sin un chef o una historia detrás.' }
 };
 const NOTE = {
   sem: 'El color junta dos cosas: si guardan y comparten lo que publicamos, y el número de su etapa contra agosto. Abajo dice por qué salió así.',
@@ -107,31 +107,30 @@ const byName = n => M.find(m => m.nombre === n);
 
 add(G, 'Portada', () => H('', `<p class="eyebrow rv">Grupo Zeru, reporte de redes</p>
   ${T('h1', 't1', 'Noviembre 2026 en Instagram')}
-  <p class="sub rv">Siete marcas, un color cada una. <b>Toca cualquier número</b> para ver su fila en el Excel y <b>cualquier publicación</b> para abrirla en Instagram.</p>
+  <p class="sub rv">Toca un número para ver su fila en el Excel y una publicación para abrirla en Instagram.</p>
   <div class="grid7" style="max-width:min(980px,70vw)">${M.map(m => `<a class="mini rv" href="#m${S.findIndex(s => s.brand === m.nombre) + 1}"><span class="dot ${m.semaforo}"></span><b>${m.nombre}</b><span class="small">${COLORNAME[m.semaforo]}</span></a>`).join('')}</div>`),
   R.sheet + '#gid=' + R.gid.Indice, 'Siete marcas, un color cada una. Primero el contexto del mes y cómo leer, luego marca por marca.');
 
 add(G, 'Noviembre en el calendario', () => {
   const x = d => ((d - 0.5) / 31 * 100).toFixed(2) + '%';
   const ev = [
-    [0.6, 'up first', '30 oct al 1 nov', 'Fórmula 1 en CDMX', 'La carrera fue el 1 de noviembre, Día de Muertos.'],
-    [2, 'dn', '2 nov', 'Arranca el menú navideño', 'Las 7 marcas publican la colaboración del grupo.'],
-    [4, 'up', '4 nov', 'La posada de Asadito', '2,933 cuentas sin pauta y 206 compartidos.'],
-    [7.5, 'dn', '7 y 8 nov', 'Food & Wine Festival', 'Campo Marte. Mucha conversación de comida en la ciudad.'],
-    [13, 'up', '13 nov', 'Nueva agencia', 'Arrancan las campañas de La Cocina que Vende.'],
-    [17.5, 'dn', '16 al 19 nov', '4 marcas sin pauta', 'San Ángel, Casamarena, Pedazo y Romita, en pleno Buen Fin.'],
-    [27, 'up', '27 nov', 'Black Friday', 'Segunda ola de ofertas del mes.']
+    [0.6, 'up first', '30 oct al 1 nov', 'Fórmula 1 en CDMX', 'Carrera en Día de Muertos.'],
+    [2, 'dn', '2 nov', 'Menú navideño', 'Colaboración de todo el grupo.'],
+    [7.5, 'dn', '7 y 8 nov', 'Food & Wine Festival', 'Campo Marte.'],
+    [13, 'up', '13 nov', 'Nueva agencia', 'La Cocina que Vende.'],
+    [17.5, 'dn', '16 al 19 nov', 'Pausa de pauta', 'Por el cambio de agencia.'],
+    [27, 'up', '27 nov', 'Black Friday', 'Segunda ola de ofertas.']
   ];
   const up = M.filter(m => m.seg.netos > m.seg.netos_oct).length;
   return H('', `<p class="eyebrow rv">El contexto</p>${T('h2', 't2', 'Lo que pasó en noviembre')}
-  <p class="sub rv">El Buen Fin fue del <b>13 al 17</b> y cayó justo en el cambio de agencia. <b>Solo Asadito</b> tuvo pauta todos esos días.</p>
+  <p class="sub rv">Buen Fin del <b>13 al 17</b>, en pleno cambio de agencia.</p>
   <div class="tl"><div class="band" style="left:${x(13)};width:${(5 / 31 * 100).toFixed(2)}%;background:var(--a3)" data-band></div>
     <div class="band" style="left:${x(16)};width:${(4 / 31 * 100).toFixed(2)}%;background:var(--rojo);height:12px;top:calc(50% + 24px)" data-band></div>
     <div class="axis"></div>
     ${[1, 5, 10, 15, 20, 25, 30].map(d => `<span class="tick" style="left:${x(d)}">${d}</span>`).join('')}
     ${ev.map(e => `<span class="dot" style="left:${x(e[0])}"></span><div class="ev ${e[1]}" style="left:${x(e[0])}"><span class="d">${e[2]}</span><b>${e[3]}</b>${e[4]}</div>`).join('')}
   </div>
-  <div class="row rv" style="gap:12px"><span class="part"><i style="background:var(--a3)"></i>Buen Fin, 13 al 17</span><span class="part"><i style="background:var(--rojo)"></i>4 marcas sin pauta</span>
+  <div class="row rv" style="gap:12px"><span class="part"><i style="background:var(--a3)"></i>Buen Fin, 13 al 17</span><span class="part"><i style="background:var(--rojo)"></i>Pausa de pauta</span>
   <span class="part"><i style="background:var(--ac)"></i><b>${up} de 7</b>&nbsp;marcas ganaron más seguidores netos que en octubre</span></div>`);
 }, tab('Buen_Fin'), 'Antes de entrar a las marcas: la Fórmula 1 abrió el mes, el menú navideño salió el 2 y el Buen Fin nos agarró cambiando de agencia.');
 
@@ -143,7 +142,7 @@ add(G, 'Cómo leer', () => H('', `<p class="eyebrow rv">Cómo leer este reporte<
     <span class="op rv">=</span>
     <div class="box dark rv" style="text-align:center"><div class="row" style="justify-content:center;gap:6px"><span class="bulb Verde" style="width:34px;padding:0"></span><span class="bulb Amarillo" style="width:34px;padding:0"></span><span class="bulb Rojo" style="width:34px;padding:0"></span></div><p class="lab" style="margin-top:10px">Dos verdes: <b style="color:inherit">verde</b><br>Rojo con amarillo, o dos rojos: <b style="color:inherit">rojo</b><br>Lo demás: <b style="color:inherit">amarillo</b></p></div>
   </div>
-  <div class="row rv"><p class="small grow"><b>Sin pauta:</b> los rankings solo cuentan lo orgánico, para que todas compitan parejo.</p><p class="small grow"><b>Asterisco *:</b> la pauta pudo influir. Decimos «coincide con», no «gracias a».</p><p class="small grow"><b>Números subrayados:</b> abren su fila en el Excel.</p></div>`),
+  <p class="small rv"><b>*</b> la pauta pudo influir. Los rankings cuentan solo lo orgánico.</p>`),
   tab('Semaforo'), 'Dos preguntas: si guardan o comparten, y si su número clave mejoró contra agosto. Las dos juntas dan el color.');
 
 add(G, 'Qué le pedimos a cada marca', () => {
@@ -153,7 +152,7 @@ add(G, 'Qué le pedimos a cada marca', () => {
   return H('', `<p class="eyebrow rv">El embudo</p>${T('h2', 't2', 'Cada marca se mide por lo que le toca')}
   <div class="funnel">${lv.map((l, i) => `<div class="flv rv"><div class="k">${l[0]}<small>${l[1]}</small></div>
     <div class="shape" style="width:${100 - i * 18}%;background:${l[3]}">${l[4].map(n => `<em>${n}</em>`).join('')}<span style="font-weight:400;opacity:.85">${l[2]}</span></div></div>`).join('')}</div>
-  <p class="small rv">Pedazo de Cielo está en consideración, no en ventas: sus conversaciones son preguntas antes de pedir.</p>`);
+  `);
 }, tab('Notas'), 'TOFU, MOFU y BOFU. Asadito y Romita para que nos conozcan, Pedazo y Terra para que nos consideren, Casamarena y los Zeru para que regresen.');
 
 for (const m of M) {
@@ -190,24 +189,22 @@ for (const m of M) {
     <div class="kpis">${k.join('')}</div>
     ${tot ? `<div class="row rv" style="align-items:center"><div class="grow"><p class="lab" style="margin:0 0 6px"><b>Quién nos vio</b></p><div class="sbar"><div style="background:var(--ink);color:var(--bg)" data-w="${pf * 100}">${pct(pf)} ya nos seguía</div><div style="background:var(--a3);color:var(--ink)" data-w="${(1 - pf) * 100}">${pct(1 - pf)} público nuevo</div></div></div>
       <div class="grow"><p class="lab" style="margin:0 0 6px"><b>Cómo llegamos</b></p><div class="sbar"><div style="background:var(--a2);color:var(--ink)" data-w="${(1 - pp) * 100}">${pct(1 - pp)} sin pauta</div><div style="background:var(--ac);color:#fff" data-w="${pp * 100}">${pct(pp)} con pauta</div></div></div></div>
-      <p class="small rv">${N(fmt(s.alc), L.seg)} cuentas alcanzadas en el mes. El corte de pagado y orgánico es de Meta para toda la cuenta.</p>`
-      : `<p class="small rv">Meta no da el alcance de esta cuenta: su página de Facebook no tiene el Instagram vinculado. Vincularla es el primer paso para medir mejor.</p>`}`, art);
+      <p class="small rv">${N(fmt(s.alc), L.seg)} cuentas alcanzadas en el mes.</p>`
+      : `<p class="small rv">Al vincular su Instagram a Facebook podremos ver su alcance.</p>`}`, art);
   }, L.seg, NOTE.num);
 
-  // 3. qué publicamos
+  // 3. qué publicamos (los conteos viven en el Excel; aquí solo la dirección)
   add(B, 'Qué publicamos', () => {
-    const t = m.tipos, mx = Math.max(...t.flatMap(x => [x.oct, x.nov]), 1), r = m.reels;
-    const nOct = t.reduce((a, x) => a + x.oct, 0), nNov = t.reduce((a, x) => a + x.nov, 0);
-    const hist = t.find(x => x.t === 'Historia');
-    const head = hist && hist.oct > 0 && hist.nov / hist.oct < .6 ? `Las historias cayeron de ${hist.oct} a ${hist.nov}` : hist && hist.nov > hist.oct * 1.5 ? `Las historias pasaron de ${hist.oct} a ${hist.nov}` : `${nNov} piezas en el mes, ${nOct} en octubre`;
-    return H('', `<p class="eyebrow rv">${B}, qué publicamos</p>${T('h2', 't2', head)}
-    <div class="fmt">${t.map(x => `<a class="fcard rv" href="${x.link}" target="_blank" rel="noopener"><b class="t3">${{ Reel: 'Reels', Carrusel: 'Carruseles', Foto: 'Fotos', Historia: 'Historias' }[x.t]}</b>
-      <div class="cols"><span data-h="${x.oct / mx * 100}"><em>${x.oct}</em></span><span class="n" data-h="${x.nov / mx * 100}"><em>${x.nov}</em></span></div><div><span>oct</span><span>nov</span></div>
-      <span class="small">${x.alc_nov != null ? `Llegó en promedio a <b>${fmt(x.alc_nov)}</b> cuentas` : 'Meta no da su alcance'}${x.alc_oct != null && x.alc_nov != null ? ` (oct ${fmt(x.alc_oct)})` : ''}</span></a>`).join('')}</div>
-    ${r.nov[0] != null ? `<div class="box rv"><div class="row" style="align-items:center"><div><div class="mid">${N(cnt(r.nov[0], 1), L.reels)} s</div></div>
-      <div class="grow"><p class="lab" style="margin:0"><b>Retención de reels:</b> segundos que en promedio se quedaron viendo cada reel (${r.nov[1]} reel${r.nov[1] > 1 ? 's' : ''}).</p>${vs(r.nov[0], r.oct[0], 'octubre', 'sec', v => fmt(v, 1) + ' s')}
-      <div class="meter"><b data-w="${Math.min(100, r.nov[0] / 15 * 100)}"></b><i style="left:${r.oct[0] / 15 * 100}%" title="octubre"></i></div><p class="small" style="margin-top:6px">La raya es octubre. Escala de 0 a 15 segundos.</p></div></div></div>` : ''}
-    <p class="small rv">Cuenta todo lo que salió en el perfil, colaboraciones del grupo incluidas. El alcance promedio incluye pauta.</p>`, art);
+    const t = m.tipos, r = m.reels, NM = { Reel: 'Reels', Carrusel: 'Carruseles', Foto: 'Fotos', Historia: 'Historias' };
+    const dir = x => x.nov > x.oct ? ['up', 'Más que en octubre'] : x.nov < x.oct ? ['down', 'Menos que en octubre'] : ['eq', 'Igual que en octubre'];
+    const best = t.filter(x => x.alc_nov != null).sort((a, b) => b.alc_nov - a.alc_nov)[0];
+    return H('', `<p class="eyebrow rv">${B}, qué publicamos</p>${T('h2', 't2', best ? `Los ${NM[best.t].toLowerCase()} llegaron más lejos` : 'Qué publicamos')}
+    <div class="fmt">${t.filter(x => x.nov || x.oct).map(x => { const d = dir(x); return `<a class="fcard rv" href="${x.link}" target="_blank" rel="noopener"><b class="t3">${NM[x.t]}</b>
+      <span class="delta ${d[0]}" style="width:fit-content">${d[0] === 'up' ? '▲' : d[0] === 'down' ? '▼' : '='} ${d[1]}</span>
+      ${x.alc_nov != null ? `<div class="mid" style="margin-top:6px">${cnt(x.alc_nov)}</div><span class="small">cuentas en promedio</span>` : '<span class="small">Meta no da su alcance</span>'}</a>`; }).join('')}</div>
+    ${r.nov[0] != null ? `<div class="box rv"><div class="row" style="align-items:center"><div class="mid">${N(cnt(r.nov[0], 1), L.reels)} s</div>
+      <div class="grow"><p class="lab" style="margin:0"><b>Se quedan viendo cada reel</b>, en promedio</p>${vs(r.nov[0], r.oct[0], 'octubre', 'sec', v => fmt(v, 1) + ' s')}
+      <div class="meter"><b data-w="${Math.min(100, r.nov[0] / 15 * 100)}"></b><i style="left:${r.oct[0] / 15 * 100}%" title="octubre"></i></div></div></div></div>` : ''}`, art);
   }, L.tipos, NOTE.fmt);
 
   // 4. mejores y peores
@@ -218,24 +215,24 @@ for (const m of M) {
   // 5. historias
   if (m.hist) add(B, 'Historias', () => {
     const h = m.hist, part = h.total > h.n;
-    return H('', `<p class="eyebrow rv">${B}, historias</p>${T('h2', 't2', `${pct(h.stay)} las vio sin saltarlas`)}
-    <p class="sub rv">${h.total} historias en el mes${part ? `; estos números salen de las ${h.n} con más vistas` : ''}. <b>${h.resp} respuesta${h.resp === 1 ? '' : 's'}</b> en total: informan, pero casi no llevan a una acción.</p>
+    return H('', `<p class="eyebrow rv">${B}, historias</p>${T('h2', 't2', `La mejor historia retuvo al ${pct(h.mejor.s)}`)}
+    <p class="sub rv">Las historias informan. El reto para enero: que inviten a responder.</p>
     <div class="row">
       <div class="box grow rv"><p class="sect"><i style="background:var(--verde)"></i>La que más retuvo</p><div class="row" style="align-items:center"><div class="phone"><b>${+h.mejor.f.slice(3, 5)} nov</b>${esc(h.mejor.t)}</div><div><div class="mid">${N(pct(h.mejor.s), h.sheet)}</div><p class="lab">sin saltar, ${fmt(h.mejor.v)} vistas</p></div></div></div>
       <div class="box grow rv"><p class="sect"><i style="background:var(--rojo)"></i>La que menos</p><div class="row" style="align-items:center"><div class="phone" style="opacity:.6"><b>${+h.peor.f.slice(3, 5)} nov</b></div><div><div class="mid">${N(pct(h.peor.s), h.sheet)}</div><p class="lab">sin saltar, ${fmt(h.peor.v)} vistas</p></div></div></div>
       <div class="grow rv" style="align-self:center">${bars([['Video', (h.video || 0) * 100, h.video != null ? pct(h.video) : 's/d'], ['Foto', (h.foto || 0) * 100, h.foto != null ? pct(h.foto) : 'no hubo', 'b']])}
-        ${h.repost ? `<p class="small" style="margin-top:10px">${h.repost} fueron reposteo de otra cuenta del grupo.</p>` : ''}</div></div>`, art);
+        </div></div>`, art);
   }, m.hist.sheet, NOTE.hist);
 
   // 6. pauta
   if (m.pauta) add(B, 'Pauta', () => {
     const p = m.pauta, mx = Math.max(...p.dias, 1), off = p.dias.slice(12, 17).filter(v => v === 0).length;
-    return H('', `<p class="eyebrow rv">${B}, pauta</p>${T('h2', 't2', off ? `${off} día${off > 1 ? 's' : ''} del Buen Fin sin pauta` : 'Pauta todos los días del Buen Fin')}
+    return H('', `<p class="eyebrow rv">${B}, pauta</p>${T('h2', 't2', 'Así se movió la pauta')}
     <div class="kpis"><div class="kpi lead rv"><div class="big">${N(money(p.gasto), p.sheet)}</div><p class="lab"><b>gastados en noviembre</b></p></div>
       <div class="kpi rv"><div class="mid">${N(money2(p.cpr), p.sheet)}</div><p class="lab"><b>por ${p.resultado}</b>, ${fmt(p.res)} en total</p></div>
       <div class="kpi rv"><p class="sect"><i style="background:var(--verde)"></i>Mejor anuncio</p><a href="${p.mejor.ig}" target="_blank" rel="noopener">${esc(p.mejor.n)}</a><p class="lab"><b>${money2(p.mejor.cpr)}</b> por ${p.resultado}</p>
         <p class="sect" style="margin-top:12px"><i style="background:var(--rojo)"></i>Peor anuncio</p><a href="${p.peor.ig}" target="_blank" rel="noopener">${esc(p.peor.n)}</a><p class="lab"><b>${money2(p.peor.cpr)}</b> por ${p.resultado}</p></div></div>
-    <div class="rv"><p class="lab" style="margin:0 0 8px"><b>Gasto por día.</b> El tono claro es el Buen Fin (13 al 17); las rayas rojas, días sin pauta.</p>
+    <div class="rv"><p class="lab" style="margin:0 0 8px"><b>Gasto por día.</b> En tono claro, el Buen Fin.</p>
     <div class="days">${p.dias.map((v, i) => `<span class="${i >= 12 && i <= 16 ? 'bf' : ''} ${v === 0 ? 'zero' : ''}" data-h="${v / mx * 100}" title="${i + 1} nov: ${money(v)}"></span>`).join('')}</div>
     <div class="daylab">${p.dias.map((v, i) => `<span>${(i + 1) % 5 === 0 || i === 0 ? i + 1 : ''}</span>`).join('')}</div></div>`, art);
   }, m.pauta.sheet, NOTE.pauta);
@@ -246,32 +243,32 @@ for (const m of M) {
     const i = r.ene.indexOf(Math.max(...r.ene));
     const st = e ? [['Nos vieron', e[0]], ['Visitaron el perfil', e[1]], ['Dieron clic o escribieron', e[2]], ['Nos empezaron a seguir', e[3]]] : null;
     return H('', `<p class="eyebrow rv">${B}, la parrilla de enero</p>${T('h2', 't2', `${r.ene[i] / 10} de cada 10 publicaciones para ${['que nos descubran', 'conectar', 'vender'][i]}`)}
-    <p class="small rv"><b>¿Por qué enero?</b> La parrilla de diciembre ya está hecha y publicándose. Lo que aprendimos en noviembre entra en la de enero.</p>
+    <p class="small rv"><b>¿Por qué enero?</b> La parrilla de diciembre ya está hecha.</p>
     <div class="row"><div class="grow">${bars(lb.map((l, j) => [l, r.ene[j], `${r.ene[j] / 10} de 10`, cls[j]]))}
-      <p class="small rv" style="margin-top:10px">Noviembre fue: ${lb.map((l, j) => `${l.toLowerCase()} ${r.nov[j]}%`).join(', ')}. Clasificación automática, la valida Val.</p></div>
+      </div>
     <div class="grow do rv"><div class="yes"><h4>Funcionó, vale repetir</h4><p>${msg.si}</p></div><div class="no"><h4>No vale la pena replicar</h4><p>${msg.no}</p></div></div></div>
-    ${st ? `<div class="mini-fun rv"><span>Noviembre de principio a fin:</span>${st.map((x, j) => `${j ? '<span class="ch">›</span>' : ''}<span class="st"><b>${N(fmt(x[1]), m.embudo_link)}</b>${x[0]}</span>`).join('')}</div>` : `<div class="mini-fun rv">Noviembre de principio a fin: sin alcance de Meta, solo <b>${fmt(m.seg.nuevos)}</b> seguidores nuevos.</div>`}`, art);
+    ${st ? `<div class="mini-fun rv"><span>Noviembre:</span>${st.map((x, j) => `${j ? '<span class="ch">›</span>' : ''}<span class="st"><b>${N(fmt(x[1]), m.embudo_link)}</b>${x[0]}</span>`).join('')}</div>` : `<div class="mini-fun rv">Noviembre: <b>${fmt(m.seg.nuevos)}</b> seguidores nuevos.</div>`}`, art);
   }, m.rep.sheet, NOTE.ene);
 
   if (B === 'Terra') add('Terra Cocktail Bar', 'Terra Cocktail Bar', () => {
     const a = R.tc.acc;
-    return H('', `<p class="eyebrow rv">@terra_cocktailbar</p>${T('h2', 't2', 'Publicó seis veces más, llegó a menos gente')}
+    return H('', `<p class="eyebrow rv">@terra_cocktailbar</p>${T('h2', 't2', 'Más publicaciones, ahora toca el alcance')}
     <div class="kpis"><div class="kpi lead rv"><div class="big">${N(cnt(R.tc.posts), R.tc.sheet)}</div><p class="lab"><b>publicaciones</b> (octubre: 1)</p></div>
     <div class="kpi rv"><div class="mid">${N(cnt(a.nov.reach), R.tc.sheet)}</div><p class="lab"><b>cuentas alcanzadas</b></p>${vs(a.nov.reach, a.oct.reach)}</div>
     <div class="kpi rv"><div class="mid">${N(cnt(a.followers_now), R.tc.sheet)}</div><p class="lab"><b>seguidores</b>, ${sgn(a.nov.new - a.nov.lost)} netos en el mes</p></div></div>
-    <p class="small rv">Desde este mes sale de Business Suite. Sin pauta.</p>`, THEME['Terra Cocktail Bar'].art);
+    `, THEME['Terra Cocktail Bar'].art);
   }, R.tc.sheet, 'El bar ya aparece en Business Suite. Publicó más, pero llegó a menos cuentas que en octubre.');
 }
 
 add(G, 'Así quedó noviembre', () => H('', `<p class="eyebrow rv">Cierre</p>${T('h2', 't2', 'Así quedó noviembre')}
   <div class="grid7">${M.map(m => `<a class="mini rv" href="${m.links.sem}" target="_blank" rel="noopener"><span class="dot ${m.semaforo}"></span><b>${m.nombre}</b><span class="small">${COLORNAME[m.semaforo]}</span><span class="small">${m.metrica}: <b>${fmt(m.met[2], m.met[2] < 100 ? 1 : 0)}</b></span><span class="small">Seguidores netos: <b>${sgn(m.seg.netos)}</b></span></a>`).join('')}</div>
-  <p class="sub rv">Dos verdes, tres amarillos y dos rojos. <b>Romita y Terra</b> son las que más atención necesitan en enero.</p>`),
+  <p class="sub rv"><b>Romita y Terra</b> son la prioridad de enero.</p>`),
   tab('Semaforo'), 'Los siete colores. Romita y Terra son las prioridades de enero.');
 
 add(G, 'Objetivos por marca', () => {
   const O = [['Asadito de Mar', '1,000 cuentas sin pauta por publicación', '996'], ['Tacos Romita', 'Volver a 965 cuentas por publicación y reels de 9 segundos', '551'], ['Pedazo de Cielo', '100 conversaciones al mes', '91'], ['Terra', '300 seguidores nuevos al mes y vincular su Instagram', '110'], ['Casamarena', '60 interacciones por publicación', '55'], ['Zeru San Ángel', '45 interacciones por publicación', '40'], ['Zeru Lomas', '4 publicaciones propias al mes', '0']];
   return H('', `<p class="eyebrow rv">Propuesta para medir mejor</p>${T('h2', 't2', 'Un objetivo claro por marca')}
-  <p class="sub rv">Ejemplos para validar con Pilar, Cris y Val. Si cada marca tiene un número meta, el color deja de ser contra agosto y pasa a ser contra su objetivo.</p>
+  <p class="sub rv">Ejemplos para validar. Con una meta, el color se mide contra ella.</p>
   <table class="tbl rv"><tr><th>Marca</th><th>Objetivo de ejemplo</th><th>Noviembre</th></tr>${O.map(o => `<tr><td><b>${o[0]}</b></td><td>${o[1]}</td><td>${N(o[2], tab('Objetivos_Propuestos'))}</td></tr>`).join('')}</table>`);
 }, tab('Objetivos_Propuestos'), 'Esto es propuesta: un número meta por marca para que el color se mida contra su objetivo.');
 
@@ -279,21 +276,21 @@ add(G, 'De la vista a la venta', () => {
   const a = byName('Asadito de Mar').embudo;
   const st = [['Nos vieron', a[0], 100], ['Visitaron el perfil', a[1], a[1] / a[0] * 100], ['Clic o mensaje', a[2], a[2] / a[0] * 100], ['Reservaron o compraron', null, 0]];
   return H('', `<p class="eyebrow rv">Propuesta a futuro</p>${T('h2', 't2', 'Fórmulas de conversión: de que nos vean a que compren')}
-  <p class="sub rv">Ejemplo con Asadito en noviembre, barras a escala real. Hoy Meta nos da los primeros tres pasos; <b>el último sale de OpenTable, WhatsApp y caja</b>, y es el que falta cruzar.</p>
+  <p class="sub rv">Ejemplo con Asadito. El último paso sale de <b>OpenTable, WhatsApp y caja</b>.</p>
   <div class="bars">${st.map((x, i) => `<div class="bar rv"><span>${x[0]}</span><div class="track" style="height:28px"><div class="fill ${i === 3 ? 'c' : ''}" data-w="${x[2]}"></div></div><b>${x[1] != null ? N(fmt(x[1]), tab('Objetivos_Propuestos')) : 'falta dato'}</b></div>`).join('')}</div>
   <div class="row rv"><div class="box grow"><p class="lab" style="margin:0"><b>% que visitó el perfil</b> = visitas ÷ alcance = ${fmt(a[1] / a[0] * 100, 1)}%</p></div>
-  <div class="box grow"><p class="lab" style="margin:0"><b>% de vista a venta</b> = ventas atribuidas ÷ alcance. Necesita un enlace con etiqueta en cada campaña.</p></div></div>`);
+  <div class="box grow"><p class="lab" style="margin:0"><b>% de vista a venta</b> = ventas atribuidas ÷ alcance</p></div></div>`);
 }, tab('Objetivos_Propuestos'), 'Es propuesta para después: cruzar Instagram con reservas y pedidos para saber cuánto vende cada publicación.');
 
 add(G, 'Parrillas en widgets', () => H('', `<p class="eyebrow rv">Propuesta de trabajo</p>${T('h2', 't2', 'Las parrillas de enero, en un widget')}
   <div class="row" style="align-items:center"><div class="grow" style="flex:1.25"><a class="shot rv" href="https://claude.ai/artifact/7HPsc7UxPNKn7oRdSpB7Nw" target="_blank" rel="noopener" style="display:block"><img src="img/parrilla_romita.webp" alt="Parrilla de Tacos Romita en un widget de Claude: vista del feed con las piezas por publicar"></a></div>
-  <div class="grow steps"><div class="rv"><span class="when">Hoy</span><p class="sub" style="margin:0">Ya existe la de <b>Tacos Romita</b>: parrilla, feed, calendario, biblioteca y resultados en un solo lugar.</p></div>
-  <div class="rv"><span class="when">Enero</span><p class="sub" style="margin:0">Hacer las parrillas de <b>todas las marcas</b> así, con su manual de identidad.</p></div>
-  <div class="rv"><span class="when">Marzo</span><p class="sub" style="margin:0">Aprender a darles <b>dominio propio</b>, como esta presentación.</p></div></div></div>`),
+  <div class="grow steps"><div class="rv"><span class="when">Hoy</span><p class="sub" style="margin:0">Ya existe la de <b>Tacos Romita</b>.</p></div>
+  <div class="rv"><span class="when">Enero</span><p class="sub" style="margin:0"><b>Todas las marcas</b>, con su manual.</p></div>
+  <div class="rv"><span class="when">Marzo</span><p class="sub" style="margin:0"><b>Dominio propio</b>, como esta presentación.</p></div></div></div>`),
   'https://claude.ai/artifact/7HPsc7UxPNKn7oRdSpB7Nw', 'La parrilla de Romita ya vive en un widget. Propongo hacer así las de enero y en marzo darles dominio propio.');
 
 add(G, 'Benchmark en el Excel', () => H('', `<p class="eyebrow rv">Para quien quiera más</p>${T('h2', 't2', 'La competencia está en el Excel')}
-  <p class="sub rv">Para cada marca: 3 competidores con sus seguidores, cuántos ganaron en noviembre, su interacción promedio y lo que mejor les funcionó. No va en la presentación para mantenerla al grano.</p>
+  <p class="sub rv">3 competidores por marca: seguidores, crecimiento y lo que mejor les funcionó.</p>
   <div class="row rv" style="gap:12px"><a class="cta" href="${tab('Competencia')}" target="_blank" rel="noopener">Abrir el benchmark</a><a class="cta" style="background:transparent;color:var(--ink);border:1px solid var(--line)" href="${tab('Indice')}" target="_blank" rel="noopener">Ver todo el Excel</a></div>`),
   tab('Competencia'), 'El benchmark de competencia vive en el Excel, con su liga.');
 
