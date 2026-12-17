@@ -15,19 +15,19 @@ const IMG = 'img/';
 const ZERU_ART = { a: 'zeru_nochebuena', b: 'zeru_mandarina', c: 'zeru_hongos', d: 'zeru_elote', e: 'zeru_chile' };
 const THEME = {
   grupo: { bg: '#FBFAF7', ink: '#1A1A1A', ac: '#A3313B', a2: '#6E6E6E', a3: '#C9C2B8', soft: '#EFECE6', disp: '"Bodoni Moda",Georgia,serif', dw: 400, tex: '',
-    art: [[ZERU_ART.a, 'right:-3vw;top:6vh;width:30vw'], [ZERU_ART.b, 'right:22vw;bottom:-4vh;width:15vw'], [ZERU_ART.c, 'left:-3vw;bottom:-6vh;width:16vw;opacity:.5']] },
+    art: [[ZERU_ART.a, 'right:-2vw;top:8vh;width:26vw'], [ZERU_ART.b, 'right:6vw;bottom:9vh;width:12vw']] },
   'Asadito de Mar': { bg: '#F4F3F1', ink: '#1D2340', ac: '#394DA5', a2: '#CAB5A0', a3: '#D3E2FB', soft: '#E6EAF4', disp: '"Instrument Serif",Georgia,serif', dw: 400, tex: '',
-    art: [['../../img/lobster2d.svg', 'right:-4vw;top:8vh;width:30vw;transform:rotate(-14deg)'], ['../../img/lobster2d.svg', 'left:-8vw;bottom:-14vh;width:20vw;transform:rotate(160deg);opacity:.25']] },
+    art: [['../../img/lobster2d.svg', 'right:-3vw;top:9vh;width:26vw;transform:rotate(-14deg)']] },
   'Tacos Romita': { bg: '#E8DCBD', ink: '#1B1410', ac: '#1A69C0', a2: '#F89A8E', a3: '#6D1160', soft: '#DED0AC', disp: '"Bricolage Grotesque",system-ui,sans-serif', dw: 800, dls: '-.02em', tex: 'noise',
-    art: [['romita_elote', 'right:3vw;top:10vh;width:15vw;transform:rotate(6deg)'], ['romita_limon', 'right:15vw;bottom:8vh;width:11vw;transform:rotate(-8deg)']] },
+    art: [['romita_elote', 'right:5vw;top:11vh;width:9vw;transform:rotate(8deg)'], ['romita_limon', 'right:4vw;bottom:13vh;width:11vw;transform:rotate(-8deg)']] },
   'Pedazo de Cielo': { bg: '#F5DBB9', ink: '#10233A', ac: '#0383E5', a2: '#62D3AD', a3: '#B73456', soft: '#EFCDA3', disp: '"Outfit",system-ui,sans-serif', dw: 800, dls: '-.02em', tex: '',
-    art: [['pdc_tarta', 'right:2vw;bottom:6vh;width:19vw'], ['pdc_rebanada', 'right:20vw;top:9vh;width:12vw;transform:rotate(-10deg)']] },
+    art: [['pdc_tarta', 'right:3vw;bottom:13vh;width:15vw'], ['pdc_rebanada', 'right:4vw;top:10vh;width:11vw;transform:rotate(-10deg)']] },
   'Casamarena': { bg: '#F4EAE4', ink: '#3A2E28', ac: '#BF8677', a2: '#A2C2CC', a3: '#CEA672', soft: '#EADBD2', disp: '"Cormorant Garamond",Georgia,serif', dw: 600, tex: 'topo',
-    art: [['casa_caracol', 'right:2vw;top:9vh;width:12vw;transform:rotate(12deg)'], ['casa_pez', 'right:15vw;bottom:2vh;width:12vw;transform:rotate(-18deg)'], ['casa_concha', 'left:44vw;top:6vh;width:6vw;opacity:.8']] },
+    art: [['casa_caracol', 'right:2vw;top:9vh;width:12vw;transform:rotate(12deg)'], ['casa_pez', 'right:3vw;bottom:13vh;width:10vw;transform:rotate(-18deg)']] },
   'Zeru Lomas': { bg: '#FFFFFF', ink: '#161616', ac: '#A3313B', a2: '#7B7B7B', a3: '#D6CFC6', soft: '#F1EEEA', disp: '"Bodoni Moda",Georgia,serif', dw: 400, tex: '',
-    art: [[ZERU_ART.a, 'right:-2vw;top:8vh;width:24vw'], [ZERU_ART.c, 'right:20vw;bottom:-3vh;width:14vw']] },
+    art: [[ZERU_ART.a, 'right:-2vw;top:8vh;width:24vw'], [ZERU_ART.c, 'right:4vw;bottom:13vh;width:11vw']] },
   'Zeru San Ángel': { bg: '#FFFFFF', ink: '#161616', ac: '#7C2A32', a2: '#7B7B7B', a3: '#D6CFC6', soft: '#F1EEEA', disp: '"Bodoni Moda",Georgia,serif', dw: 400, tex: '',
-    art: [[ZERU_ART.d, 'right:-1vw;top:8vh;width:20vw;transform:rotate(-8deg)'], [ZERU_ART.e, 'right:19vw;bottom:-2vh;width:10vw'], [ZERU_ART.b, 'left:-4vw;bottom:-8vh;width:13vw;opacity:.45']] },
+    art: [[ZERU_ART.d, 'right:-1vw;top:8vh;width:20vw;transform:rotate(-8deg)'], [ZERU_ART.e, 'right:5vw;bottom:13vh;width:7vw']] },
   'Terra': { bg: '#EDE3CC', ink: '#19261E', ac: '#A3503A', a2: '#294434', a3: '#E2AF6D', soft: '#E2D6BA', disp: '"Cormorant Garamond",Georgia,serif', dw: 600, tex: '',
     art: [['terra_sello', 'right:3vw;top:12vh;width:22vw;opacity:.9']] },
   'Terra Cocktail Bar': { bg: '#19261E', ink: '#EDE3CC', ac: '#E2AF6D', a2: '#94A874', a3: '#294434', soft: '#294434', disp: '"Cormorant Garamond",Georgia,serif', dw: 600, tex: '',
@@ -96,6 +96,7 @@ const postCard = (p, unit, k) => `<div class="post rv">${k ? `<span class="rank"
   <div class="pbody"><span class="ptag">${p.fecha} nov, ${p.fmt.toLowerCase()}${p.pauta ? ', tuvo pauta' : ''}</span>
   <div class="pnum">${N(fmt(p.score), p.sheet)}<small>${unit}</small></div><div class="ptxt">${esc(p.txt)}</div>
   <div class="plinks"><a href="${p.ig}" target="_blank" rel="noopener">Ver en Instagram</a></div></div></div>`;
+const ex = (p, t) => p ? `<a class="exlink" href="${p.ig}" target="_blank" rel="noopener"><span class="exthumb" style="background-image:url('${p.img}')"></span>${t}</a>` : '';
 const bars = rows => `<div class="bars">${rows.map(r => `<div class="bar rv"><span>${r[0]}</span><div class="track"><div class="fill ${r[3] || ''}" data-w="${r[1]}"></div></div><b>${r[2]}</b></div>`).join('')}</div>`;
 const artHTML = (list) => (list || []).map(([src, st]) => `<div class="art" style="${st}"><img alt="" src="${src.includes('/') ? src : IMG + src + '.webp'}"></div>`).join('');
 
@@ -246,7 +247,7 @@ for (const m of M) {
     <p class="small rv"><b>¿Por qué enero?</b> La parrilla de diciembre ya está hecha.</p>
     <div class="row"><div class="grow">${bars(lb.map((l, j) => [l, r.ene[j], `${r.ene[j] / 10} de 10`, cls[j]]))}
       </div>
-    <div class="grow do rv"><div class="yes"><h4>Funcionó, vale repetir</h4><p>${msg.si}</p></div><div class="no"><h4>No vale la pena replicar</h4><p>${msg.no}</p></div></div></div>
+    <div class="grow do rv"><div class="yes"><h4>Funcionó, vale repetir</h4><p>${msg.si}</p>${ex(m.top[0], 'Ver el ejemplo que funcionó')}</div><div class="no"><h4>No vale la pena replicar</h4><p>${msg.no}</p>${ex(m.bottom.length ? m.bottom[m.bottom.length - 1] : m.top[m.top.length - 1], 'Ver el ejemplo a no repetir')}</div></div></div>
     ${st ? `<div class="mini-fun rv"><span>Noviembre:</span>${st.map((x, j) => `${j ? '<span class="ch">›</span>' : ''}<span class="st"><b>${N(fmt(x[1]), m.embudo_link)}</b>${x[0]}</span>`).join('')}</div>` : `<div class="mini-fun rv">Noviembre: <b>${fmt(m.seg.nuevos)}</b> seguidores nuevos.</div>`}`, art);
   }, m.rep.sheet, NOTE.ene);
 
@@ -362,8 +363,8 @@ function go(i) {
     $('#dots').innerHTML = same.length > 1 ? same.map((x, j) => `<i class="${j === k ? 'on' : j < k ? 'done' : ''}" title="${esc(x.title)}"></i>`).join('') : '';
     $('#pos').textContent = `${i + 1} de ${S.length}`; $('#data').href = s.data || R.sheet;
     const old = el; el = s.build();
-    if (el._art) { const full = s.title === 'Semáforo' || s.brand === 'Terra Cocktail Bar'; el.insertAdjacentHTML('afterbegin', artHTML(full ? el._art : [[el._art[0][0], 'right:1.5vw;bottom:9vh;width:8vw;opacity:.45' + (el._art[0][1].includes('invert') ? ';filter:invert(1)' : '')]])); }
-    else if (s.brand === G) el.insertAdjacentHTML('afterbegin', artHTML(THEME.grupo.art.map(([a, st]) => [a, st + ';opacity:.55'])));
+    if (el._art) { const full = s.title === 'Semáforo' || s.brand === 'Terra Cocktail Bar'; el.insertAdjacentHTML('afterbegin', artHTML(full ? el._art : [[el._art[0][0], 'right:2vw;top:7.5vh;width:5.5vw;opacity:.55' + (el._art[0][1].includes('invert') ? ';filter:invert(1)' : '')]])); }
+    else if (s.brand === G) el.insertAdjacentHTML('afterbegin', artHTML(i === 0 ? THEME.grupo.art : [[ZERU_ART.a, 'right:2vw;top:7.5vh;width:5.5vw;opacity:.6']]));
     $('#stage').appendChild(el);
     if (old) gsap.to(old, { opacity: 0, x: -60 * dir, duration: REDUCE ? 0 : .3, ease: 'power2.in', onComplete: () => old.remove() });
     animate(el); history.replaceState(null, '', '#m' + (i + 1)); broadcast();
