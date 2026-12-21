@@ -39,12 +39,28 @@ function caption3d(b) {
   gsap.fromTo(['#capSub', '#capLeg'], { opacity: 0 }, { opacity: 1, duration: .8, delay: 1.1 });
 }
 
+/* las láminas de la junta se agrandan solas hasta llenar el espacio disponible (pantalla completa incluida) */
+function wrapFit(el) {
+  if (!el.classList.contains('jt') || el.querySelector(':scope > .jx-fit')) return;
+  const w = document.createElement('div'); w.className = 'jx-fit'; while (el.firstChild) w.appendChild(el.firstChild); el.appendChild(w); fit(el);
+}
+function fit(el) {
+  const w = el && el.querySelector(':scope > .jx-fit'); if (!w) return;
+  if (innerWidth <= 820) { w.style.zoom = 1; return; }
+  const cs = getComputedStyle(el), H = (el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) * .97;
+  let z = 1; w.style.zoom = 1;
+  for (let i = 0; i < 6; i++) { const h = w.getBoundingClientRect().height || H; const nz = Math.max(.6, Math.min(1.55, z * H / h)); if (Math.abs(nz - z) < .005) break; z = (z + nz) / 2 + (i > 3 ? 0 : (nz - z) / 2); w.style.zoom = z; }
+  while (w.getBoundingClientRect().height > H && z > .6) { z -= .02; w.style.zoom = z; }
+}
+window.__fit = fit;
+addEventListener('resize', () => { if (mounted) fit(mounted.api.el); });
+
 async function mount2d(b, dir, fromMode) {
   const s = b.slide;
-  if (mounted && mounted.slide === s) { mounted.api.step && mounted.api.step(b.k, dir); return; }
+  if (mounted && mounted.slide === s) { mounted.api.step && mounted.api.step(b.k, dir); requestAnimationFrame(() => fit(mounted.api.el)); return; }
   const old = mounted;
   const api = s.build(b);           // { el, enter(k), step(k, dir), leave() }
-  api.el.style.opacity = 0; paper.appendChild(api.el);
+  api.el.style.opacity = 0; paper.appendChild(api.el); wrapFit(api.el);
   mounted = { slide: s, api };
   if (old) {
     old.api.leave && old.api.leave();
