@@ -86,11 +86,19 @@ const j1 = {
   ch: CH.a, mode: '2d', title: 'Plan a la vista 2027: del diagnóstico a la mesa',
   steps: [{ note: 'Treinta minutos. Venimos del diagnóstico; hoy vemos qué escuchamos de los clientes y de la competencia, cómo quedó el presupuesto, cuánta gente trae, cuándo se paga y qué le toca a cada área.' }],
   build() {
-    const p = tpl(page('jt jt-port'), `<p class="rv jt-k">Asadito de Mar. Junta del 22 de diciembre de 2026</p>
-      <h1 class="rv">Del diagnóstico a la mesa</h1>
-      <p class="rv lede">Plan a la vista 2027. San Jerónimo y Satélite, del 1 de febrero al 30 de abril.</p>
-      <ol class="jt-agenda">${['Dónde estamos', 'Lo que escuchamos', 'El plan y cuánta gente trae', 'Cuándo se paga', 'Qué cambiar en la operación', 'Cómo se mide y quién aporta qué'].map((t, i) => `<li class="rv"><span>${i + 1}</span>${t}</li>`).join('')}</ol>`);
-    return { el: p, enter() { reveal(p, .1); } };
+    const p = tpl(page('jt jt-port'), `<div class="jt-pt">
+        <img class="rv jt-logo" src="../img/logo_azul.webp" alt="Asadito de Mar">
+        <h1 class="rv">Del diagnóstico a la mesa</h1>
+        <p class="rv lede">Plan a la vista 2027. San Jerónimo y Satélite, del 1 de febrero al 30 de abril.</p>
+        <p class="rv jt-k">Grupo Zeru, Marketing. Junta del 22 de diciembre de 2026.</p>
+        <ol class="jt-agenda">${['Dónde estamos', 'Lo que escuchamos', 'El plan', 'Cuándo se paga', 'Qué cambiar', 'Cómo se mide'].map((t, i) => `<li class="rv"><span>${i + 1}</span>${t}</li>`).join('')}</ol>
+      </div>
+      <div class="jt-pv"><div class="ph"><img src="../img/mesa_completa.webp" alt=""></div></div>`);
+    return { el: p, enter() {
+      reveal(p, .1); if (REDUCE) return;
+      gsap.fromTo($('.jt-pv .ph', p), { clipPath: 'inset(0 0 100% 0 round 22px)' }, { clipPath: 'inset(0 0 0% 0 round 22px)', duration: 1.6, delay: .3, ease: 'power3.inOut' });
+      gsap.fromTo($('.jt-pv .ph img', p), { scale: 1.15 }, { scale: 1, duration: 2.6, delay: .3, ease: 'power2.out' });
+    } };
   },
 };
 
