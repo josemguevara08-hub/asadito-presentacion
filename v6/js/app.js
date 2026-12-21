@@ -162,5 +162,5 @@ else {
   addEventListener('hashchange', () => { const m = location.hash.match(/^#m(\d+)$/); if (m && +m[1] - 1 !== cur) go(+m[1] - 1); });
   const m = location.hash.match(/^#m(\d+)$/);
   document.fonts.ready.then(() => { go(m ? +m[1] - 1 : 0, !!m); setTimeout(() => $('#veil').classList.add('out'), 300); });
-  window.__go = go; window.__W = W;
+  window.__go = go; window.__W = W; window.__n = () => BEATS.length;
 }
