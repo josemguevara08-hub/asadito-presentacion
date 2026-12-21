@@ -312,23 +312,37 @@ const j9 = {
 };
 
 /* ============ 10. cómo se mide todo ============ */
-const TOOLS = [
-  ['eye', 'Nos ven', [['Google Business Profile', 'vistas en Maps y búsquedas'], ['Meta Ads Manager', 'alcance y frecuencia'], ['QR por póster', 'escaneos por zona']]],
-  ['search', 'Les da curiosidad', [['Google Analytics', 'visitas a la landing por medio'], ['Google Ads', 'clics y rutas en Maps y Waze'], ['WhatsApp Business', 'mensajes con etiqueta']]],
-  ['door', 'Se sientan', [['Código en caja', 'Simphony en San Jerónimo, ElCheff en Satélite'], ['SevenRooms', 'origen de cada mesa al sentarla'], ['Pregunta en mesa', '¿cómo supieron de nosotros?']]],
-  ['heart', 'Vuelven', [['Luyoa', 'sellos y segunda visita'], ['SevenRooms', 'clientes que regresan']]],
+/* preguntas que el plan necesita responder; cada una con su herramienta, su estado y los medios a los que sirve */
+const ST = { ya: 'Ya lo tenemos', cfg: 'Se configura antes del 1 de febrero', con: 'Falta conectar sistemas' };
+const QS = [
+  ['eye', '¿Nos vieron?', 'Google Business Profile: vistas en Maps y en búsqueda. Meta: alcance. QR distinto en cada póster.', 'ya', ['poster', 'meta', 'google']],
+  ['search', '¿Nos buscaron antes de venir?', 'Google Business Profile: palabras que buscaron, rutas pedidas y llamadas por día y hora.', 'ya', ['google', 'poster']],
+  ['door', '¿Qué medio los trajo?', 'Código en caja (Simphony y ElCheff), código por empresa y origen de cada mesa en SevenRooms.', 'cfg', ['conv', 'promo', 'meta', 'poster']],
+  ['coin', '¿Cuánto gastó?', 'La caja ya da el ticket. Para ligarlo a cada cliente, SevenRooms conectado a Simphony.', 'con', ['conv', 'promo', 'crm']],
+  ['plate', '¿Qué pidió?', 'SevenRooms conectado a la caja guarda lo que pide cada cliente. En Satélite, por confirmar con ElCheff.', 'con', ['promo', 'crm']],
+  ['loop', '¿Cada cuánto vuelve?', 'Etiquetas automáticas de SevenRooms por frecuencia y sellos de Luyoa en el Wallet.', 'cfg', ['crm', 'conv']],
+  ['chat', '¿Qué no le gustó?', 'Encuesta de SevenRooms después de cada visita, ligada al perfil del cliente.', 'cfg', ['crm']],
+  ['heart', '¿Quién dejó de venir?', 'Etiqueta automática de SevenRooms para quien no ha vuelto; recibe la segunda visita.', 'cfg', ['crm']],
 ];
-const MONEY = [['ROAS', 'cuánta venta regresa por cada peso invertido'], ['ROI', 'cuánto ganamos después de pagar el plan'], ['CLV', 'cuánto deja un cliente en todas sus visitas']];
+const MED = [['poster', 'Pósters'], ['conv', 'Convenios'], ['google', 'Google local'], ['meta', 'Meta'], ['promo', 'Promociones'], ['crm', 'CRM']];
 const j10 = {
-  ch: CH.f, mode: '2d', title: 'Cómo se mide todo',
-  src: 'Herramientas que ya usa Asadito: Google Business Profile, Meta Business Suite, SevenRooms, Simphony (reporte Discounts), ElCheff (CheffWeb), encuesta en mesa. En contratación: Luyoa. Por crear antes del 1 de febrero: descuentos con nombre en Simphony y ElCheff, etiqueta de origen en SevenRooms, landing con UTM.',
-  steps: [{ note: 'Cada paso tiene su herramienta, y casi todas ya las tenemos. Lo nuevo es amarrarlas: que cada pieza traiga su código y que en caja y en la puerta se anote. Con eso salen tres números en pesos: cuánta venta regresa por peso, cuánto ganamos y cuánto deja un cliente. Se revisa cada dos semanas y en el día 45 se decide la reserva.' }],
+  ch: CH.f, mode: '2d', title: 'Qué nos dice cada herramienta',
+  src: 'Herramientas de Asadito: Google Business Profile, Meta Business Suite, SevenRooms, Simphony (San Jerónimo), ElCheff (Satélite) y encuesta en mesa. En contratación: Luyoa. SevenRooms puede conectarse con Simphony para guardar el consumo de cada cliente; con ElCheff falta confirmarlo.',
+  steps: [
+    { note: 'Para saber si el plan se paga necesitamos ocho respuestas, de que nos vean a que vuelvan. Cada una tiene su herramienta, y casi todas ya las tenemos. Toquen un medio para ver qué preguntas lo miden.' },
+    { note: 'Con esas respuestas sabemos cuánta gente trajo cada medio, cuánto deja, cada cuánto vuelve y en qué mes se recupera la inversión. Se revisa cada dos semanas y en el día 45 se decide la reserva.' },
+  ],
   build() {
-    const p = tpl(page('jt jt-me'), `<h1 class="rv">Cómo se mide todo</h1>
-      <div class="jt-me-g">${TOOLS.map(([k, t, ls]) => `<div class="col rv"><div class="hd"><span class="ico">${ic(k)}</span><b>${t}</b></div>${ls.map(([n, d]) => `<div class="tl"><b>${n}</b><small>${d}</small></div>`).join('')}</div>`).join('')}</div>
-      <div class="jt-money rv">${MONEY.map(([a, d]) => `<div><b>${a}</b><span>${d}</span></div>`).join('')}</div>
+    let med = null;
+    const p = tpl(page('jt jt-me'), `<div class="jt-hd"><h1 class="rv">Qué nos dice cada herramienta</h1>
+        <div class="jt-chips rv" role="group" aria-label="Medio"><button class="on" data-m="">Todos</button>${MED.map(([k, n]) => `<button data-m="${k}">${n}</button>`).join('')}</div></div>
+      <div class="jt-qg">${QS.map(([k, q, t, st, ms], i) => `<div class="qq rv ${st}" data-ms="${ms.join(' ')}"><span class="ico">${ic(k)}</span><b>${q}</b><p>${t}</p><span class="qs">${ST[st]}</span></div>`).join('')}</div>
+      <div class="jt-know" data-later="1"><span class="tag">Con estas respuestas sabemos</span>${['Cuánta gente trajo cada medio', 'Cuánto deja cada persona', 'Cada cuánto vuelve', 'En qué mes se paga el plan'].map(t => `<b>${t}</b>`).join('')}</div>
       <div class="jt-cad rv"><div><b>Cada 2 semanas</b><span>revisión del tablero</span></div><div><b>Día 45</b><span>se decide la reserva de $30,000</span></div><div><b>Día 90</b><span>corte para Dirección</span></div></div>`);
-    return { el: p, enter() { reveal(p, .1); } };
+    const draw = () => { $$('.jt-chips button', p).forEach(b => b.classList.toggle('on', b.dataset.m === (med || ''))); $$('.qq', p).forEach(e => e.classList.toggle('dim', !!med && !e.dataset.ms.split(' ').includes(med))); };
+    $$('.jt-chips button', p).forEach(b => b.onclick = () => { med = b.dataset.m || null; draw(); });
+    const set = k => { const kn = $('.jt-know', p), was = kn.classList.contains('on'); kn.classList.toggle('on', k >= 1); if (k >= 1 && !was && !REDUCE) show($$('.jt-know > *', p), { y: 12, stagger: .12 }); };
+    return { el: p, enter(k) { med = null; draw(); reveal(p, .1); set(k); }, step(k) { set(k); } };
   },
 };
 
@@ -338,9 +352,9 @@ const AREAS = [
   ['chat', 'Community Manager', 'Contenido, pauta y respuesta a mensajes', 'Etiqueta de origen en WhatsApp y UTM en cada liga', 'Mensajes que terminan en visita'],
   ['hand', 'PR y B2B', 'Convenios con oficinas, correspondencia y sampling', 'Código por empresa y lista de convenios', 'Canjes por empresa'],
   ['flag', 'Dirección de Marketing', 'Prioridades, aprobaciones y reserva', 'Decisión cada 2 semanas y en el día 45', 'Avance contra el plan'],
-  ['store', 'Gerencia y piso', 'Recibir, sentar y cobrar', 'Origen de la mesa en SevenRooms, código en caja, invitación a Luyoa', 'Mesas con origen anotado'],
+  ['store', 'Gerencia y piso', 'Recibir, sentar y cobrar', 'Cliente y origen de la mesa en SevenRooms, código en caja, invitación a Luyoa', 'Mesas con origen anotado'],
   ['pot', 'Cocina', 'Menús, porción y tiempos', 'Costo de cada receta y tiempo al primer plato', 'Minutos y costo por platillo'],
-  ['gear', 'Sistemas', 'Descuentos y etiquetas en los sistemas', 'Todo creado antes del 1 de febrero', 'Configuración lista'],
+  ['gear', 'Sistemas', 'Descuentos, etiquetas y conectar SevenRooms con la caja', 'Todo creado antes del 1 de febrero', 'Configuración lista'],
   ['coin', 'Finanzas', 'Margen y costos reales', 'Validar el 35% con los estados financieros', 'Margen confirmado'],
   ['chart', 'Datos', 'Juntar todo en un tablero', 'Tablero cada 2 semanas', 'Reporte a tiempo'],
 ];
