@@ -1,97 +1,108 @@
-/* Ruta de la junta del 22 de diciembre de 2026: 30 minutos.
-   Orden acordado: recap, resultados cualitativos, presupuesto reajustado, funnel, margen y curva,
-   recomendaciones operativas, medición y quién aporta qué. Las 77 láminas de la v6 quedan como anexo (?anexo).
-   Cifras: presupuesto «Plan a la vista» reajustado (400,000 con IVA), Excel v16 y minuta del 15-dic.
-   Todo en pesos va sin IVA salvo donde se dice. Margen de contribución de trabajo: 35% (minuta, por validar con finanzas). */
+/* Junta del 22 de diciembre de 2026: ruta de 30 minutos (versión final).
+   Narrativa: para qué la junta, de dónde partimos, lo que escuchamos (mystery shopper y focus group), funnel,
+   presupuesto antes y ahora, margen de contribución, punto de equilibrio, pronóstico, camino a 3,000 en 2027,
+   cambios que tocan a operación, qué nos dice cada herramienta y las propuestas por área.
+   Fuentes: Excel v16 (8_Historia, Regreso_Mes_a_Mes, Ventas_Mensual), Excel «Asadito por sucursal 2027» (presupuesto
+   y embudo por sucursal), cuestionario de las visitas (15 al 19 de dic), focus group del 17 de dic,
+   voz del cliente (Google, SevenRooms, OpenTable, Uber Eats) y referencias de mercado con su liga en el respaldo. */
 import { C, $, $$, page, reveal, show, fmt, REDUCE, svg } from './paper.js';
 
 const tpl = (p, html) => { p.innerHTML = html; return p; };
 const money = v => (v < 0 ? '−$' : '$') + fmt(Math.abs(Math.round(v)));
-const IVA = 1.16, M = .35;
-const TK = { sj: 590.244481084142, sa: 542.660774271536, dos: 565.68132505633 }; // ticket sin IVA abr-oct 2026 (8_Historia)
-const CT = { sj: TK.sj * M, sa: TK.sa * M, dos: TK.dos * M };                   // contribución por persona
+const IVA = 1.16;
+const LINK = {
+  form: 'https://docs.google.com/forms/d/1dyNjqOUrY_Ao6rwh_IqXFsj-ZNKJgb9nZx4J8riGWpc/edit#responses',
+  fotos: 'https://drive.google.com/drive/folders/1EOKw-FguE7C-MRn5qAyowsUS3feM9bd0',
+  focus: 'https://docs.google.com/document/d/1fKL7HsgORGkxblZfa-Mgx5euhaOAVwaIcWmzgQn33oI/edit',
+};
 
-/* presupuesto reajustado, con IVA. suc: a qué sucursal va (Ruta Godín en SJ; el resto se reparte mitad y mitad) */
-const B = [
-  { k: 'poster', n: 'Pósters', d: '8,000 piezas en 8 semanas', v: 106720, p: 120, lo: 80, hi: 160, suc: 'sj', ic: 'poster', ev: 'La mitad de los clientes nos conoció al pasar' },
-  { k: 'conv', n: 'Convenios, correspondencia y sampling', d: 'Oficinas cercanas', v: 100000, p: 280, lo: 210, hi: 380, suc: 'sj', ic: 'mail', ev: 'El 10% a empresas cercanas sí movió gente: 76 usos' },
-  { k: 'google', n: 'Google local', d: 'Maps y Waze', v: 45000, p: 230, lo: 180, hi: 300, suc: 'dos', ic: 'pin', ev: 'Quien pasa y busca tiene que encontrarnos' },
-  { k: 'meta', n: 'Meta y remarketing', d: 'Pauta en redes', v: 35000, p: 130, lo: 100, hi: 170, suc: 'dos', ic: 'phone', ev: 'La pauta de 2026 sí trajo gente, poca' },
-  { k: 'promo', n: 'Promociones piloto', d: 'Pretextos para entre semana', v: 45000, p: 205, lo: 150, hi: 260, suc: 'dos', ic: 'tag', ev: 'El Menú Ejecutivo vendió 200 en su primer mes en San Jerónimo' },
-  { k: 'crm', n: 'CRM y segunda visita', d: 'Que vuelvan', v: 20000, p: 100, lo: 80, hi: 140, suc: 'dos', ic: 'loop', ev: 'De cada 100 nuevos regresan 5 y 7' },
-  { k: 'cont', n: 'Producción de contenido', d: 'Para pauta y promociones', v: 10000, p: 0, suc: 'dos', ic: 'camera', ev: 'Incluido en las acciones' },
-  { k: 'res', n: 'Reserva', d: 'Se decide en el día 45', v: 30000, p: 0, lo: 100, hi: 170, suc: 'dos', ic: 'lock', ev: 'Solo para ampliar lo que funcione' },
-  { k: 'saldo', n: 'Saldo de pósters', d: 'Para ajustar el calendario', v: 8280, p: 0, suc: 'sj', ic: 'cal', ev: '' },
-];
-const TOTAL = B.reduce((a, b) => a + b.v, 0);                                    // 400,000
-const PERS = B.reduce((a, b) => a + b.p, 0);                                     // 1,065
-const share = (b, s) => b.suc === s ? 1 : b.suc === 'dos' ? .5 : 0;
-const SUC = s => s === 'dos' ? { cost: TOTAL, pers: PERS } : { cost: B.reduce((a, b) => a + b.v * share(b, s), 0), pers: B.reduce((a, b) => a + b.p * share(b, s), 0) };
-
-/* regreso de clientes nuevos por mes después de su primera visita: cohortes de OpenTable, enero a abril de 2026 (Regreso_Mes_a_Mes) */
-const RET = [.0331, .0608, .0445, .0311, .0295, .0282, .0229];
-const ret = k => k < RET.length ? RET[k] : .0229 * Math.pow(.85, k - 6);
-/* curvas: baja = rango bajo del presupuesto y el efecto se apaga en el día 90; base = escenario base, la mitad del efecto se pierde cada mes;
-   alta = rango alto más la reserva, el efecto baja 30% al mes y el regreso sube 1.5 veces con lealtad */
-const SC = { baja: { f: 800 / 1065, dec: 0, r: .5 }, base: { f: 1, dec: .5, r: 1 }, alta: { f: 1580 / 1065, dec: .7, r: 1.5 } };
-function curve(s, sc, H = 18) {
-  const { pers } = SUC(s), N = pers * SC[sc].f, p = SC[sc];
-  const nw = Array.from({ length: H }, (_, m) => m < 3 ? N / 3 : N / 3 * Math.pow(p.dec, m - 2) * (p.dec ? 1 : 0));
-  const vis = Array(H).fill(0);
-  nw.forEach((n, m) => { for (let t = m; t < H; t++) vis[t] += (t === m ? n : 0) + n * ret(t - m) * p.r; });
-  let c = 0; return vis.map(v => c += v * CT[s]);
+/* ---------- datos por sucursal ---------- */
+const S = {
+  sj: { n: 'San Jerónimo', c: C.az, tk: 590, fc: .2415, hoy: 1887, inv: 173750, nuevos: 504, r0: .05, meta: 37, camp: [54, 123, 213, 43, 15, 6, 2, 1] },
+  sa: { n: 'Satélite', c: C.cb, tk: 543, fc: .3614, hoy: 2013, inv: 226250, nuevos: 582, r0: .07, meta: 33, camp: [65, 148, 257, 57, 20, 8, 3, 1] },
+};
+for (const k in S) { const s = S[k]; s.ct = s.tk * (1 - s.fc); s.invS = Math.round(s.inv / IVA); s.need = Math.round(s.invS / s.ct); s.falta = 3000 - s.hoy; }
+/* escenarios: clientes nuevos (rango del presupuesto 800 a 1,410 contra 1,065), ticket (2026 varió hasta 8% mes a mes),
+   regreso a 30 días (hoy 5 y 7; meta 10 y 14), recomendación (encuesta en mesa: 20 de cada 100 llegaron recomendados) */
+const SC = {
+  baja: { c: .75, t: .95, r: { sj: .075, sa: .10 }, rec: .10, mant: 0 },
+  base: { c: 1, t: 1, r: { sj: .10, sa: .14 }, rec: .20, mant: 90 },
+  alta: { c: 1.32, t: 1.05, r: { sj: .15, sa: .20 }, rec: .30, mant: 135 },
+};
+const OPS = { sj: 28, sa: 21 };                       // personas más al día que tienen que sumar los cambios de oferta y horario para llegar en 2027 (escenario base)
+const SHAPE = [1, .73, .51, .49, .46, .38];          // regreso mes a mes tras la primera visita, relativo al primer mes (OpenTable, cohortes ene-abr 2026)
+const sh = k => k < SHAPE.length ? SHAPE[k] : .38 * Math.pow(.85, k - 5);
+const H = 23;
+const MES = ['feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic', 'ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const MESL = ['febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre', 'enero de 2028', 'febrero de 2028', 'marzo de 2028', 'abril de 2028', 'mayo de 2028', 'junio de 2028', 'julio de 2028', 'agosto de 2028', 'septiembre de 2028', 'octubre de 2028', 'noviembre de 2028', 'diciembre de 2028'];
+function model(k, sc) {
+  const s = S[k], p = SC[sc];
+  const camp = Array.from({ length: H }, (_, m) => (s.camp[m] || 0) * p.c * (1 + p.rec));
+  const rc = Array(H).fill(0);
+  camp.forEach((n, m) => { for (let t = m + 1; t < H; t++) rc[t] += n * p.r[k] * sh(t - m - 1); });
+  const ct = s.ct * p.t; let cum = 0, pay = -1;
+  const cumv = camp.map((n, m) => { cum += (n + rc[m]) * ct; if (pay < 0 && cum >= s.invS) pay = m; return cum; });
+  const mant = Array.from({ length: H }, (_, m) => m >= 3 ? p.mant * (1 + p.rec) : 0), ret = Array(H).fill(0);
+  for (let m = 0; m < H; m++) { const rr = s.r0 + (p.r[k] - s.r0) * Math.min(1, (m + 1) / 3); for (let t = m + 1; t < H; t++) ret[t] += s.nuevos * (rr - s.r0) * sh(t - m - 1) + mant[m] * p.r[k] * sh(t - m - 1); }
+  const ops = Array.from({ length: H }, (_, m) => OPS[k] * 30 * Math.min(1, (m + 1) / 9));
+  const comp = { campana: camp.map((n, m) => n + rc[m]), regreso: ret, mant, ops };
+  const ext = Array.from({ length: H }, (_, m) => comp.campana[m] + ret[m] + mant[m] + ops[m]);
+  const hit = ext.findIndex(v => v >= s.falta);
+  return { cumv, pay, comp, ext, hit, ct };
 }
-const MES = ['feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic', 'ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul'];
-const MESL = ['febrero de 2027', 'marzo de 2027', 'abril de 2027', 'mayo de 2027', 'junio de 2027', 'julio de 2027', 'agosto de 2027', 'septiembre de 2027', 'octubre de 2027', 'noviembre de 2027', 'diciembre de 2027', 'enero de 2028', 'febrero de 2028', 'marzo de 2028', 'abril de 2028', 'mayo de 2028', 'junio de 2028', 'julio de 2028'];
 
-/* íconos de trazo */
+/* ---------- íconos ---------- */
 const I = {
-  poster: '<rect x="6" y="2.5" width="12" height="16" rx="1"/><path d="M9 7h6M9 10h6M9 13h3M12 18.5V21.5"/>',
-  mail: '<rect x="2.5" y="5" width="19" height="14" rx="1.5"/><path d="M3.2 6l8.8 7.2L20.8 6"/>',
-  pin: '<path d="M12 21.5s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11z"/><circle cx="12" cy="10.5" r="2.4"/>',
-  phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
-  tag: '<path d="M3 12.2V3h9.2l8.8 8.8-9.2 9.2z"/><circle cx="7.6" cy="7.6" r="1.6"/>',
-  loop: '<path d="M4 12a8 8 0 0 1 13.8-5.5M20 12a8 8 0 0 1-13.8 5.5"/><path d="M18.3 2.8v4.1h-4.1M5.7 21.2v-4.1h4.1"/>',
-  camera: '<path d="M3.5 8h3.4l2-2.7h6.2l2 2.7h3.4v11.5h-17z"/><circle cx="12" cy="13.3" r="3.6"/>',
-  lock: '<rect x="5" y="10.5" width="14" height="10.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
-  cal: '<rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
   eye: '<path d="M1.8 12S5.6 5 12 5s10.2 7 10.2 7-3.8 7-10.2 7S1.8 12 1.8 12z"/><circle cx="12" cy="12" r="3.1"/>',
   search: '<circle cx="10.5" cy="10.5" r="6.8"/><path d="M15.6 15.6L21.5 21.5"/>',
+  id: '<rect x="2.5" y="5" width="19" height="14" rx="2"/><circle cx="8.5" cy="11" r="2.3"/><path d="M5 16c.6-1.6 2-2.4 3.5-2.4S11.4 14.4 12 16M14.5 10h4.5M14.5 13.5h3"/>',
   door: '<path d="M5.5 21V3h11v18M3 21h18"/><circle cx="13.5" cy="12" r="1" fill="currentColor" stroke="none"/>',
   heart: '<path d="M12 20.2s-7.6-4.6-9.1-9.3C1.9 7.6 4.1 5 7 5c2 0 3.6 1.2 5 3 1.4-1.8 3-3 5-3 2.9 0 5.1 2.6 4.1 5.9-1.5 4.7-9.1 9.3-9.1 9.3z"/>',
-  id: '<rect x="2.5" y="5" width="19" height="14" rx="2"/><circle cx="8.5" cy="11" r="2.3"/><path d="M5 16c.6-1.6 2-2.4 3.5-2.4S11.4 14.4 12 16M14.5 10h4.5M14.5 13.5h3"/>',
-  pen: '<path d="M4 20l1-4.5L16 4.5l3.5 3.5-11 11z"/><path d="M13.5 7l3.5 3.5"/>',
-  chat: '<path d="M3.5 4.5h17v11.5h-11l-6 4.5z"/>',
-  hand: '<path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V10M10 9.5v-5a1.5 1.5 0 0 1 3 0V10M13 9.5V6a1.5 1.5 0 0 1 3 0v6.5M16 9.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-.6a6 6 0 0 1-4.6-2.2L3.6 14.9a1.6 1.6 0 0 1 2.4-2.1L7 14"/>',
-  flag: '<path d="M5 21.5V3.5M5 4h12l-2.5 4L17 12H5"/>',
   chart: '<path d="M3.5 20.5h17M6.5 17v-5M11 17V8M15.5 17v-7M20 17V5"/>',
-  store: '<path d="M3.5 9.5L5 4h14l1.5 5.5M3.5 9.5h17M3.5 9.5c0 1.7 1.3 2.8 2.9 2.8S9.2 11.2 9.2 9.5c0 1.7 1.3 2.8 2.8 2.8s2.8-1.1 2.8-2.8c0 1.7 1.3 2.8 2.9 2.8s2.8-1.1 2.8-2.8M5 12.3V20.5h14v-8.2M10 20.5v-5h4v5"/>',
-  pot: '<path d="M4 10.5h16v5.5a4.5 4.5 0 0 1-4.5 4.5h-7A4.5 4.5 0 0 1 4 16zM2 10.5h2M20 10.5h2M9 7.5c-.6-.9.6-1.7 0-2.7M12 7.5c-.6-.9.6-1.7 0-2.7M15 7.5c-.6-.9.6-1.7 0-2.7"/>',
-  gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/><circle cx="12" cy="12" r="6.6"/>',
-  coin: '<circle cx="12" cy="12" r="9"/><path d="M14.6 9.3c-.5-.8-1.5-1.3-2.6-1.3-1.5 0-2.6.8-2.6 2s1.1 1.7 2.6 2 2.8.9 2.8 2.1-1.2 2-2.8 2c-1.2 0-2.2-.5-2.7-1.3M12 6.3v11.4"/>',
+  tool: '<path d="M14.5 6.5a4 4 0 0 0-5.2 5.2L3.5 17.5l3 3 5.8-5.8a4 4 0 0 0 5.2-5.2l-2.6 2.6-2.6-.6-.6-2.6z"/>',
+  route: '<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.3 2"/>',
   music: '<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
   plate: '<circle cx="12.5" cy="13" r="7.5"/><circle cx="12.5" cy="13" r="3.8"/><path d="M2 4.5v5.5M2 7.2h1.6M22.2 4.5v9"/>',
-  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',
-  moon: '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',
+  tag: '<path d="M3 12.2V3h9.2l8.8 8.8-9.2 9.2z"/><circle cx="7.6" cy="7.6" r="1.6"/>',
+  card: '<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 9.5h19M6 15h4"/>',
+  star: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8L3.5 9.7l5.9-.8z"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
   team: '<circle cx="9" cy="7.8" r="3.1"/><circle cx="17.2" cy="9" r="2.5"/><path d="M2.8 20c0-3.6 2.7-6.2 6.2-6.2s6.2 2.6 6.2 6.2M15.4 14.4c3.1 0 5.8 2.2 5.8 5.6"/>',
+  pot: '<path d="M4 10.5h16v5.5a4.5 4.5 0 0 1-4.5 4.5h-7A4.5 4.5 0 0 1 4 16zM2 10.5h2M20 10.5h2M9 7.5c-.6-.9.6-1.7 0-2.7M12 7.5c-.6-.9.6-1.7 0-2.7M15 7.5c-.6-.9.6-1.7 0-2.7"/>',
+  store: '<path d="M3.5 9.5L5 4h14l1.5 5.5M3.5 9.5h17M3.5 9.5c0 1.7 1.3 2.8 2.9 2.8S9.2 11.2 9.2 9.5c0 1.7 1.3 2.8 2.8 2.8s2.8-1.1 2.8-2.8c0 1.7 1.3 2.8 2.9 2.8s2.8-1.1 2.8-2.8M5 12.3V20.5h14v-8.2M10 20.5v-5h4v5"/>',
+  gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/><circle cx="12" cy="12" r="6.6"/>',
+  coin: '<circle cx="12" cy="12" r="9"/><path d="M14.6 9.3c-.5-.8-1.5-1.3-2.6-1.3-1.5 0-2.6.8-2.6 2s1.1 1.7 2.6 2 2.8.9 2.8 2.1-1.2 2-2.8 2c-1.2 0-2.2-.5-2.7-1.3M12 6.3v11.4"/>',
+  chat: '<path d="M3.5 4.5h17v11.5h-11l-6 4.5z"/>',
+  pin: '<path d="M12 21.5s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11z"/><circle cx="12" cy="10.5" r="2.4"/>',
+  phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+  lock: '<rect x="5" y="10.5" width="14" height="10.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
+  loop: '<path d="M4 12a8 8 0 0 1 13.8-5.5M20 12a8 8 0 0 1-13.8 5.5"/><path d="M18.3 2.8v4.1h-4.1M5.7 21.2v-4.1h4.1"/>',
+  poster: '<rect x="6" y="2.5" width="12" height="16" rx="1"/><path d="M9 7h6M9 10h6M9 13h3M12 18.5V21.5"/>',
+  mail: '<rect x="2.5" y="5" width="19" height="14" rx="1.5"/><path d="M3.2 6l8.8 7.2L20.8 6"/>',
+  camera: '<path d="M3.5 8h3.4l2-2.7h6.2l2 2.7h3.4v11.5h-17z"/><circle cx="12" cy="13.3" r="3.6"/>',
+  spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>',
+  hand: '<path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V10M10 9.5v-5a1.5 1.5 0 0 1 3 0V10M13 9.5V6a1.5 1.5 0 0 1 3 0v6.5M16 9.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-.6a6 6 0 0 1-4.6-2.2L3.6 14.9a1.6 1.6 0 0 1 2.4-2.1L7 14"/>',
+  cal: '<rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
 };
-const ic = (k, c = '') => `<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${I[k] || ''}</svg>`;
-const SIN = '<span class="jt-iva">Cifras sin IVA</span>';
-const SUP = t => `<span class="jt-sup">${t}</span>`;
-const CH = { a: 'Dónde estamos', b: 'Lo que escuchamos', c: 'El plan', d: 'Si se paga', e: 'Qué cambiar', f: 'Cómo se mide', g: 'Decisión' };
+const ic = k => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${I[k] || ''}</svg>`;
+const BUB = (who, t) => `<aside class="jx-bub" data-later="1"><b>${ic('spark')}Por ejemplo, ${who}</b><span>${t}</span></aside>`;
+const SIN = t => `<span class="jx-pill">${t || 'Cifras sin IVA'}</span>`;
+const popBub = p => { const b = $('.jx-bub', p); if (!b) return; if (REDUCE) { b.style.opacity = 1; return; } gsap.fromTo(b, { opacity: 0, y: 14, scale: .96 }, { opacity: 1, y: 0, scale: 1, duration: .8, delay: 1.6, ease: 'back.out(1.6)' }); };
+const counter = (el, to, o = {}) => { if (!el) return; const d = o.d || 0; if (REDUCE) { el.textContent = (o.pre || '') + fmt(to, d) + (o.post || ''); return; } const v = { x: 0 }; gsap.to(v, { x: to, duration: o.dur || 1.6, delay: o.delay || .3, ease: 'power3.out', onUpdate: () => el.textContent = (o.pre || '') + fmt(v.x, d) + (o.post || '') }); };
+const enterStd = (p, extra) => ({ el: p, enter(k) { reveal(p, .1); popBub(p); extra && extra(k); } });
+const CH = { a: 'Para qué', b: 'De dónde partimos', c: 'Lo que escuchamos', d: 'De vernos a sentarse', e: 'El plan', f: 'Si se paga', g: 'Qué cambiar', h: 'Cómo medir' };
 
-/* ============ 1. portada ============ */
+/* ============ 1. Portada ============ */
 const j1 = {
   ch: CH.a, mode: '2d', title: 'Plan a la vista 2027: del diagnóstico a la mesa',
-  steps: [{ note: 'Treinta minutos. Venimos del diagnóstico; hoy vemos qué escuchamos de los clientes y de la competencia, cómo quedó el presupuesto, cuánta gente trae, cuándo se paga y qué le toca a cada área.' }],
+  steps: [{ note: 'Treinta minutos. Venimos del diagnóstico; hoy vemos cómo el plan de medios nos acerca a los 3,000 comensales al mes.' }],
   build() {
     const p = tpl(page('jt jt-port'), `<div class="jt-pt">
         <img class="rv jt-logo" src="../img/logo_azul.webp" alt="Asadito de Mar">
         <h1 class="rv">Del diagnóstico a la mesa</h1>
-        <p class="rv lede">Plan a la vista 2027. San Jerónimo y Satélite, del 1 de febrero al 30 de abril.</p>
+        <p class="rv lede">Plan a la vista 2027. San Jerónimo y Satélite.</p>
         <p class="rv jt-k">Grupo Zeru, Marketing. Junta del 22 de diciembre de 2026.</p>
-        <ol class="jt-agenda">${['Dónde estamos', 'Lo que escuchamos', 'El plan', 'Cuándo se paga', 'Qué cambiar', 'Cómo se mide'].map((t, i) => `<li class="rv"><span>${i + 1}</span>${t}</li>`).join('')}</ol>
       </div>
       <div class="jt-pv"><div class="ph"><img src="../img/mesa_completa.webp" alt=""></div></div>`);
     return { el: p, enter() {
@@ -102,289 +113,389 @@ const j1 = {
   },
 };
 
-/* ============ 2. recap en una lámina ============ */
-const DIAS = { sj: [30, 43, 51, 53, 75, 100, 106], sa: [28, 35, 39, 46, 70, 126, 128] }; // 8_Historia, abril a octubre
+/* ============ 2. Para qué esta junta ============ */
 const j2 = {
-  ch: CH.a, mode: '2d', title: 'Lo que vimos la última vez', data: ['8_Historia', 'A52:F64'],
-  src: 'Excel v16, 8_Historia: personas por día de abril a octubre de 2026 (punto de venta) y regreso de clientes nuevos (SevenRooms). Encuesta en mesa: 167 respuestas al 31-oct.',
-  steps: [{ note: 'Una lámina para recordar. La meta es 99 personas por día en cada sucursal. El fin de semana ya llega; de lunes a jueves no. Y de cada 100 clientes nuevos regresan 5 en San Jerónimo y 7 en Satélite. La mitad nos conoce al pasar por enfrente.' }],
+  ch: CH.a, mode: '2d', title: 'Para qué es esta junta',
+  steps: [{ note: 'Tres cosas. Primero, que el plan de medios es la forma en que Marketing ayuda a llegar, con el tiempo, a 3,000 comensales al mes. Segundo, cómo alguien que nos ve termina sentado en la mesa. Tercero, con qué herramientas vamos a medir cada parte para decidir dónde ajustar.' }],
+  build() {
+    const card = (n, k, t, d) => `<div class="jx-goal rv"><span class="n">${n}</span><span class="ico">${ic(k)}</span><b>${t}</b><p>${d}</p></div>`;
+    const p = tpl(page('jt jx-goals'), `<h1 class="rv">Para qué es esta junta</h1>
+      <div class="jx-goals-g">
+        ${card(1, 'route', 'El plan de medios nos acerca a 3,000', 'Es cómo Marketing ayuda a llegar, con el tiempo, a 3,000 comensales al mes en cada sucursal.')}
+        <i class="jx-arrow rv"></i>
+        ${card(2, 'door', 'De que nos vean a que se sienten', 'El funnel explica cómo alguien que nos ve termina siendo comensal, y vuelve.')}
+        <i class="jx-arrow rv"></i>
+        ${card(3, 'chart', 'Medir cada parte y ajustar', 'Qué herramienta cuenta cada paso, para decidir con datos dónde mover algo.')}
+      </div>
+      <div class="jx-meta rv"><span>Hoy</span><b data-c1>0</b><em>comensales al mes en promedio por sucursal</em><span class="to">Meta</span><b class="g">3,000</b></div>
+      ${BUB('todos', 'al final cada área verá qué propuestas le tocan; ninguna llega de sorpresa: las vamos sembrando lámina por lámina.')}`);
+    return enterStd(p, () => counter($('[data-c1]', p), 1950, { delay: .8 }));
+  },
+};
+
+/* ============ 3. De dónde partimos ============ */
+const DIAS = { sj: [30, 43, 51, 53, 75, 100, 106], sa: [28, 35, 39, 46, 70, 126, 128] };
+const j3 = {
+  ch: CH.b, mode: '2d', title: 'Entonces, ¿de dónde partimos?', data: ['8_Historia', 'A52:F64'],
+  src: 'Diagnóstico de demanda presentado el 2 de diciembre: 14,760 cuentas de ElCheff, 12,221 reservas de OpenTable, registros de SevenRooms y 167 encuestas en mesa. Personas por día de abril a octubre de 2026 (Excel v16, 8_Historia). Meta al día = (3,000 − comensales de hoy) ÷ 30.',
+  steps: [
+    { note: 'Así encontramos el problema: cruzamos casi 15 mil cuentas, 12 mil reservas y 167 encuestas.' },
+    { note: 'El problema: el fin de semana ya llegamos a 99 personas al día; de lunes a jueves no. Y de cada 100 clientes nuevos, solo vuelven 5 en San Jerónimo y 7 en Satélite.' },
+    { note: 'Por eso nuestros clientes clave son Miguel, que come cerca de su oficina entre semana, y Enrique, que sale en familia el fin de semana. Miguel es el hueco; Enrique ya llega.' },
+    { note: 'Esto nos indica cuántas personas faltan: 37 más al día en San Jerónimo y 33 en Satélite. Lo propuesto por el equipo de Marketing fue sumar 225 por semana. Lo que no teníamos era la voz de los clientes: por eso hicimos dos estudios.' },
+  ],
   build() {
     const bar = (v, c) => `<i style="--h:${v / 130 * 100}%;--c:${c}"><em>${v}</em></i>`;
-    const p = tpl(page('jt jt-recap'), `<h1 class="rv">Lo que vimos la última vez</h1>
-      <div class="jt-rc">
-        <div class="jt-rc-w rv"><div class="jt-days">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((d, i) => `<div><div class="b">${bar(DIAS.sj[i], C.az)}${bar(DIAS.sa[i], C.cb)}</div><span>${d}</span></div>`).join('')}<u style="bottom:${99 / 130 * 100}%"><b>meta 99</b></u></div>
-          <p><b>Entre semana no llegamos.</b> De lunes a jueves faltan de 45 a 71 personas por día.</p></div>
-        <div class="jt-rc-s">
-          <div class="rv"><b class="big2">5 <small>y</small> 7</b><p>de cada 100 clientes nuevos regresan</p></div>
-          <div class="rv"><b class="big2">33</b><p>personas por día le faltan a cada sucursal para la meta</p></div>
-          <div class="rv"><b class="big2">53%</b><p>nos conoció al pasar por enfrente</p></div>
-        </div>
+    const p = tpl(page('jt jx-recap'), `<h1 class="rv">Entonces, ¿de dónde partimos?</h1>
+      <div class="jx-rc">
+        <section class="pn p0"><span class="k">Cómo lo encontramos</span>
+          <div class="src">${[['14,760', 'cuentas de ElCheff'], ['12,221', 'reservas de OpenTable'], ['167', 'encuestas en mesa'], ['3', 'meses de SevenRooms']].map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('')}</div></section>
+        <section class="pn p1"><span class="k">El problema</span>
+          <div class="jt-days">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((d, i) => `<div><div class="b">${bar(DIAS.sj[i], C.az)}${bar(DIAS.sa[i], C.cb)}</div><span>${d}</span></div>`).join('')}<u style="bottom:${99 / 130 * 100}%"><b>99 al día</b></u></div>
+          <p class="mini">De lunes a jueves no llegamos. <b>De cada 100 nuevos, vuelven 5 y 7.</b></p></section>
+        <section class="pn p2"><span class="k">A quién buscamos</span>
+          <div class="bp"><figure><img src="../img/miguel.webp" alt=""><figcaption><b>Miguel, 36</b><span>Come cerca de su oficina entre semana. Es el hueco.</span></figcaption></figure>
+          <figure><img src="../img/enrique.webp" alt=""><figcaption><b>Enrique, 48</b><span>Sale en familia el fin de semana. Ya llega.</span></figcaption></figure></div></section>
+        <section class="pn p3"><span class="k">Cuántos faltan</span>
+          <div class="gap"><div class="sj"><b>+37</b><span>al día en San Jerónimo</span></div><div class="sa"><b>+33</b><span>al día en Satélite</span></div></div>
+          <p class="mini">Lo propuesto: <b>+225 personas por semana</b> en cada sucursal.</p></section>
       </div>
-      <p class="rv jt-legend"><span class="sj">San Jerónimo</span><span class="sa">Satélite</span></p>`);
-    return { el: p, enter() { reveal(p, .1); if (!REDUCE) gsap.fromTo($$('.jt-days i', p), { scaleY: 0 }, { scaleY: 1, transformOrigin: 'bottom', duration: 1.1, delay: .5, stagger: .04, ease: 'expo.out' }); } };
-  },
-};
-
-/* ============ 3 y 4. resultados cualitativos: espacios listos para los hallazgos ============ */
-const slot = (what, how) => `<div class="jt-slot rv"><span class="jt-slot-k">Aquí irá</span><b>${what}</b><p>${how}</p></div>`;
-const j3 = {
-  ch: CH.b, mode: '2d', title: 'Lo que dijeron los clientes',
-  src: 'Focus group del 16 y 17 de diciembre por videollamada: grupo Miguel (oficina entre semana), grupo Enrique (familia en fin de semana) y clientes fidelizados (dos o más visitas). Grupos chicos: se cuenta «cuántos de cuántos», no porcentajes.',
-  steps: [{ note: 'Lo que dijeron los tres grupos, en sus palabras. Ojo: son grupos chicos; leemos señales, no estadística, y nada se decide solo con esto. Se cruza con las visitas a la competencia y con la supervisión.' }],
-  build() {
-    const g = (n, who, c) => `<div class="jt-fg rv" style="--c:${c}"><div class="hd"><b>${n}</b><small>${who}</small></div>
-      <div class="q ghost">«Cita corta, con sus palabras»</div><div class="q ghost">«Otra cita que se repite»</div>
-      <div class="cnt ghost"><span>4 de 6</span> lo dijeron</div></div>`;
-    const p = tpl(page('jt jt-fgp'), `<h1 class="rv">Lo que dijeron los clientes</h1>
-      <div class="jt-fgg">${g('Miguel', 'Come cerca de la oficina entre semana', C.az)}${g('Enrique', 'Sale en familia el fin de semana', C.cb)}${g('Fidelizados', 'Ya vinieron dos o más veces', '#4E8F5A')}</div>
-      ${slot('Tres o cuatro hallazgos por grupo', 'Cada uno con una cita corta y cuántas personas lo dijeron («4 de 6»). Abajo, qué confirma o contradice: opción entre semana y regreso por experiencia.')}
-      <div class="jt-sig rv"><span class="tag">Primeras señales</span><span>${ic('music')}Música más baja</span><span>${ic('clock')}Sobremesa más larga</span><small>Seis participantes: es una señal, no una decisión.</small></div>`);
-    return { el: p, enter() { reveal(p, .1); } };
-  },
-};
-const PLACES = [['El Camarón Guasaveño', 'SJ, comida'], ['Chili\u2019s', 'SJ, comida'], ['Los Arcos', 'SJ, afterwork'], ['Fisher\u2019s House', 'Altavista, afterwork'], ['El Corazón del Mar', 'Nápoles'], ['Barrita de Mar', 'Satélite, fin de semana']];
-const j4 = {
-  ch: CH.b, mode: '2d', title: 'Lo que vimos en la competencia',
-  src: 'Visitas de observación del 15 al 20 de diciembre: seis lugares, cuestionario de 56 preguntas en 7 bloques. Precios de Asadito con IVA, carta de noviembre de 2026.',
-  steps: [{ note: 'Seis visitas a la competencia. Asadito contra cada lugar en tiempo, porción, precio, servicio y ambiente. Al final, qué conviene copiar y qué evitar.' }],
-  build() {
-    const cols = ['Tiempo a la mesa', 'Porción', 'Precio', 'Servicio', 'Ambiente'];
-    const p = tpl(page('jt jt-ms'), `<h1 class="rv">Lo que vimos en la competencia</h1>
-      <div class="jt-mt rv"><div class="r h"><span></span>${cols.map(c => `<span>${c}</span>`).join('')}</div>
-        <div class="r me"><span><b>Asadito</b><small>la referencia</small></span>${cols.map(() => '<i class="dot ghost"></i>').join('')}</div>
-        ${PLACES.map(([n, w]) => `<div class="r"><span><b>${n}</b><small>${w}</small></span>${cols.map(() => '<i class="dot ghost"></i>').join('')}</div>`).join('')}</div>
-      ${slot('Mejor, igual o peor que Asadito en cada tema', 'Un punto por tema, con el dato del cuestionario (minutos, gramos, pesos). Abajo, dos columnas: qué copiar y qué evitar.')}`);
-    return { el: p, enter() { reveal(p, .1); } };
-  },
-};
-
-/* ============ 5. presupuesto reajustado ============ */
-const j5 = {
-  ch: CH.c, mode: '2d', title: 'El presupuesto reajustado', data: ['Matriz_Acciones'],
-  src: 'Presupuesto «Plan a la vista» reajustado: $400,000 con IVA, del 1 de febrero al 30 de abril de 2027. Comensales adicionales en escenario base y rango de planeación del equipo de Marketing. Sin IVA = con IVA ÷ 1.16. La reserva se decide en el día 45.',
-  steps: [{ note: 'Así quedan los 400 mil pesos. El espectacular sale y su dinero pasa a pósters y a oficinas. Cada medio está ahí por algo que ya vimos en el diagnóstico. Toquen cualquier barra para ver cuánta gente trae y cuánto cuesta cada persona. La reserva de 30 mil no se gasta hasta el día 45, y solo en lo que funcione.' }],
-  build() {
-    let iva = 0, sel = 1;
-    const max = Math.max(...B.map(b => b.v));
-    const p = tpl(page('jt jt-bud'), `<div class="jt-hd"><h1 class="rv">El presupuesto reajustado</h1>
-        <div class="jt-chips rv" role="group" aria-label="IVA"><button class="on" data-v="0">Sin IVA</button><button data-v="1">Con IVA</button></div></div>
-      <div class="jt-bud-g">
-        <div class="jt-bars">${B.map((b, i) => `<button class="jt-bar rv ${b.k === 'res' ? 'res' : ''}" data-i="${i}"><span class="n">${ic(b.ic)}${b.n}</span><span class="t"><i style="--w:${b.v / max * 100}%"></i></span><b data-v></b></button>`).join('')}
-          <div class="jt-tot rv"><span>Total</span><b data-tot></b><small>${fmt(PERS)} comensales extra en el escenario base, sin contar la reserva</small></div></div>
-        <aside class="jt-det rv" aria-live="polite"></aside>
-      </div>`);
-    const det = $('.jt-det', p);
-    const draw = () => {
-      const f = iva ? 1 : 1 / IVA;
-      $$('.jt-bar', p).forEach(e => { const b = B[+e.dataset.i]; $('[data-v]', e).textContent = money(b.v * f); e.classList.toggle('on', +e.dataset.i === sel); });
-      $('[data-tot]', p).textContent = money(TOTAL * f);
-      $$('.jt-chips button', p).forEach(b => b.classList.toggle('on', +b.dataset.v === iva));
-      const b = B[sel], cpp = b.p ? b.v * f / b.p : 0, sucs = { sj: 'San Jerónimo (Ruta Godín)', dos: 'Las dos sucursales' }[b.suc] || 'San Jerónimo';
-      det.innerHTML = `<div class="ico">${ic(b.ic)}</div><b class="nm">${b.n}</b><small>${b.d}. ${sucs}.</small>
-        ${b.p ? `<div class="kp"><div><em>${fmt(b.p)}</em><span>comensales extra<br>rango ${b.lo} a ${b.hi}</span></div><div><em>${money(cpp)}</em><span>cuesta cada comensal<br>${iva ? 'con IVA' : 'sin IVA'}</span></div></div>
-          <div class="cmp ${cpp <= CT.dos ? 'ok' : ''}"><span>Cada persona deja ${money(CT.dos)} sin IVA</span><i style="--w:${Math.min(100, CT.dos / Math.max(cpp, CT.dos) * 100)}%"></i><i class="c" style="--w:${Math.min(100, cpp / Math.max(cpp, CT.dos) * 100)}%"></i><small>${cpp <= CT.dos ? 'Se paga desde la primera visita' : 'Se paga cuando vuelven'}</small></div>`
-        : b.k === 'res' ? `<div class="kp"><div><em>+${b.lo} a ${b.hi}</em><span>comensales si se libera</span></div></div><p class="why">Se libera en el día 45 para el medio que mejor funcione.</p>` : '<p class="why">No trae comensales por sí solo: sostiene a los demás medios.</p>'}
-        ${b.ev ? `<p class="why"><span class="tag">Por qué está</span>${b.ev}</p>` : ''}`;
-      if (!REDUCE) show($$('.jt-det > *', p), { y: 8, dur: .6, stagger: .04 });
+      <div class="jx-next" data-later="1">${ic('chat')}<span>Nos faltaban datos cualitativos para fijar el rumbo. Por eso, dos estudios.</span></div>
+      ${BUB('el piso', 'Miguel tiene una hora para comer: lo que lo trae es rapidez y un precio claro.')}`);
+    const set = k => {
+      $$('.pn', p).forEach((e, i) => { e.classList.toggle('on', i <= k); e.classList.toggle('cur', i === k); });
+      if (k === 1 && !REDUCE) gsap.fromTo($$('.jt-days i', p), { scaleY: 0 }, { scaleY: 1, transformOrigin: 'bottom', duration: 1.1, stagger: .04, ease: 'expo.out' });
+      const nx = $('.jx-next', p); if (k >= 3 && !nx.classList.contains('on')) { nx.classList.add('on'); show(nx, { delay: .6 }); } else if (k < 3) nx.classList.remove('on');
     };
-    $$('.jt-bar', p).forEach(e => e.onclick = () => { sel = +e.dataset.i; draw(); });
-    $$('.jt-chips button', p).forEach(b => b.onclick = () => { iva = +b.dataset.v; draw(); });
-    return { el: p, enter() { iva = 0; sel = 1; draw(); reveal(p, .1); if (!REDUCE) gsap.fromTo($$('.jt-bar .t i', p), { scaleX: 0 }, { scaleX: 1, transformOrigin: 'left', duration: 1.2, delay: .5, stagger: .06, ease: 'expo.out' }); } };
+    return { el: p, enter(k) { reveal(p, .1); popBub(p); set(k); }, step(k) { set(k); } };
   },
 };
 
-/* ============ 6. funnel rediseñado ============ */
-/* tasas de planeación del equipo de Marketing: de cada X personas que ven o reciben la acción, 1 se sienta */
-const RATE = [['Pósters', 'Acciones de calle', 1000, 120], ['Meta y remarketing', 'Meta', 1450, 130], ['Promociones piloto', 'Promociones', 41, 205], ['CRM y segunda visita', 'Lealtad', 14, 100]];
-const FUN = [
-  ['eye', 'Visibilidad', 'Nos ven', 'Alcance de pósters, Meta y búsquedas en Google'],
-  ['search', 'Interés', 'Les da curiosidad', 'Clics, escaneos de QR, rutas y llamadas desde Maps'],
-  ['id', 'Leads', 'Dejan su dato', 'Registro en la landing, código descargado o mensaje por WhatsApp'],
-  ['door', 'Conversión', 'Se sientan', 'Código capturado en caja y origen anotado en SevenRooms'],
-  ['heart', 'Fidelización', 'Vuelven', 'Sellos en Luyoa y segunda visita en SevenRooms'],
+/* ============ 4. Mystery shopper: lado a lado ============ */
+const MS = [
+  { n: 'Chili\u2019s', w: 'SJ, comida', pp: '$264 a $324', cc: '«3 para mí» $199', pl: 'Menos de 10 min', vol: 'No', mus: 'Se platica' },
+  { n: 'El Camarón Guasaveño', w: 'SJ, comida', pp: '$349 a $369', cc: 'No tiene', pl: '10 a 30 min', vol: 'No', mus: 'Se platica' },
+  { n: 'El Corazón de Mar', w: 'Manacar, comida', pp: '$339', cc: 'No tiene', pl: 'Menos de 10 min', vol: 'No', mus: 'Se platica' },
+  { n: 'Los Arcos', w: 'SJ, afterwork', pp: '$379', cc: 'No tiene', pl: 'Menos de 10 min', vol: 'Sí, de palabra', mus: 'Se platica' },
+  { n: 'Fisher\u2019s House', w: 'Altavista, afterwork', pp: '$390', cc: 'Paquetes para grupos', pl: '20 a 30 min', vol: 'No', mus: 'No se puede' },
+  { n: 'Barrita de Mar', w: 'Satélite, fin de semana', pp: '$463', cc: 'No tiene', pl: '10 a 20 min', vol: 'No', mus: 'Se platica' },
+];
+const j4 = {
+  ch: CH.c, mode: '2d', title: 'Mystery shopper: seis lugares, lado a lado con Asadito',
+  src: 'Cuestionario de las visitas del 15 al 19 de diciembre de 2026 (Google Forms) y fotos en Drive. Asadito: ticket por persona de abril a octubre con IVA ($590 y $543 sin IVA, Excel v16), menú ejecutivo de $290 en San Jerónimo y $245 en Satélite, estancia de mesas de dos de lunes a jueves (SevenRooms) y voz del cliente.',
+  steps: [{ note: 'El mystery shopper es ir como cliente a la competencia y anotar lo mismo en todos lados: tiempos, porción, precio, servicio y ambiente. Sirve para ver dónde estamos parados con hechos, no con opiniones. Aquí están lado a lado con Asadito.' }],
+  build() {
+    const cols = [['pp', 'Por persona'], ['cc', 'Comida completa'], ['pl', 'Primer plato'], ['vol', '¿Invitaron a volver?'], ['mus', '¿Se puede platicar?']];
+    const p = tpl(page('jt jx-ms'), `<div class="jt-hd"><h1 class="rv">Mystery shopper: seis lugares, lado a lado con Asadito</h1>
+        <nav class="jx-links rv"><a href="${LINK.form}" target="_blank" rel="noopener">${ic('link')}Respuestas</a><a href="${LINK.fotos}" target="_blank" rel="noopener">${ic('camera')}Fotos</a></nav></div>
+      <p class="jx-why rv">${ic('search')}Ir como cliente y anotar lo mismo en todos lados: así vemos dónde estamos parados, con hechos.</p>
+      <div class="jx-mt">
+        <div class="r h"><span></span>${cols.map(c => `<span>${c[1]}</span>`).join('')}</div>
+        <div class="r me"><span><img src="../img/logo_azul.webp" alt="Asadito de Mar"></span><span><b>$684</b> SJ<br><b>$630</b> Sat</span><span>Ejecutivo<br><b>$290</b> y <b>$245</b></span><span>Mesa de dos:<br><b>107 y 85 min</b></span><span><b>Tarjeta</b> de sellos</span><span>Sí</span></div>
+        ${MS.map(m => `<div class="r"><span><b>${m.n}</b><small>${m.w}</small></span>${cols.map(c => `<span class="${m[c[0]] === 'No' || m[c[0]] === 'No tiene' || m[c[0]] === 'No se puede' ? 'no' : ''}">${m[c[0]]}</span>`).join('')}</div>`).join('')}
+      </div>
+      <p class="jx-foot rv">Precios con IVA. Asadito: ticket promedio por persona de abril a octubre; la competencia: lo que pagamos en la visita.</p>
+      ${BUB('el piso', 'en 9 de 10 visitas nadie nos invitó a volver. Asadito tiene tarjeta: ofrecerla siempre ya es diferencia.')}`);
+    return enterStd(p, () => { if (REDUCE) return; gsap.fromTo($$('.jx-mt .r', p), { opacity: 0, x: -18 }, { opacity: 1, x: 0, duration: .8, delay: .4, stagger: .08, ease: 'expo.out' }); });
+  },
+};
+
+/* ============ 5. Mystery shopper: lo que significa para Asadito ============ */
+const MSI = [
+  ['tag', 'Un precio claro abre la puerta', 'Chili\u2019s vende comida completa a $199 con promos en la mesa. El ejecutivo de Asadito, de $290 y cuatro tiempos, no se ve desde afuera.', '«El menú antoja mucho a alguien con presupuesto»'],
+  ['clock', 'El oficinista come en una hora', 'Chili\u2019s, Los Arcos y El Corazón de Mar sirven el primer plato en menos de 10 minutos. En Asadito una mesa de dos se queda 107 minutos.', '«Contempla los tiempos de oficinistas»'],
+  ['plate', 'La porción se juzga con los ojos', '6 de 10 visitas calificaron la porción como generosa. En Google, las quejas de Asadito hablan de porción chica para el precio.', '«Porciones 100%, siento que estoy en Sinaloa»'],
+  ['heart', 'Nadie invita a volver', '9 de 10 visitas sin invitación a volver y 10 de 10 sin pedir reseña. Asadito ya tiene tarjeta de sellos.', '«Invita a formar parte de un plan de lealtad. Los Arcos no lo hace»'],
+  ['music', 'Poder platicar es ventaja', 'En 9 de 10 se platicaba bien; en Fisher\u2019s no se podía. Asadito tiene un volumen agradable.', '«No puedes ni hablar»'],
+  ['star', 'La calidad ya es nuestra', 'Al comparar, el equipo dijo que Asadito gana en calidad de alimentos, limpieza y servicio.', '«Los alimentos son mucho mejores, en calidad y sabor»'],
+];
+const j5 = {
+  ch: CH.c, mode: '2d', title: 'Esto nos dice para Asadito',
+  src: 'Cuestionario de las visitas: porción, primer plato, invitación a volver, reseña, música, «lo que hacen mejor que Asadito» y «lo que Asadito hace mejor». Voz del cliente: opiniones bajas de Google con temas de porción, sabor y servicio. Estancia de mesas: SevenRooms, lunes a jueves.',
+  steps: [{ note: 'No importa cuánto calificamos a cada lugar; importa qué nos dice para Asadito. El precio claro abre la puerta, el oficinista come en una hora, la porción se juzga con los ojos, nadie invita a volver, poder platicar es ventaja y la calidad ya es nuestra.' }],
+  build() {
+    const p = tpl(page('jt jx-msi'), `<h1 class="rv">Esto nos dice para Asadito</h1>
+      <div class="jx-ig">${MSI.map(([k, t, d, q]) => `<article class="rv"><span class="ico">${ic(k)}</span><b>${t}</b><p>${d}</p><q>${q}</q></article>`).join('')}</div>
+      ${BUB('Cocina', 'servir la porción con acompañamientos que la hagan ver completa, como lo hacen Los Arcos y El Camarón Guasaveño.')}`);
+    return enterStd(p);
+  },
+};
+
+/* ============ 6. Focus group ============ */
+const FG = [
+  ['Lo cerca y el tiempo deciden entre semana', 'En una comida de trabajo pesan la cercanía y regresar a tiempo.', [['«es muy importante que esté cerca»', 'Manu'], ['«intentamos ajustarnos a nuestras 2 horas de comida»', 'Equipo de Totalplay']]],
+  ['El ejecutivo es la puerta de entrada', 'Rinde, y deja comer a quien no es fan de los mariscos.', [['«pagas poco y comes bien»', 'Roberto'], ['«me permite a mí comer, como que no soy tan fan del marisco»', 'Nayeli']]],
+  ['Limpieza y ambiente hacen quedarse', 'Baños, salón y entrada limpios; música para platicar.', [['«eso hace que me quiera quedar más tiempo»', 'Vero'], ['«sí se siente como si estuvieras en la playa»', 'Roberto']]],
+  ['Google da el último empujón', 'Antes de ir, revisan fotos y calificación en Google Maps.', [['«4 cachitos, para que ya ese sea mi último empujón»', 'Manu'], ['«veo fotos en Google Maps específicamente»', 'Paco']]],
+  ['La tarjeta hace volver', 'Los que ya vienen la tienen; los que no conocían Asadito la quieren.', [['«ya nos hemos ganado varias veces nuestras tarjetitas porque sí vamos mucho»', 'Ángel'], ['«Yo quiero esa tarjetita»', 'Vero']]],
 ];
 const j6 = {
-  ch: CH.c, mode: '2d', title: 'De que nos vean a que se sienten',
-  src: 'Tasas de conversión por canal: estimaciones de planeación del equipo de Marketing. Comensales por medio: presupuesto reajustado, escenario base. Regreso: cohortes de clientes nuevos de enero a abril de 2026 en OpenTable (Excel v16, Regreso_Mes_a_Mes).',
-  steps: [
-    { note: 'Cinco pasos: nos ven, les da curiosidad, dejan su dato, se sientan y vuelven. En cada paso hay algo que contar y una herramienta que lo cuenta.' },
-    { note: 'Y cuánto hay que mover arriba para que llegue alguien abajo. Para 120 comensales de pósters, 120 mil personas tienen que verlos. Para 130 de Meta, unas 190 mil. Con promociones basta con 41 por cada comensal, y con lealtad, 14. Por eso lo que está cerca de la mesa rinde más.' },
-  ],
+  ch: CH.c, mode: '2d', title: 'Focus group: lo que dijeron los clientes',
+  src: 'Focus group «Cómo elegimos dónde comer», 17 de diciembre de 2026, por videollamada. Citas textuales del análisis de la sesión.',
+  steps: [{ note: 'El focus group es escuchar cómo deciden los clientes, en sus palabras. Sirve para entender el porqué detrás de los números. Cinco hallazgos: lo cerca y el tiempo deciden entre semana; el ejecutivo es la puerta; limpieza y ambiente hacen quedarse; Google da el último empujón; y la tarjeta hace volver.' }],
   build() {
-    const p = tpl(page('jt jt-fun'), `<h1 class="rv">De que nos vean a que se sienten</h1>
-      <div class="jt-fn">${FUN.map(([k, t, q, m], i) => `<div class="st rv" style="--i:${i}"><div class="w"><span class="ico">${ic(k)}</span><b>${t}</b><em>${q}</em></div><small>${m}</small></div>`).join('')}</div>
-      <div class="jt-rate" data-later="1"><p class="tag">De cada 50 personas que ven la acción, cuántas se sientan</p>${RATE.map(([n, c, r, pp]) => `<div class="rt"><b>${n}</b><div class="dots" data-r="${r}"></div><span><em>1</em> de cada <em>${fmt(r)}</em></span><small>${fmt(pp)} comensales piden que la vean ${fmt(pp * r)} personas</small></div>`).join('')}</div>`);
-    // 50 puntos = 50 personas que ven la acción; en azul, las que se sientan. Si es menos de 1 en 50, ninguno se pinta.
-    const dots = () => $$('.dots', p).forEach(d => { const r = +d.dataset.r, n = 50, on = Math.round(n / r); d.innerHTML = Array.from({ length: n }, (_, i) => `<i class="${i < on ? 'on' : ''}"></i>`).join(''); d.classList.toggle('none', on === 0); });
-    const set = k => { const rt = $('.jt-rate', p); rt.classList.toggle('on', k >= 1); p.classList.toggle('two', k >= 1); if (k >= 1 && !REDUCE) { dots(); show($$('.rt', p), { y: 14, stagger: .12 }); } };
-    return { el: p, enter(k) { reveal(p, .1); if (!REDUCE) gsap.fromTo($$('.jt-fn .w', p), { scaleX: .6, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 1, delay: i => .3 + i * .18, ease: 'expo.out' }); dots(); set(k); }, step(k) { set(k); } };
+    const p = tpl(page('jt jx-fg'), `<div class="jt-hd"><h1 class="rv">Focus group: lo que dijeron los clientes</h1>
+        <nav class="jx-links rv"><a href="${LINK.focus}" target="_blank" rel="noopener">${ic('link')}Análisis completo</a></nav></div>
+      <p class="jx-why rv">${ic('chat')}Escuchar cómo deciden, en sus palabras: el porqué detrás de los números.</p>
+      <div class="jx-fgg">${FG.map(([t, d, qs], i) => `<article class="rv"><span class="n">${i + 1}</span><b>${t}</b><p>${d}</p>${qs.map(([q, w]) => `<blockquote>${q}<cite>${w}</cite></blockquote>`).join('')}</article>`).join('')}</div>
+      ${BUB('Marketing', 'pedir reseña y fotos reales en Google después de cada visita: es lo que revisan antes de ir.')}`);
+    return enterStd(p);
   },
 };
 
-/* ============ 7. margen de contribución y punto de equilibrio, por sucursal ============ */
+/* ============ 7. Funnel ============ */
+const FUN = [
+  { k: 'eye', t: 'Visibilidad', q: 'Nos ven', et: 'Ocasión y descubrimiento', pct: '100%', w: 100, how: 'Alcance en Meta, vistas en Google Maps, piezas entregadas', who: 'Marketing', plus: 'Sumar los convenios con oficinas a los canales por los que nos descubren' },
+  { k: 'search', t: 'Interés', q: 'Les da curiosidad', et: 'Consideración', pct: '5%', w: 82, how: 'Clics, rutas y llamadas desde Google, escaneos de QR', who: 'Marketing', plus: 'Fotos reales de platillos y carta en Google' },
+  { k: 'id', t: 'Leads', q: 'Dejan su dato', et: 'Intención', pct: '0.9%', w: 64, how: 'Registro en la landing, código descargado, mensaje por WhatsApp', who: 'Marketing', plus: 'Cada lead se vuelve a invitar sin pagar otro anuncio' },
+  { k: 'door', t: 'Conversión', q: 'Se sientan', et: 'Compromiso y consumo', pct: '0.07%', w: 46, how: 'Código capturado en caja y origen de la mesa en SevenRooms', who: 'Operaciones', plus: 'Cumplir la oferta y registrar la visita' },
+  { k: 'heart', t: 'Fidelización', q: 'Vuelven', et: 'Segunda visita y recomendación', pct: '12 de 100', w: 30, how: 'Sellos en Luyoa y segunda visita en SevenRooms', who: 'Piso, Marketing y Operaciones', plus: 'Piso invita a volver, Marketing da seguimiento y Operaciones registra la segunda visita en SevenRooms' },
+];
+const RATE = [['poster', 'Pósters y acciones de calle', 1000], ['phone', 'Meta', 1450], ['camera', 'Creadores de contenido', 2000], ['hand', 'Actividades y stand ups en sitio', 48], ['tag', 'Promociones', 41], ['mail', 'Volanteo', 23], ['card', 'Lealtad', 14]];
 const j7 = {
-  ch: CH.d, mode: '2d', title: 'Cuánto deja cada persona y cuántas hacen falta', data: ['Matriz_Supuestos'],
-  src: 'Ticket sin IVA de abril a octubre de 2026 (8_Historia). Margen de contribución de trabajo: 35% (minuta del 15-dic: alimentos y bebidas 32%, operación 33%); falta validarlo con los estados financieros. Costo de alimentos de referencia en noviembre: San Jerónimo 24.15%, Satélite 36.14%. Reparto por sucursal: pósters, convenios y saldo de calle a San Jerónimo; lo demás mitad y mitad.',
-  steps: [{ note: 'De cada 100 pesos sin IVA, unos 32 se van en alimentos y bebidas y 33 en operación. Quedan 35. Eso deja 207 pesos por persona en San Jerónimo y 190 en Satélite. Con eso, San Jerónimo necesita 1,284 personas extra para pagar lo que le toca del plan y Satélite 420. En 90 días el plan trae 733 y 333: el resto se paga después, cuando la gente vuelve.' }],
+  ch: CH.d, mode: '2d', title: 'Cómo alguien que nos ve termina en la mesa',
+  src: 'Interés: 5 de cada 100 vistas de un perfil de Google terminan en llamada, ruta o clic (BrightLocal, 45,000 perfiles); en Asadito San Jerónimo fue 7 de cada 100 (2,494 rutas y llamadas de 35,146 vistas, junio a noviembre de 2026). Leads: 18 de cada 100 clics de restaurantes dejan su dato en Meta (WordStream 2025). Se sientan: 1 de cada 1,450 personas alcanzadas por Meta (tasa de planeación del equipo de Marketing). Vuelven: meta de 12 de cada 100; hoy 5 y 7.',
+  steps: [
+    { note: 'El funnel. De cada 100,000 personas que nos ven, unas 5,000 se interesan, unas 900 dejan su dato y unas 70 se sientan; de los que se sientan, la meta es que vuelvan 12 de cada 100. Cada etapa tiene quién la mueve y con qué se mide.' },
+    { note: 'Los leads importan porque son gente que ya levantó la mano: se les puede volver a invitar sin pagar otro anuncio. Y cada canal convierte distinto: de cada 1,000 que ven un póster se sienta 1; con lealtad, 1 de cada 14. Por eso lo que está cerca de la mesa rinde más.' },
+  ],
   build() {
-    const row = s => { const { cost, pers } = SUC(s), need = Math.ceil(cost / IVA / CT[s]), pct = pers / need; const vta = pers * TK[s], inv = cost / IVA;
-      return `<div class="jt-be rv ${s}"><div class="hd"><b>${s === 'sj' ? 'San Jerónimo' : 'Satélite'}</b><small>${money(inv)} del plan, sin IVA</small></div>
-        <div class="ct"><em>${money(CT[s])}</em><span>deja cada persona<br>(ticket ${money(TK[s])} por 35%)</span></div>
-        <div class="tr"><i style="--w:${Math.min(100, pct * 100)}%"></i><u></u></div>
-        <div class="nums"><span><em>${fmt(Math.round(pers))}</em> trae el plan en 90 días</span><span><em>${fmt(need)}</em> hacen falta para pagarlo</span></div>
-        <p>Por cada peso del plan regresan <b>$${(vta / inv).toFixed(2)}</b> de venta en los 90 días.</p></div>`; };
-    const p = tpl(page('jt jt-mg'), `<div class="jt-hd"><h1 class="rv">Cuánto deja cada persona y cuántas hacen falta</h1>${SIN}</div>
-      <div class="jt-mg-g">
-        <div class="jt-100 rv"><div class="col"><i class="a" style="--h:32%"><span>32 alimentos y bebidas</span></i><i class="b" style="--h:33%"><span>33 operación</span></i><i class="c" style="--h:35%"><span>35 queda</span></i></div><small>De cada $100 sin IVA</small>${SUP('Supuesto de trabajo, por validar con finanzas')}</div>
-        <div class="jt-be-g">${row('sj')}${row('sa')}</div>
-      </div>`);
-    return { el: p, enter() { reveal(p, .1); if (!REDUCE) { gsap.fromTo($$('.jt-100 i', p), { scaleY: 0 }, { scaleY: 1, transformOrigin: 'bottom', duration: .9, delay: i => .4 + i * .3, ease: 'expo.out' }); gsap.fromTo($$('.jt-be .tr i', p), { scaleX: 0 }, { scaleX: 1, transformOrigin: 'left', duration: 1.6, delay: .9, stagger: .2, ease: 'expo.out' }); } } };
+    const p = tpl(page('jt jx-fn'), `<h1 class="rv">Cómo alguien que nos ve termina en la mesa</h1>
+      <div class="jx-fun">
+        ${FUN.map(f => `<div class="lv rv"><div class="bar" style="--w:${f.w}%"><span class="ico">${ic(f.k)}</span><b>${f.t}</b><em>${f.q}</em><strong>${f.pct}</strong></div>
+          <div class="row"><small>${f.et}</small><span>${ic('tool')}${f.how}</span><span class="who">${ic('team')}${f.who}: ${f.plus}</span></div></div>`).join('')}
+      </div>
+      <div class="jx-rates" data-later="1"><div class="hd"><b>Cada canal convierte distinto</b><span>de cada cuántas personas que ven la acción, se sienta 1</span></div>
+        <div class="g">${RATE.map(([k, n, r]) => `<div class="rt"><span class="ico">${ic(k)}</span><b>${n}</b><div class="tr"><i style="--w:${Math.max(6, Math.log10(r) / Math.log10(2000) * 100)}%"></i></div><em>1 de ${fmt(r)}</em></div>`).join('')}</div>
+        <p class="lead">${ic('id')}<span><b>Por qué importan los leads:</b> ya levantaron la mano. Se les vuelve a invitar sin pagar otro anuncio.</span></p></div>
+      ${BUB('Operaciones', 'cada código canjeado en caja es la prueba de qué canal trajo a esa mesa.')}`);
+    const set = k => { const r = $('.jx-rates', p), was = r.classList.contains('on'); r.classList.toggle('on', k >= 1); p.classList.toggle('two', k >= 1); if (k >= 1 && !was && !REDUCE) { show($$('.jx-rates .rt, .jx-rates .lead', p), { stagger: .08 }); gsap.fromTo($$('.jx-rates .tr i', p), { scaleX: 0 }, { scaleX: 1, transformOrigin: 'left', duration: 1.2, delay: .3, stagger: .08, ease: 'expo.out' }); } };
+    return { el: p, enter(k) { reveal(p, .1); popBub(p); if (!REDUCE) gsap.fromTo($$('.jx-fun .bar', p), { scaleX: .15, transformOrigin: 'left' }, { scaleX: 1, duration: 1.2, delay: i => .3 + i * .15, ease: 'expo.out' }); set(k); }, step(k) { set(k); } };
   },
 };
 
-/* ============ 8. la curva de recuperación, animada lentamente ============ */
+/* ============ 8. Presupuesto antes y ahora ============ */
+const BUD0 = [['Cartelera y pósters', 120000, 'poster'], ['Contenido y creadores', 90000, 'camera'], ['Cartas y photospot', 52000, 'mail'], ['Meta', 50000, 'phone'], ['BTL, pilotos y CRM', 43000, 'hand'], ['Contingencia', 27000, 'lock'], ['MUPIs', 20000, 'pin']];
+const BUD1 = [['Pósters (8,000 en 8 semanas)', 106720, 'poster'], ['Convenios, correspondencia y sampling', 100000, 'mail'], ['Reserva para lo que funcione', 48000, 'lock'], ['Google local', 45000, 'pin'], ['Meta y remarketing', 35000, 'phone'], ['CRM y segunda visita', 20000, 'loop'], ['Material para promociones', 15000, 'tag'], ['Evento piloto en SJ', 12000, 'spark'], ['Producción de contenido', 10000, 'camera'], ['Saldo del calendario de pósters', 8280, 'cal']];
 const j8 = {
-  ch: CH.d, mode: '2d', title: '¿Cuándo se paga el plan?', data: ['Regreso_Mes_a_Mes'],
-  src: 'Contribución acumulada sin IVA: comensales extra por ticket sin IVA por 35%. Baja: rango bajo del presupuesto (800) y el efecto se apaga el 30 de abril. Base: 1,065 y después del día 90 la mitad del efecto se pierde cada mes. Alta: rango alto más la reserva (1,580), el efecto baja 30% al mes y con lealtad regresan 1.5 veces más. Regreso de 2026: cohortes de OpenTable. El mantenimiento después del día 90 sale del presupuesto anual de la marca y su gente no se cuenta aquí. Proyección, no fechas garantizadas.',
-  steps: [
-    { note: 'La pregunta no es si se paga en 90 días: no se paga. La pregunta es cuándo. La línea punteada es lo que cuesta el plan sin IVA: 344,828 pesos. La curva es lo que va dejando la gente extra, mes a mes, incluida la que vuelve.' },
-    { note: 'En el escenario base el plan se paga hacia octubre de 2027. En el alto, con lealtad funcionando y la reserva bien usada, en abril. En el bajo, si todo se apaga el 30 de abril, no se paga: por eso importan el regreso y el mantenimiento. Por sucursal, Satélite se paga mucho antes porque le toca menos inversión.' },
-  ],
+  ch: CH.e, mode: '2d', title: 'Esto nos llevó a reajustar el presupuesto',
+  src: 'Antes: «Plan a la vista 2027», suma de las siete líneas ($402,000; la portada del plan dice $400,000). Ahora: presupuesto reajustado por sucursal (Excel «Asadito por sucursal 2027»), $400,000 con IVA: San Jerónimo $173,750 y Satélite $226,250. Convenios: el 10% a empresas cercanas tuvo 76 usos en diciembre y enero, la acción del historial que sí movió gente. Comensales de convenios: escenario base del presupuesto reajustado.',
+  steps: [{ note: 'Lo que acabamos de ver nos llevó a mover el dinero. Sale el espectacular y entra lo que está cerca de la mesa: pósters junto a las oficinas, convenios, Google local y una reserva que solo se usa en lo que funcione. Abajo, un ejemplo de por qué este cambio sí mueve gente.' }],
   build() {
-    let s = 'dos';
-    const p = tpl(page('jt jt-cv'), `<div class="jt-hd"><h1 class="rv">¿Cuándo se paga el plan?</h1>
-        <div class="jt-chips rv" role="group" aria-label="Sucursal"><button class="on" data-s="dos">Las dos</button><button data-s="sj">San Jerónimo</button><button data-s="sa">Satélite</button></div></div>
-      ${SIN}<div class="jt-cv-w rv"><svg class="jt-cvs"></svg><div class="jt-cv-lab"></div></div>
-      <div class="jt-cv-k">${['baja', 'base', 'alta'].map(k => `<div class="kk ${k}" data-k="${k}"><i></i><b>${{ baja: 'Baja', base: 'Base', alta: 'Alta' }[k]}</b><span data-pay></span></div>`).join('')}</div>`);
-    const S = $('.jt-cvs', p), L = $('.jt-cv-lab', p), pl = 70, pr = 20, pt = 20, pb = 44, n = 18;
-    let W = 1000, H = 440;
-    let tl = null;
-    const draw = (animate, slow) => {
-      tl && tl.kill(); S.innerHTML = ''; L.innerHTML = '';
-      W = S.clientWidth || 1000; H = S.clientHeight || 440; S.setAttribute('viewBox', `0 0 ${W} ${H}`);
-      const { cost } = SUC(s), inv = cost / IVA, cs = { baja: curve(s, 'baja'), base: curve(s, 'base'), alta: curve(s, 'alta') };
-      const raw = Math.max(inv * 1.35, ...cs.alta) * 1.05, stp = [20e3, 25e3, 50e3, 100e3, 200e3, 250e3].find(x => raw / 4 <= x) || 250e3, ymax = stp * 4, X = i => pl + (W - pl - pr) * i / (n - 1), Y = v => pt + (H - pt - pb) * (1 - v / ymax);
-      for (let g = 0; g <= 4; g++) { const v = ymax * g / 4; svg('line', { x1: pl, x2: W - pr, y1: Y(v), y2: Y(v), class: 'gl' }, S); const t = svg('text', { x: pl - 10, y: Y(v) + 4, 'text-anchor': 'end', class: 'yl' }, S); t.textContent = '$' + fmt(Math.round(v / 1000)) + ' mil'; }
-      MES.forEach((m, i) => { const t = svg('text', { x: X(i), y: H - 16, 'text-anchor': 'middle', class: 'xl' + (i === 0 || i === 11 ? ' yr' : '') }, S); t.textContent = i === 0 ? 'feb 27' : i === 11 ? 'ene 28' : m; });
-      svg('rect', { x: X(0) - 14, y: pt, width: X(2) - X(0) + 28, height: H - pt - pb, class: 'pil' }, S);
-      const pt0 = svg('text', { x: (X(0) + X(2)) / 2, y: pt + 16, 'text-anchor': 'middle', class: 'pilt' }, S); pt0.textContent = 'los 90 días';
-      const il = svg('line', { x1: pl, x2: W - pr, y1: Y(inv), y2: Y(inv), class: 'inv' }, S);
-      const it = svg('text', { x: X(2) + 24, y: Y(inv) - 10, 'text-anchor': 'start', class: 'invt' }, S); it.textContent = `Lo que cuesta: ${money(inv)}`;
-      const paths = {}, pays = {};
-      ['baja', 'base', 'alta'].forEach(k => {
-        const c = cs[k], d = c.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join('');
-        paths[k] = svg('path', { d, class: 'cv ' + k }, S);
-        const m = c.findIndex(v => v >= inv); pays[k] = m;
-        if (m >= 0) { const prev = m ? c[m - 1] : 0, fr = m ? (inv - prev) / (c[m] - prev) : 1, x = m ? X(m - 1) + (X(m) - X(m - 1)) * fr : X(0);
-          const dot = svg('circle', { cx: x, cy: Y(inv), r: 9, class: 'pd ' + k }, S); dot.style.opacity = 0; paths[k]._dot = dot; paths[k]._fr = (m - 1 + fr) / (n - 1); }
-        const pay = $(`.kk[data-k="${k}"] [data-pay]`, p); pay.textContent = m >= 0 ? `se paga en ${MESL[m]}` : `en 18 meses llega a ${money(c[n - 1])}`;
-      });
-      Object.values(paths).forEach(e => { const len = e.getTotalLength(); e.style.strokeDasharray = len; e.style.strokeDashoffset = animate && !REDUCE ? len : 0; if (!animate || REDUCE) e._dot && (e._dot.style.opacity = 1); });
-      $$('.kk', p).forEach(e => e.classList.toggle('on', !animate || REDUCE));
-      if (!animate || REDUCE) return;
-      const dur = slow ? 9 : 3;
-      tl = gsap.timeline({ delay: slow ? .8 : .2 });
-      tl.fromTo(il, { opacity: 0 }, { opacity: 1, duration: .8 }, 0).fromTo(it, { opacity: 0 }, { opacity: 1, duration: .8 }, .3);
-      ['baja', 'base', 'alta'].forEach((k, i) => {
-        const e = paths[k]; tl.to(e, { strokeDashoffset: 0, duration: dur, ease: 'none' }, .8 + i * (slow ? .6 : .2));
-        if (e._dot) tl.fromTo(e._dot, { opacity: 0, scale: 0, transformOrigin: 'center' }, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(2.5)' }, .8 + i * (slow ? .6 : .2) + dur * e._fr);
-        tl.add(() => $(`.kk[data-k="${k}"]`, p).classList.add('on'), .8 + i * (slow ? .6 : .2) + dur * (e._fr || 1));
-      });
-    };
-    $$('.jt-chips button', p).forEach(b => b.onclick = () => { s = b.dataset.s; $$('.jt-chips button', p).forEach(x => x.classList.toggle('on', x === b)); draw(true, false); });
-    let done = false;
-    const set = k => { p.classList.toggle('reveal', k >= 1); if (k >= 1 && !done) { done = true; draw(true, true); } };
-    return { el: p, enter(k) { s = 'dos'; done = false; reveal(p, .1); draw(false); $$('.cv,.pd', p).forEach(e => e.style.opacity = 0); $$('.kk', p).forEach(e => e.classList.remove('on')); set(k); }, step(k) { set(k); }, leave() { tl && tl.kill(); } };
+    const max = 120000;
+    const col = (rows, cls) => rows.map(([n, v, k]) => `<div class="bl ${cls}"><span class="n">${ic(k)}${n}</span><span class="t"><i style="--w:${v / max * 100}%"></i></span><b>${money(v)}</b></div>`).join('');
+    const p = tpl(page('jt jx-bud'), `<div class="jt-hd"><h1 class="rv">Esto nos llevó a reajustar el presupuesto</h1>${SIN('Cifras con IVA')}</div>
+      <div class="jx-bud-g">
+        <div class="side a rv"><h2>Antes</h2>${col(BUD0, 'a')}<div class="tot">${money(402000)}</div></div>
+        <div class="mid rv">${ic('route')}</div>
+        <div class="side b rv"><h2>Ahora</h2>${col(BUD1, 'b')}<div class="tot">${money(400000)}<small>SJ ${money(173750)} y Satélite ${money(226250)}</small></div></div>
+      </div>
+      <div class="jx-ex rv"><span class="tag">Por qué sí mueve</span>
+        <div class="c"><b>Espectacular</b><span>Nos ven miles, pero no sabemos quién entra: no lleva código.</span></div><i class="vs">contra</i>
+        <div class="c ok"><b>Convenios con oficinas</b><span>El 10% a empresas cercanas ya tuvo <strong>76 usos</strong> en dos meses. Con $100,000, el escenario base es <strong>280 comensales</strong> (210 a 380), cada uno con código.</span></div></div>
+      ${BUB('PR y B2B', 'firmar convenios con las oficinas a menos de 15 minutos caminando: hay 7 prospectos por sucursal.')}`);
+    return enterStd(p, () => { if (!REDUCE) gsap.fromTo($$('.jx-bud .t i', p), { scaleX: 0 }, { scaleX: 1, transformOrigin: 'left', duration: 1.3, delay: .5, stagger: .05, ease: 'expo.out' }); });
   },
 };
 
-/* ============ 9. recomendaciones operativas ============ */
-const REC = [
-  ['plate', 'Comida completa de $245 en las dos', 'Oferta', 'Hoy solo existe en Satélite. De lunes a jueves, 30 de cada 100 personas en San Jerónimo y 34 en Satélite ya piden el Menú Ejecutivo.', 'Cocina y finanzas'],
-  ['sun', 'Un pretexto para el lunes', 'Oferta', 'Es el día más flojo: 30 personas en San Jerónimo y 28 en Satélite. Lunes de taquiza, con precio por definir.', 'Cocina y operación'],
-  ['clock', 'Comer en una hora', 'Horario', 'De lunes a jueves una mesa de dos se queda 107 minutos en San Jerónimo y 85 en Satélite. La oficina tiene una hora.', 'Operación y cocina'],
-  ['moon', 'Jueves después de la oficina', 'Horario', 'Desde las 5:30 llegan unas 5 personas en San Jerónimo y 7 en Satélite. Los Arcos, a 236 m, cierra a las 9.', 'Operación y barra'],
-  ['coin', 'Porción contra precio', 'Precio', 'Las opiniones bajas hablan de sabor, porción y servicio. Se compara gramaje y precio con la competencia.', 'Cocina'],
-  ['music', 'Música baja y sobremesa', 'Ambiente', 'Primera señal del focus group: seis participantes. Se confirma antes de cambiar.', 'Operación'],
-];
+/* ============ 9. Margen de contribución ============ */
 const j9 = {
-  ch: CH.e, mode: '2d', title: 'Lo que proponemos cambiar en la operación',
-  src: 'Excel v16: 8_Historia (personas por día y Menú Ejecutivo, abril a octubre de 2026), SevenRooms (estancia de mesas de dos, 28-ago a 31-oct), Noche_Desde_1730 (personas que llegan desde las 5:30 los jueves), Resenas_Temas. Horarios de Los Arcos en Google Maps. Propuestas para discutir con cada área.',
-  steps: [{ note: 'La campaña trae a la gente; lo que la hace volver pasa adentro. Seis propuestas para discutir con cada área: oferta, horarios, precio y ambiente. Ninguna se decide hoy; cada una tiene su dato y el área que la revisa.' }],
+  ch: CH.f, mode: '2d', title: 'Cuánto aporta cada persona que llega por el plan',
+  src: 'Ticket por persona sin IVA de abril a octubre de 2026 (Excel v16, 8_Historia): $590 en San Jerónimo y $543 en Satélite. Costo de alimentos, bebidas y materia prima de noviembre: 24.15% en Escenaria (San Jerónimo) y 36.14% en Satélite. Personas para pagar el plan = gasto de cada sucursal sin IVA ($149,784 y $195,043) ÷ lo que aporta cada persona.',
+  steps: [{ note: 'El margen de contribución es lo que deja cada persona después de pagar lo que se comió y se bebió. Es la referencia para saber cuántas personas pagan el plan. En San Jerónimo, de $590 se van $142 en alimentos y bebidas: aporta $448. En Satélite, de $543 se van $196: aporta $347. Con ese patrón, San Jerónimo necesita 335 personas para pagar su parte del plan, unas 26 por semana durante 13 semanas, y Satélite 562, unas 43 por semana.' }],
   build() {
-    const p = tpl(page('jt jt-rec'), `<h1 class="rv">Lo que proponemos cambiar en la operación</h1>
-      <div class="jt-rec-g">${REC.map(([k, t, ty, d, a]) => `<div class="rc rv"><div class="top"><span class="ico">${ic(k)}</span><span class="ty">${ty}</span></div><b>${t}</b><p>${d}</p><small>${ic('team')}${a}</small></div>`).join('')}</div>
-      <div class="jt-slot thin rv"><span class="jt-slot-k">Aquí irá</span><b>Lo que confirman o cambian el focus group y las visitas</b><p>Una marca en cada tarjeta: se confirma, se ajusta o se descarta.</p></div>`);
-    return { el: p, enter() { reveal(p, .1); } };
+    const card = k => { const s = S[k]; return `<div class="jx-mc ${k} rv"><h2>${s.n}</h2>
+        <div class="tk"><i class="f" style="--w:${s.fc * 100}%"><span>${money(s.tk * s.fc)}<small>alimentos y bebidas</small></span></i><i class="c" style="--w:${(1 - s.fc) * 100}%"><span>${money(s.ct)}<small>aporta cada persona</small></span></i></div>
+        <div class="tkl"><span>Ticket ${money(s.tk)}</span><span>Costo ${fmt(s.fc * 100, 2)}%</span></div>
+        <div class="nd"><b data-n="${s.need}">0</b><span>personas pagan su parte del plan<br><em>unas ${Math.round(s.need / 13)} por semana durante 13 semanas</em></span></div></div>`; };
+    const p = tpl(page('jt jx-mg'), `<div class="jt-hd"><h1 class="rv">Cuánto aporta cada persona que llega por el plan</h1>${SIN()}</div>
+      <p class="jx-def rv"><b>Margen de contribución:</b> lo que deja cada persona después de pagar lo que se comió y se bebió. Con ese dato sabemos cuántas personas pagan el plan.</p>
+      <div class="jx-mg-g">${card('sj')}${card('sa')}</div>
+      ${BUB('Cocina', 'en Satélite el costo es mayor porque se venden más menús ejecutivos: revisar su receta sube lo que aporta cada persona.')}`);
+    return enterStd(p, () => { $$('[data-n]', p).forEach(e => counter(e, +e.dataset.n, { delay: 1 })); if (!REDUCE) gsap.fromTo($$('.jx-mc .tk i', p), { scaleX: 0 }, { scaleX: 1, transformOrigin: 'left', duration: 1.2, delay: i => .5 + (i % 2) * .5, ease: 'expo.out' }); });
   },
 };
 
-/* ============ 10. cómo se mide todo ============ */
-/* preguntas que el plan necesita responder; cada una con su herramienta, su estado y los medios a los que sirve */
-const ST = { ya: 'Ya lo tenemos', cfg: 'Se configura antes del 1 de febrero', con: 'Falta conectar sistemas' };
-const QS = [
-  ['eye', '¿Nos vieron?', 'Google Business Profile: vistas en Maps y en búsqueda. Meta: alcance. QR distinto en cada póster.', 'ya', ['poster', 'meta', 'google']],
-  ['search', '¿Nos buscaron antes de venir?', 'Google Business Profile: palabras que buscaron, rutas pedidas y llamadas por día y hora.', 'ya', ['google', 'poster']],
-  ['door', '¿Qué medio los trajo?', 'Código en caja (Simphony y ElCheff), código por empresa y origen de cada mesa en SevenRooms.', 'cfg', ['conv', 'promo', 'meta', 'poster']],
-  ['coin', '¿Cuánto gastó?', 'La caja ya da el ticket. Para ligarlo a cada cliente, SevenRooms conectado a Simphony.', 'con', ['conv', 'promo', 'crm']],
-  ['plate', '¿Qué pidió?', 'SevenRooms conectado a la caja guarda lo que pide cada cliente. En Satélite, por confirmar con ElCheff.', 'con', ['promo', 'crm']],
-  ['loop', '¿Cada cuánto vuelve?', 'Etiquetas automáticas de SevenRooms por frecuencia y sellos de Luyoa en el Wallet.', 'cfg', ['crm', 'conv']],
-  ['chat', '¿Qué no le gustó?', 'Encuesta de SevenRooms después de cada visita, ligada al perfil del cliente.', 'cfg', ['crm']],
-  ['heart', '¿Quién dejó de venir?', 'Etiqueta automática de SevenRooms para quien no ha vuelto; recibe la segunda visita.', 'cfg', ['crm']],
-];
-const MED = [['poster', 'Pósters'], ['conv', 'Convenios'], ['google', 'Google local'], ['meta', 'Meta'], ['promo', 'Promociones'], ['crm', 'CRM']];
+/* ============ 10. Punto de equilibrio, ROAS y ROI ============ */
 const j10 = {
-  ch: CH.f, mode: '2d', title: 'Qué nos dice cada herramienta',
-  src: 'Herramientas de Asadito: Google Business Profile, Meta Business Suite, SevenRooms, Simphony (San Jerónimo), ElCheff (Satélite) y encuesta en mesa. En contratación: Luyoa. SevenRooms puede conectarse con Simphony para guardar el consumo de cada cliente; con ElCheff falta confirmarlo.',
+  ch: CH.f, mode: '2d', title: 'Dos puntos de equilibrio y dos formas de medirlos',
+  src: 'Punto de equilibrio del plan: 335 personas en San Jerónimo y 562 en Satélite. Punto de equilibrio de Asadito: 3,000 comensales al mes por sucursal; hoy 1,887 y 2,013 (abril a octubre de 2026). ROAS de equilibrio = 1 ÷ lo que queda de cada peso de venta: 1 ÷ 75.85% = 1.32 en San Jerónimo y 1 ÷ 63.86% = 1.57 en Satélite.',
+  steps: [{ note: 'Hay dos puntos de equilibrio. El del plan: 897 personas lo pagan. El de Asadito: 3,000 comensales al mes en cada sucursal. El primero es el paso para el segundo. Y lo medimos de dos formas: el ROAS dice cuánta venta trae cada peso; el ROI dice cuánto queda después de pagar todo. En San Jerónimo, cada peso tiene que traer $1.32 de venta para salir tablas; en Satélite, $1.57.' }],
+  build() {
+    const p = tpl(page('jt jx-be'), `<h1 class="rv">Dos puntos de equilibrio y dos formas de medirlos</h1>
+      <div class="jx-two">
+        <div class="eq rv"><span class="k">El del plan</span><b data-n="897">0</b><span>personas pagan los $400,000</span><div class="sp"><span style="--c:${C.az}">SJ 335</span><span style="--c:${C.cb}">Sat 562</span></div></div>
+        <div class="step rv">${ic('route')}<span>es el paso para</span></div>
+        <div class="eq hi rv"><span class="k">El de Asadito</span><b>3,000</b><span>comensales al mes en cada sucursal</span><div class="sp"><span style="--c:${C.az}">SJ hoy 1,887</span><span style="--c:${C.cb}">Sat hoy 2,013</span></div></div>
+      </div>
+      <div class="jx-rr rv">
+        <div class="m a"><b>ROAS</b><p>¿Cuánta <em>venta</em> trae cada peso?</p></div>
+        <div class="flow">
+          <div class="r"><span>Invertimos</span><span class="t"><i class="inv" style="--w:${100 / 1.7}%"></i></span><b>$1.00</b></div>
+          <div class="r"><span>Venta para salir tablas en SJ</span><span class="t"><i class="sj" style="--w:${132 / 1.7}%"></i></span><b>$1.32</b></div>
+          <div class="r"><span>Venta para salir tablas en Satélite</span><span class="t"><i class="sa" style="--w:${157 / 1.7}%"></i></span><b>$1.57</b></div>
+        </div>
+        <div class="m b"><b>ROI</b><p>¿Cuánto <em>queda</em> ya pagado todo?</p><small>0% es salir tablas</small></div>
+      </div>
+      <p class="jx-foot rv">Los dos importan: un ROAS alto con ROI negativo vende, pero no deja dinero.</p>
+      ${BUB('Finanzas', 'validar con los estados financieros el costo de alimentos de cada sucursal para cerrar estos números.')}`);
+    return enterStd(p, () => { counter($('[data-n]', p), 897, { delay: .7 }); if (!REDUCE) gsap.fromTo($$('.jx-rr .flow i', p), { scaleX: 0 }, { scaleX: 1, transformOrigin: 'left', duration: 1.3, delay: .9, stagger: .2, ease: 'expo.out' }); });
+  },
+};
+
+/* ============ 11. Pronóstico ============ */
+const VARS = [['team', 'Clientes nuevos de la campaña', ['645', '860', '1,135'], 'Embudo por sucursal; rango del presupuesto'], ['coin', 'Ticket promedio', ['−5%', 'igual', '+5%'], 'En 2026 varió hasta 8% de un mes a otro'], ['loop', 'Regresan en 30 días, de cada 100 (SJ y Sat)', ['7.5 y 10', '10 y 14', '15 y 20'], 'Hoy 5 y 7; la meta es duplicarlo'], ['chat', 'Llegan recomendados, de cada 100', ['10', '20', '30'], 'Encuesta en mesa: 20 de cada 100']];
+const j11 = {
+  ch: CH.f, mode: '2d', title: 'Cómo se verían estos datos mes a mes', data: ['Regreso_Mes_a_Mes'],
+  src: 'Cálculo mes a mes por sucursal: comensales de la campaña (embudo de febrero a abril, 390 en San Jerónimo y 470 en Satélite, y los que siguen llegando después) más sus regresos, con la curva de regreso de los clientes nuevos de 2026 en OpenTable, por lo que aporta cada persona. Se compara contra el gasto de cada sucursal sin IVA. Recomendaciones: encuesta en mesa. Ticket: venta por persona mensual de 2026. Proyección, no fechas garantizadas.',
   steps: [
-    { note: 'Para saber si el plan se paga necesitamos ocho respuestas, de que nos vean a que vuelvan. Cada una tiene su herramienta, y casi todas ya las tenemos. Toquen un medio para ver qué preguntas lo miden.' },
-    { note: 'Con esas respuestas sabemos cuánta gente trajo cada medio, cuánto deja, cada cuánto vuelve y en qué mes se recupera la inversión. Se revisa cada dos semanas y en el día 45 se decide la reserva.' },
+    { note: 'Así armamos el pronóstico: combinamos la gente que trae el embudo, cuánto gasta, cuántos regresan y cuántos llegan recomendados, con datos de 2026 de Asadito y del mercado. Cada escenario mueve esas cuatro palancas.' },
+    { note: 'Y esta es la curva: lo que van dejando esas personas mes a mes contra lo que cuesta el plan. En el escenario base, las dos sucursales se pagan en abril. En el bajo, San Jerónimo en mayo y Satélite en septiembre.' },
   ],
   build() {
-    let med = null;
-    const p = tpl(page('jt jt-me'), `<div class="jt-hd"><h1 class="rv">Qué nos dice cada herramienta</h1>
-        <div class="jt-chips rv" role="group" aria-label="Medio"><button class="on" data-m="">Todos</button>${MED.map(([k, n]) => `<button data-m="${k}">${n}</button>`).join('')}</div></div>
-      <div class="jt-qg">${QS.map(([k, q, t, st, ms], i) => `<div class="qq rv ${st}" data-ms="${ms.join(' ')}"><span class="ico">${ic(k)}</span><b>${q}</b><p>${t}</p><span class="qs">${ST[st]}</span></div>`).join('')}</div>
-      <div class="jt-know" data-later="1"><span class="tag">Con estas respuestas sabemos</span>${['Cuánta gente trajo cada medio', 'Cuánto deja cada persona', 'Cada cuánto vuelve', 'En qué mes se paga el plan'].map(t => `<b>${t}</b>`).join('')}</div>
-      <div class="jt-cad rv"><div><b>Cada 2 semanas</b><span>revisión del tablero</span></div><div><b>Día 45</b><span>se decide la reserva de $30,000</span></div><div><b>Día 90</b><span>corte para Dirección</span></div></div>`);
-    const draw = () => { $$('.jt-chips button', p).forEach(b => b.classList.toggle('on', b.dataset.m === (med || ''))); $$('.qq', p).forEach(e => e.classList.toggle('dim', !!med && !e.dataset.ms.split(' ').includes(med))); };
-    $$('.jt-chips button', p).forEach(b => b.onclick = () => { med = b.dataset.m || null; draw(); });
-    const set = k => { const kn = $('.jt-know', p), was = kn.classList.contains('on'); kn.classList.toggle('on', k >= 1); if (k >= 1 && !was && !REDUCE) show($$('.jt-know > *', p), { y: 12, stagger: .12 }); };
-    return { el: p, enter(k) { med = null; draw(); reveal(p, .1); set(k); }, step(k) { set(k); } };
+    let s = 'sj';
+    const p = tpl(page('jt jx-fc'), `<div class="jt-hd"><h1 class="rv">Cómo se verían estos datos mes a mes</h1>
+        <div class="jt-chips rv" role="group" aria-label="Sucursal"><button class="on" data-s="sj">San Jerónimo</button><button data-s="sa">Satélite</button></div></div>
+      <div class="jx-fc-g">
+        <div class="vars rv"><div class="vh"><span></span><span class="baja">Baja</span><span class="base">Base</span><span class="alta">Alta</span></div>
+          ${VARS.map(([k, n, v, w]) => `<div class="vr"><span class="nm">${ic(k)}<span><b>${n}</b><small>${w}</small></span></span>${v.map((x, i) => `<span class="${['baja', 'base', 'alta'][i]}">${x}</span>`).join('')}</div>`).join('')}
+          ${SIN()}</div>
+        <div class="chart rv"><svg class="jx-cv"></svg><div class="kk">${['baja', 'base', 'alta'].map(k => `<span class="${k}" data-k="${k}"><i></i><b>${{ baja: 'Baja', base: 'Base', alta: 'Alta' }[k]}</b><em data-pay></em></span>`).join('')}</div></div>
+      </div>
+      ${BUB('Operaciones', 'la curva baja es la que pasa si la gente no vuelve: cada segunda visita registrada nos mueve hacia la base.')}`);
+    const S0 = $('.jx-cv', p); let tl = null;
+    const draw = animate => {
+      tl && tl.kill(); S0.innerHTML = '';
+      const W = S0.clientWidth || 700, Hh = S0.clientHeight || 360; S0.setAttribute('viewBox', `0 0 ${W} ${Hh}`);
+      const n = 11, pl = 64, pr = 14, pt = 16, pb = 34, inv = S[s].invS, ms = { baja: model(s, 'baja'), base: model(s, 'base'), alta: model(s, 'alta') };
+      const raw = Math.max(inv * 1.4, ms.alta.cumv[n - 1]), stp = [50e3, 100e3, 150e3, 200e3, 250e3].find(x => raw / 4 <= x) || 250e3, ymax = stp * 4;
+      const X = i => pl + (W - pl - pr) * i / (n - 1), Y = v => pt + (Hh - pt - pb) * (1 - Math.min(v, ymax) / ymax);
+      for (let g = 0; g <= 4; g++) { svg('line', { x1: pl, x2: W - pr, y1: Y(stp * g), y2: Y(stp * g), class: 'gl' }, S0); svg('text', { x: pl - 8, y: Y(stp * g) + 4, 'text-anchor': 'end', class: 'yl' }, S0).textContent = '$' + fmt(stp * g / 1000) + ' mil'; }
+      MES.slice(0, n).forEach((m, i) => { svg('text', { x: X(i), y: Hh - 10, 'text-anchor': 'middle', class: 'xl' }, S0).textContent = m; });
+      svg('rect', { x: X(0) - 10, y: pt, width: X(2) - X(0) + 20, height: Hh - pt - pb, class: 'pil', rx: 8 }, S0);
+      svg('text', { x: (X(0) + X(2)) / 2, y: pt + 14, 'text-anchor': 'middle', class: 'pilt' }, S0).textContent = 'campaña';
+      const il = svg('line', { x1: pl, x2: W - pr, y1: Y(inv), y2: Y(inv), class: 'inv' }, S0);
+      svg('text', { x: W - pr, y: Y(inv) - 8, 'text-anchor': 'end', class: 'invt' }, S0).textContent = `Lo que cuesta: ${money(inv)}`;
+      const paths = {};
+      ['baja', 'base', 'alta'].forEach(k => {
+        const c = ms[k].cumv.slice(0, n); paths[k] = svg('path', { d: c.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(''), class: 'cv ' + k }, S0);
+        const m = ms[k].pay; $(`[data-k="${k}"] [data-pay]`, p).textContent = m >= 0 ? `se paga en ${MESL[m]}` : 'no se paga en 2027';
+        if (m >= 0 && m < n) { const prev = m ? c[m - 1] : 0, fr = m ? (inv - prev) / (c[m] - prev) : 1, x = m ? X(m - 1) + (X(m) - X(m - 1)) * fr : X(0); paths[k]._dot = svg('circle', { cx: x, cy: Y(inv), r: 7, class: 'pd ' + k }, S0); paths[k]._fr = Math.max(0, (m - 1 + fr) / (n - 1)); }
+      });
+      Object.values(paths).forEach(e => { const L = e.getTotalLength(); e.style.strokeDasharray = L; e.style.strokeDashoffset = animate && !REDUCE ? L : 0; if (e._dot) e._dot.style.opacity = animate && !REDUCE ? 0 : 1; });
+      if (!animate || REDUCE) return;
+      tl = gsap.timeline({ delay: .3 }); const dur = 7;
+      tl.fromTo(il, { opacity: 0 }, { opacity: 1, duration: .6 }, 0);
+      ['baja', 'base', 'alta'].forEach((k, i) => { const e = paths[k]; tl.to(e, { strokeDashoffset: 0, duration: dur, ease: 'none' }, .5 + i * .4); if (e._dot) tl.to(e._dot, { opacity: 1, duration: .5 }, .5 + i * .4 + dur * e._fr); });
+    };
+    $$('.jt-chips button', p).forEach(b => b.onclick = () => { s = b.dataset.s; $$('.jt-chips button', p).forEach(x => x.classList.toggle('on', x === b)); draw(true); });
+    let done = false;
+    const set = k => { p.classList.toggle('two', k >= 1); if (k >= 1 && !done) { done = true; draw(true); } };
+    return { el: p, enter(k) { s = 'sj'; done = false; $$('.jt-chips button', p).forEach(x => x.classList.toggle('on', x.dataset.s === 'sj')); reveal(p, .1); popBub(p); draw(false); set(k); }, step(k) { set(k); }, leave() { tl && tl.kill(); } };
   },
 };
 
-/* ============ 11. quién aporta qué ============ */
-const AREAS = [
-  ['pen', 'Diseño', 'Pósters, flyers, cartas y piezas de promoción', 'Cada pieza con su QR y su código', 'Escaneos y canjes por pieza'],
-  ['chat', 'Community Manager', 'Contenido, pauta y respuesta a mensajes', 'Etiqueta de origen en WhatsApp y UTM en cada liga', 'Mensajes que terminan en visita'],
-  ['hand', 'PR y B2B', 'Convenios con oficinas, correspondencia y sampling', 'Código por empresa y lista de convenios', 'Canjes por empresa'],
-  ['flag', 'Dirección de Marketing', 'Prioridades, aprobaciones y reserva', 'Decisión cada 2 semanas y en el día 45', 'Avance contra el plan'],
-  ['store', 'Gerencia y piso', 'Recibir, sentar y cobrar', 'Cliente y origen de la mesa en SevenRooms, código en caja, invitación a Luyoa', 'Mesas con origen anotado'],
-  ['pot', 'Cocina', 'Menús, porción y tiempos', 'Costo de cada receta y tiempo al primer plato', 'Minutos y costo por platillo'],
-  ['gear', 'Sistemas', 'Descuentos, etiquetas y conectar SevenRooms con la caja', 'Todo creado antes del 1 de febrero', 'Configuración lista'],
-  ['coin', 'Finanzas', 'Margen y costos reales', 'Validar el 35% con los estados financieros', 'Margen confirmado'],
-  ['chart', 'Datos', 'Juntar todo en un tablero', 'Tablero cada 2 semanas', 'Reporte a tiempo'],
-];
-const j11 = {
-  ch: CH.f, mode: '2d', title: 'Qué le toca a cada área',
-  src: 'Propuesta para acordar en la junta. Sin estos registros no hay forma de saber qué medio trajo a quién.',
-  steps: [{ note: 'Esto es lo más importante de la junta. Medir no lo hace una persona: cada área deja un registro. Diseño pone el código en cada pieza, el piso lo anota en caja y en SevenRooms, sistemas lo deja listo antes del 1 de febrero. Si una de estas piezas falla, no sabremos qué funcionó.' }],
-  build() {
-    const p = tpl(page('jt jt-ar scroll'), `<h1 class="rv">Qué le toca a cada área</h1>
-      <div class="jt-ar-h rv"><span></span><span>Hace</span><span>Deja registrado</span><span>Se mide con</span></div>
-      <div class="jt-ar-g">${AREAS.map(([k, a, h, r, m]) => `<div class="ar rv"><span class="who"><span class="ico">${ic(k)}</span><b>${a}</b></span><span>${h}</span><span class="rg">${r}</span><span class="m">${m}</span></div>`).join('')}</div>`);
-    return { el: p, enter() { reveal(p, .1, '.rv'); } };
-  },
-};
-
-/* ============ 12. la decisión ============ */
+/* ============ 12. Camino a 3,000 en 2027 ============ */
+const PART = [['campana', 'Gente de la campaña', C.az], ['regreso', 'Más gente que vuelve', '#7C8CCB'], ['mant', 'Seguir con lo que funcionó', '#B9C3EC'], ['ops', 'Cambios de oferta y horario', C.cb]];
 const j12 = {
-  ch: CH.g, mode: '2d', title: 'Lo que pedimos decidir hoy',
-  steps: [{ note: 'Cuatro cosas para salir de aquí con fecha y responsable: aprobar el presupuesto, quién hace cada registro, cuándo revisamos y qué propuestas de operación se platican con cada área.' }],
+  ch: CH.f, mode: '2d', title: 'Y el camino a 3,000 comensales al mes en 2027',
+  src: 'Personas más al día por fuente, escenario base: gente de la campaña y sus regresos; mejora del regreso de los 504 y 582 clientes nuevos que ya llegan cada mes (de 5 y 7 a 10 y 14 de cada 100); seguir después de mayo con el presupuesto anual de la marca (unas 3 personas más al día, Excel de sucursales); cambios de oferta y horario que suben poco a poco hasta octubre. Meta = (3,000 − comensales de hoy) ÷ 30.',
+  steps: [{ note: 'Para llegar a 3,000 el próximo año, cada fuente aporta una parte. La campaña abre la puerta, el regreso la sostiene, y lo que más pesa son los cambios de oferta y horario: unas 28 personas más al día en San Jerónimo y 21 en Satélite para octubre. Con eso, en el escenario base, Satélite llega en noviembre de 2027 y San Jerónimo en diciembre.' }],
   build() {
-    const p = tpl(page('jt jt-dec'), `<h1 class="rv">Lo que pedimos decidir hoy</h1>
-      <ol class="jt-dl">${[['Aprobar los $400,000', 'con la reserva de $30,000 que se decide en el día 45'], ['Un responsable por registro', 'código, QR, origen en SevenRooms y Luyoa, listos antes del 1 de febrero'], ['Revisión cada 2 semanas', 'con el tablero; corte para Dirección en el día 90'], ['Qué se platica con cada área', 'oferta, horarios, precio y ambiente']].map(([a, b], i) => `<li class="rv"><span>${i + 1}</span><b>${a}</b><small>${b}</small></li>`).join('')}</ol>
+    let s = 'sj';
+    const p = tpl(page('jt jx-road'), `<div class="jt-hd"><h1 class="rv">Y el camino a 3,000 comensales al mes en 2027</h1>
+        <div class="jt-chips rv" role="group" aria-label="Sucursal"><button class="on" data-s="sj">San Jerónimo</button><button data-s="sa">Satélite</button></div></div>
+      <div class="jx-road-g">
+        <div class="chart rv"><svg class="jx-st"></svg><div class="lg">${PART.map(([k, n, c]) => `<span><i style="background:${c}"></i>${n}</span>`).join('')}</div></div>
+        <aside class="sum rv"><div><b data-hit></b><span>llegamos a 3,000 en el escenario base</span></div><div class="ops"><b data-ops></b><span>personas más al día que tienen que sumar los cambios de oferta y horario para octubre</span></div><div class="sc" data-sc></div></aside>
+      </div>
+      ${BUB('Operaciones', 'la mayor parte del camino es de oferta y horario: eso vemos en la siguiente lámina.')}`);
+    const S0 = $('.jx-st', p);
+    const draw = animate => {
+      S0.innerHTML = ''; const W = S0.clientWidth || 700, Hh = S0.clientHeight || 340; S0.setAttribute('viewBox', `0 0 ${W} ${Hh}`);
+      const n = 11, pl = 40, pr = 10, pt = 14, pb = 30, md = model(s, 'base'), meta = S[s].meta, ymax = 50;
+      const bw = (W - pl - pr) / n * .62, X = i => pl + (W - pl - pr) * (i + .5) / n, Y = v => pt + (Hh - pt - pb) * (1 - v / ymax);
+      for (let g = 0; g <= 5; g++) { svg('line', { x1: pl, x2: W - pr, y1: Y(g * 10), y2: Y(g * 10), class: 'gl' }, S0); svg('text', { x: pl - 6, y: Y(g * 10) + 4, 'text-anchor': 'end', class: 'yl' }, S0).textContent = g * 10; }
+      const bars = [];
+      for (let m = 0; m < n; m++) { let y0 = 0; PART.forEach(([k, , c]) => { const v = md.comp[k][m] / 30; const r = svg('rect', { x: X(m) - bw / 2, y: Y(y0 + v), width: bw, height: Math.max(0, Y(y0) - Y(y0 + v)), fill: c }, S0); r._y = Y(y0 + v); r._h = Math.max(0, Y(y0) - Y(y0 + v)); r._b = Y(0); r._m = m; bars.push(r); y0 += v; }); svg('text', { x: X(m), y: Hh - 10, 'text-anchor': 'middle', class: 'xl' }, S0).textContent = MES[m]; }
+      svg('line', { x1: pl, x2: W - pr, y1: Y(meta), y2: Y(meta), class: 'meta' }, S0);
+      svg('text', { x: pl + 6, y: Y(meta) - 7, class: 'metat' }, S0).textContent = `Meta: +${meta} al día`;
+      const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+      $('[data-hit]', p).textContent = md.hit >= 0 ? cap(MESL[md.hit]) + (md.hit < 11 ? ' de 2027' : '') : 'Después de 2027';
+      $('[data-ops]', p).textContent = '+' + OPS[s];
+      const ba = model(s, 'baja').hit, al = model(s, 'alta').hit;
+      $('[data-sc]', p).innerHTML = `<span><i class="baja"></i>Baja: ${ba >= 0 && ba < 11 ? MESL[ba] : 'después de 2027'}</span><span><i class="alta"></i>Alta: ${al >= 0 ? MESL[al] : 'después de 2027'}</span>`;
+      if (animate && !REDUCE) bars.forEach(r => gsap.fromTo(r, { attr: { y: r._b, height: 0 } }, { attr: { y: r._y, height: r._h }, duration: .9, delay: .2 + r._m * .07, ease: 'expo.out' }));
+    };
+    $$('.jt-chips button', p).forEach(b => b.onclick = () => { s = b.dataset.s; $$('.jt-chips button', p).forEach(x => x.classList.toggle('on', x === b)); draw(true); });
+    return { el: p, enter() { s = 'sj'; $$('.jt-chips button', p).forEach(x => x.classList.toggle('on', x.dataset.s === 'sj')); reveal(p, .1); popBub(p); draw(true); } };
+  },
+};
+
+/* ============ 13. Cambios que tocan a operación ============ */
+const OPX = [
+  ['tag', 'Una promoción de primera visita', 'El encargo: ayudarnos a diseñar una oferta tan atractiva que alguien venga por primera vez, pruebe la calidad de Asadito y quiera regresar. Es inversión de adquisición: el precio cubre lo que cuesta atender esa visita.', 'Piso del precio: lo que cuesta la comida de una persona, <b>$142</b> en SJ y <b>$196</b> en Satélite, sin IVA.', 'Chili\u2019s gana con $199 a la vista; «pagas poco y comes bien» (Roberto)'],
+  ['clock', 'Comer en una hora', 'Un circuito para oficina: primer plato en menos de 10 minutos y la cuenta sin esperar.', 'La mesa de dos se queda <b>107 min</b> en SJ y <b>85</b> en Satélite de lunes a jueves.', 'Tres competidores sirven el primer plato en menos de 10 minutos'],
+  ['heart', 'Invitar a volver, siempre', 'Ofrecer la tarjeta en cada mesa y registrar la segunda visita.', 'Hoy regresan <b>5 y 7</b> de cada 100; la meta es 10 y 14.', '9 de 10 competidores no invitaron a volver; «Yo quiero esa tarjetita» (Vero)'],
+  ['plate', 'Porción contra precio', 'Que el plato se vea completo con acompañamientos, sin subir el costo.', 'Porción chica para el precio aparece en las opiniones bajas de Google.', '6 de 10 visitas: porción generosa en la competencia'],
+  ['music', 'Música para platicar', 'Mantener el volumen bajo y cuidar la sobremesa: es ventaja contra la competencia.', 'En Satélite, opiniones bajas mencionan música alta.', '«la música la tratan de mantener bajita para que las personas platiquen» (Manu)'],
+  ['star', 'Pedir reseña y fotos', 'Al cerrar la cuenta, invitar a calificar en Google y subir fotos reales.', 'Google: <b>4.8</b> en SJ y <b>4.7</b> en Satélite.', '«4 cachitos... mi último empujón» (Manu); ningún competidor lo pidió'],
+];
+const j13 = {
+  ch: CH.g, mode: '2d', title: 'Lo que tiene impacto directo en operación',
+  src: 'Costo de la comida por persona: ticket sin IVA por el costo de alimentos y bebidas de noviembre (SJ $590 × 24.15%; Satélite $543 × 36.14%). Estancia de mesas: SevenRooms, lunes a jueves. Regreso: SevenRooms (cifra oficial). Opiniones: Google y voz del cliente. Competencia: cuestionario de las visitas. Citas: focus group del 17 de diciembre.',
+  steps: [{ note: 'Todo lo anterior se conecta aquí. Estas son las acciones del plan que tocan a operación, cada una con su porqué. La más importante es un encargo: ayudarnos a diseñar una promoción de primera visita tan atractiva que alguien venga, pruebe la calidad de Asadito y quiera regresar. La tratamos como inversión de adquisición, con un precio que cubra el costo de atender esa primera visita.' }],
+  build() {
+    const p = tpl(page('jt jx-ops'), `<h1 class="rv">Lo que tiene impacto directo en operación</h1>
+      <div class="jx-ops-g">${OPX.map(([k, t, d, dato, ev], i) => `<article class="rv ${i === 0 ? 'hero' : ''}"><span class="ico">${ic(k)}</span><b>${t}</b><p>${d}</p><div class="dt">${ic('chart')}<span>${dato}</span></div><div class="ev">${ic('chat')}<span>${ev}</span></div></article>`).join('')}</div>`);
+    return enterStd(p);
+  },
+};
+
+/* ============ 14. Qué nos dice cada herramienta ============ */
+const TOOLS = [
+  ['ElCheff', 'Satélite', 'Hora de apertura y cierre de cada mesa, personas, ticket y platillos. Los códigos de cada promoción.', ['Conversión']],
+  ['Simphony', 'San Jerónimo', 'Descuentos con nombre: cuántas veces se canjeó cada código y por cuánto.', ['Conversión']],
+  ['SevenRooms', 'Las dos', 'Perfil de cada cliente, de qué medio llegó, cada cuánto vuelve y encuesta después de la visita.', ['Conversión', 'Fidelización']],
+  ['OpenTable', 'Las dos', 'Reservas y comensales; regreso mes a mes y opiniones de Google y TripAdvisor.', ['Conversión', 'Fidelización']],
+  ['Uber Eats', 'San Jerónimo', 'Su propio funnel: de cada 100 que ven la tienda, 6 abren el menú; de esos, 8 piden. Etiquetas como «no vale lo que cuesta».', ['Interés', 'Conversión']],
+  ['Google Business Profile', 'Las dos', 'Vistas, palabras que buscaron, rutas pedidas y llamadas por día y hora.', ['Visibilidad', 'Interés']],
+  ['Meta Business Suite', 'Las dos', 'Alcance, clics, mensajes y registros de cada anuncio.', ['Visibilidad', 'Leads']],
+  ['Luyoa', 'Las dos', 'Sellos en el Wallet: frecuencia exacta de cada socio sin depender del mesero.', ['Fidelización']],
+  ['Encuesta en mesa', 'Las dos', '¿Cómo supieron de nosotros? La pregunta que une todo lo anterior.', ['Conversión']],
+];
+const STG = ['Visibilidad', 'Interés', 'Leads', 'Conversión', 'Fidelización'];
+const j14 = {
+  ch: CH.h, mode: '2d', title: 'Qué nos dice cada herramienta que ya tenemos',
+  src: 'Herramientas en uso en Asadito. Uber Eats: 42,639 personas vieron la tienda, 2,750 el menú y 223 pidieron (diciembre de 2025 a octubre de 2026). Luyoa en contratación. SevenRooms se puede conectar con Simphony; con ElCheff, por confirmar.',
+  steps: [{ note: 'Para medir todo no hace falta comprar nada: casi todo ya lo tenemos. Cada herramienta responde una parte del funnel. Toquen una etapa para ver qué herramientas la cuentan.' }],
+  build() {
+    let st = null;
+    const p = tpl(page('jt jx-tools'), `<div class="jt-hd"><h1 class="rv">Qué nos dice cada herramienta que ya tenemos</h1>
+        <div class="jt-chips rv" role="group" aria-label="Etapa"><button class="on" data-s="">Todo</button>${STG.map(x => `<button data-s="${x}">${x}</button>`).join('')}</div></div>
+      <div class="jx-tg">${TOOLS.map(([n, w, d, ss]) => `<article class="rv" data-s="${ss.join('|')}"><div class="hd"><b>${n}</b><small>${w}</small></div><p>${d}</p><div class="tg">${ss.map(x => `<span>${x}</span>`).join('')}</div></article>`).join('')}</div>
+      ${BUB('Sistemas', 'conectar SevenRooms con Simphony para saber qué pide cada cliente, y crear los códigos de cada medio antes del 1 de febrero.')}`);
+    const draw = () => { $$('.jt-chips button', p).forEach(b => b.classList.toggle('on', b.dataset.s === (st || ''))); $$('.jx-tg article', p).forEach(e => e.classList.toggle('dim', !!st && !e.dataset.s.split('|').includes(st))); };
+    $$('.jt-chips button', p).forEach(b => b.onclick = () => { st = b.dataset.s || null; draw(); });
+    return enterStd(p, () => { st = null; draw(); });
+  },
+};
+
+/* ============ 15. Propuestas por área ============ */
+const AREAS = [
+  ['store', 'Operaciones y piso', ['Diseñar con Marketing la promoción de primera visita', 'Invitar a volver y ofrecer la tarjeta en cada mesa', 'Capturar el código y el origen de cada mesa', 'Circuito de comida en una hora']],
+  ['pot', 'Cocina', ['Porción que se vea completa sin subir el costo', 'Revisar la receta del menú ejecutivo en Satélite']],
+  ['chat', 'Marketing', ['Pedir reseña y fotos reales en Google', 'Dar seguimiento a cada lead y a la segunda visita', 'Revisar el tablero cada 2 semanas']],
+  ['hand', 'PR y B2B', ['Convenios con las oficinas cercanas, cada una con su código']],
+  ['gear', 'Sistemas', ['Códigos por medio en Simphony y ElCheff', 'Conectar SevenRooms con la caja']],
+  ['coin', 'Finanzas', ['Validar el costo de alimentos por sucursal', 'Revisar la reserva en el día 45']],
+];
+const j15 = {
+  ch: CH.h, mode: '2d', title: 'Así se reparten las propuestas',
+  steps: [{ note: 'En resumen, así se reparten las propuestas que fuimos viendo, por área. Ninguna es nueva: cada una salió de un dato de las láminas anteriores. Conversemos.' }],
+  build() {
+    const p = tpl(page('jt jx-sum'), `<h1 class="rv">Así se reparten las propuestas</h1>
+      <div class="jx-sum-g">${AREAS.map(([k, a, ls]) => `<article class="rv"><div class="hd"><span class="ico">${ic(k)}</span><b>${a}</b></div><ul>${ls.map(l => `<li>${l}</li>`).join('')}</ul></article>`).join('')}</div>
       <p class="rv jt-conv">Conversemos.</p>
       <nav class="jt-quiet rv"><a href="?anexo#m1">Anexo</a><button class="jt-lockb" aria-label="Respaldo">${ic('lock')}</button></nav>`);
     $('.jt-lockb', p).onclick = e => { e.stopPropagation(); window.__respaldo && window.__respaldo(); };
@@ -392,6 +503,7 @@ const j12 = {
   },
 };
 
-export const JUNTA = [j1, j2, j3, j4, j5, j6, j7, j8, j9, j10, j11, j12];
+export const JUNTA = [j1, j2, j3, j4, j5, j6, j7, j8, j9, j10, j11, j12, j13, j14, j15];
 JUNTA.forEach((s, i) => { s.n = i + 1; s.part = s.ch; });
 export const JUNTA_PARTS = [...new Set(JUNTA.map(s => s.ch))];
+export const MODEL = model;
