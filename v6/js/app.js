@@ -1,7 +1,8 @@
 /* El recorrido completo: papel (2D) y maqueta (3D) en una sola historia. */
 import * as W from './world.js';
 import { $, REDUCE } from './paper.js';
-import { SLIDES } from './slides.js';
+import { SLIDES, PARTS, ANEXO } from './slides.js';
+import './respaldo.js';
 
 const PRESENTER = new URLSearchParams(location.search).has('presenter');
 const bc = 'BroadcastChannel' in window ? new BroadcastChannel('asadito-hibrido') : null;
@@ -13,7 +14,6 @@ const link = (s, r) => `${SHEET}/edit#gid=${GID[s] || GID['Léeme']}${r ? '&rang
 /* cada diapositiva puede tener varios pasos; cada paso es un momento */
 const BEATS = []; window.__beats = () => BEATS.map((b, i) => `m${i + 1} s${b.si + 1} ${b.slide.title}`).join('\n'); window.__dump = () => JSON.stringify(BEATS.map((b, i) => ({ m: i + 1, s: b.si + 1, ch: b.slide.ch, title: b.slide.title, src: b.slide.src, data: b.slide.data, k: b.kicker, q: b.q, num: b.num, txt: b.txt, sub: b.sub, st: b.title, note: b.note })));
 SLIDES.forEach((s, si) => (s.steps || [{}]).forEach((st, k) => BEATS.push({ slide: s, si, k, zone: s.zone, ...st })));
-const PARTS = ['Apertura', 'Parte I', 'Parte II', 'Parte III', 'Parte IV', 'Parte V'];
 
 let cur = -1, mounted = null, busy = Promise.resolve(), mode = '2d';
 const paper = $('#paper');
@@ -21,12 +21,12 @@ const paper = $('#paper');
 function chrome(b) {
   $('#chName').textContent = b.slide.ch;
   const pi = PARTS.indexOf(b.slide.part); $('#chTrack').innerHTML = PARTS.map((c, i) => `<i title="${c}" class="${i === pi ? 'on' : i < pi ? 'done' : ''}"></i>`).join('');
-  $('#pos').textContent = `${b.si + 1} de ${SLIDES.length}`;
+  $('#pos').textContent = `${b.si + 1} de ${SLIDES.length}${ANEXO ? ' (anexo)' : ''}`;
   const d = b.data || b.slide.data, a = $('#data');
   if (d) { a.href = link(...[].concat(d)); a.hidden = false; } else a.hidden = true;
   const src = $('#src'), txt = b.src ?? b.slide.src ?? '';
   if (src.textContent !== txt) { gsap.to(src, { opacity: 0, duration: .2, onComplete: () => { src.textContent = txt; gsap.to(src, { opacity: 1, duration: .5 }); } }); }
-  history.replaceState && history.replaceState(null, '', '#m' + (cur + 1));
+  history.replaceState && history.replaceState(null, '', location.search + '#m' + (cur + 1));
 }
 function caption3d(b) {
   const els = ['#capKicker', '#capQ', '#capNum', '#capTxt', '#capSub', '#capLeg'].map(s => $(s)); gsap.killTweensOf(els); gsap.killTweensOf('#capTxt .w');
