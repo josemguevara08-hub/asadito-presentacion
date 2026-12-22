@@ -476,9 +476,9 @@ const j14 = {
 const COLE = { pes: '#FFA08C', esp: '#FFFFFF', opt: '#8FE0C0' };
 const j15 = {
   ch: CH.f, title: 'Cuándo se paga el plan y cuándo llegamos a 3,000', osc: 1, w: cam(14, { cielo: 'noche', z: .2 }),
-  src: 'Optimista: Excel "Asadito por sucursal 2027". Esperado y pesimista: Excel v17, con datos de SevenRooms y OpenTable. Cada número son las personas que llegan de más al día en ese mes: optimista arriba, esperado en globo y pesimista abajo. Dinero: lo que va dejando la gente de la campaña después de pagar la comida, acumulado y sin IVA; blanco es esperado y optimista, rojo pesimista. Es una proyección, no fechas garantizadas.',
+  src: 'Optimista: Excel "Asadito por sucursal 2027". Esperado y pesimista: Excel v17, con datos de SevenRooms y OpenTable. Números: personas más al día en cada mes. Dinero: lo que deja la gente de la campaña después de pagar la comida, acumulado al cierre de mes, sin IVA y con su propia escala; en los tres escenarios se paga el mismo mes. Es una proyección.',
   steps: [
-    { note: 'San Jerónimo, los tres escenarios juntos. Cada línea son las personas que llegan de más al día. La raya punteada de arriba es la meta: 37, que son las que faltan para 3,000 al mes. Abajo está el dinero: lo que va dejando la campaña contra lo que cuesta el plan, 149,784 pesos. Se cruzan en abril, en los tres escenarios. Vean cómo crece mes a mes: en el esperado, 3 en febrero, 20 en abril, 27 en julio. El optimista cruza la meta en octubre. El esperado cierra el año en 35: le faltan 2. El pesimista cierra en 24: le faltan 13.' },
+    { note: 'San Jerónimo, los tres escenarios juntos. Cada línea son las personas que llegan de más al día. La raya punteada amarilla es la meta: 37, que son las que faltan para 3,000 al mes. La raya punteada blanca es lo que cuesta el plan, 149,784 pesos; la línea azul es el dinero que va dejando la campaña. En abril ya la pasó, en los tres escenarios. Vean cómo crece mes a mes: en el esperado, 3 en febrero, 20 en abril, 27 en julio. El optimista cruza la meta en octubre. El esperado cierra el año en 35: le faltan 2. El pesimista cierra en 24: le faltan 13.' },
     { note: 'Satélite. Aquí la meta son 33. Aquí el plan cuesta 195,043 y se paga en mayo en los tres, un mes después, porque lleva más pósters y convenios y la comida pesa más. El optimista llega en julio y el esperado en noviembre. El pesimista cierra en 23: le faltan 10.' },
     { note: 'Las dos juntas. La meta son 70 más al día, es decir, 6,000 comensales al mes entre ambas. El plan completo se paga en mayo en los tres. El optimista llega en septiembre. El esperado cierra diciembre prácticamente en la meta: 69.9 de 70. El pesimista cierra en 47: le faltan 23.' },
   ],
@@ -490,21 +490,20 @@ const j15 = {
     const V = $('.cv', p);
     const draw = d0 => {
       tl && tl.kill(); V.innerHTML = '';
-      const W = V.clientWidth || 1070, H = V.clientHeight || 560, n = 11, pl = 60, pr = 96, pt = 40, pb = 236, m0 = H - 176, m1 = H - 46, bw = (W - pl - pr) / n, Q = ESC.map(e => [e[0], serie(k, e[0])]), meta = Q[0][1].meta, mp = paga(k, 'esp');
+      const W = V.clientWidth || 1070, H = V.clientHeight || 560, n = 11, pl = 60, pr = 96, pt = 40, pb = 50, m1 = H - 50, bw = (W - pl - pr) / n, Q = ESC.map(e => [e[0], serie(k, e[0])]), meta = Q[0][1].meta, mp = paga(k, 'esp');
       V.setAttribute('viewBox', `0 0 ${W} ${H}`);
       const top = Math.max(...Q.map(q => q[1].dia[10])) * 1.12, st = top > 80 ? 20 : 10, X = i => pl + bw * (i + .5), Y = v => H - pb - (H - pt - pb) * v / top;
       const t = (x, y, tx, cl, an = 'middle', par = V) => { const e = svg('text', { x, y, 'text-anchor': an, class: cl }, par); e.textContent = tx; return e; };
       const bd = svg('g', { class: 'pg' }, V); svg('rect', { x: X(mp) - bw / 2, y: 6, width: bw, height: m1 - 6, rx: 10 }, bd);
       for (let v = 0; v <= top; v += st) { svg('line', { x1: pl, x2: W - pr, y1: Y(v), y2: Y(v), class: 'gl' }, V); t(pl - 12, Y(v) + 6, v ? '+' + v : '0', 'yl', 'end'); }
-      MES.forEach((m, i) => t(X(i), H - 14, m, 'xl' + (i === mp ? ' on' : '')));
+      MES.forEach((m, i) => { svg('line', { x1: X(i), x2: X(i), y1: m1, y2: m1 + 8, class: 'tk' }, V); t(X(i), m1 + 34, may(m), 'xl' + (i === mp ? ' on' : '')); }); t(pl - 12, m1 + 34, '2027', 'xl', 'end');
       svg('line', { x1: pl, x2: X(10), y1: Y(meta), y2: Y(meta), class: 'inv' }, V); t(pl + 6, Y(meta) - 13, `Meta: ${meta} más al día`, 'invt', 'start');
-      /* abajo, el dinero: lo que va dejando la campaña contra lo que cuesta el plan. El acumulado de cada mes va al cierre del mes */
-      const inv = Q[1][1].inv, mxD = Q[1][1].din[10] * 1.04, YD = v => m1 - (m1 - m0) * v / mxD, XD = i => pl + bw * i;
-      svg('line', { x1: pl, x2: W - pr, y1: m1, y2: m1, class: 'gl' }, V); t(pl - 12, m1 + 6, '$0', 'yl', 'end'); t(pl + 6, m0 - 10, 'Dinero que deja la campaña', 'pt', 'start');
-      svg('line', { x1: pl, x2: W - pr, y1: YD(inv), y2: YD(inv), class: 'inv pl' }, V); t(W - pr - 6, YD(inv) + 27, `Lo que cuesta el plan: ${money(inv)}`, 'invt pl', 'end');
+      /* el dinero va en la misma gráfica con su propia escala: la raya de lo que cuesta el plan queda a 15% de la altura, debajo de las líneas de personas. Cada punto cae en su mes: acumulado al cierre */
+      const inv = Q[1][1].inv, din = Q[1][1].din, YD = v => m1 - (m1 - pt) * .15 * v / inv;
+      svg('line', { x1: pl, x2: W - pr, y1: YD(inv), y2: YD(inv), class: 'inv pl' }, V); t(W - pr - 4, YD(inv) + 28, `Lo que cuesta el plan: ${money(inv)}`, 'invt pl', 'end');
       const id = 'yc' + Math.round(performance.now()), rc = svg('rect', { x: 0, y: 0, width: W, height: H }, svg('clipPath', { id }, svg('defs', {}, V))), gr = svg('g', { 'clip-path': `url(#${id})` }, V), tops = [];
       Q.forEach(([q, s]) => svg('path', { d: 'M' + s.dia.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join('L'), class: 'li ' + q, stroke: COLE[q] }, gr));
-      const din = q => [0, ...Q.find(x => x[0] === q)[1].din]; ['pes', 'esp'].forEach(q => svg('path', { d: 'M' + din(q).map((v, i) => `${XD(i).toFixed(1)},${YD(v).toFixed(1)}`).join('L'), class: 'li din', stroke: COLE[q] }, gr));
+      { const d = din.map((v, i) => `${X(i).toFixed(1)},${YD(v).toFixed(1)}`).join('L'); svg('path', { d: `M${X(0)},${m1}L${d}L${X(10)},${m1}Z`, class: 'arD' }, gr); svg('path', { d: 'M' + d, class: 'li din' }, gr); }
       /* cada mes, las personas más al día: optimista arriba, esperado en globo, pesimista abajo */
       const [P, E, O] = Q.map(q => q[1]);
       MES.forEach((_, i) => { const x = X(i), yo = Y(O.dia[i]), ye = Y(E.dia[i]), yp = Y(P.dia[i]), g = svg('g', { class: 'nm' }, V), te = mues(E.dia[i], meta), on = i === llega(k, 'esp'), w = te.length > 2 ? 66 : 56, tt = v => '+' + mues(v, meta);
@@ -512,10 +511,10 @@ const j15 = {
         if (i) { t(x, Math.min(yo, ye - 4) - 18, tt(O.dia[i]), 'no', 'middle', g).style.fill = COLE.opt; t(x, Math.max(yp, ye + 4) + 30, tt(P.dia[i]), 'no', 'middle', g).style.fill = COLE.pes; }
         g._x = x; tops.push(g); });
       [['opt', O], ['esp', E]].forEach(([q, s]) => { const m = llega(k, q); if (m < 0) return; const y = Y(s.dia[m]), g = svg('g', { class: 'cz' }, V); if (q === 'opt') svg('circle', { cx: X(m), cy: y, r: 9, fill: COLE[q] }, g); t(X(m) + (q === 'opt' ? 26 : 0), q === 'opt' ? Math.min(y, Y(E.dia[m]) - 4) - 42 : y + 46, may(MESL[m]), 'czt', q === 'opt' ? 'end' : 'middle', g).style.fill = q === 'opt' ? COLE.opt : '#FFD68A'; g._x = X(m); tops.push(g); });
-      { const a = din('esp')[mp], b = din('esp')[mp + 1], x = XD(mp + (inv - a) / (b - a)), g = svg('g', { class: 'pay' }, V); svg('circle', { cx: x, cy: YD(inv), r: 18, class: 'ha' }, g); svg('circle', { cx: x, cy: YD(inv), r: 9 }, g); t(x - 24, YD(inv) - 14, `Se paga en ${MESL[mp]}`, 'pyt', 'end', g); g._x = x; tops.push(g); }
-      ['esp', 'pes'].forEach(q => { const v = din(q)[11], g = svg('g', {}, V); t(XD(11) + 10, YD(v) + (q === 'pes' ? 20 : 0), '$' + fmt(v / 1000) + ' mil', 'dn', 'start', g).style.fill = COLE[q]; g._x = X(10); tops.push(g); });
+      { const x = X(mp), y = YD(din[mp]), g = svg('g', { class: 'pay' }, V); svg('circle', { cx: x, cy: y, r: 18, class: 'ha' }, g); svg('circle', { cx: x, cy: y, r: 9 }, g); t(x + 14, y - 27, `Se paga en ${MESL[mp]}`, 'pyt', 'start', g); g._x = x; tops.push(g);
+        const e = svg('g', {}, V); t(X(10) + 16, YD(din[10]) + 9, '$' + fmt(din[10] / 1000) + ' mil', 'dn', 'start', e); t(X(10) - 4, YD(din[9]) + 32, 'Dinero que deja la campaña', 'pt', 'end', e); e._x = X(10); tops.push(e); }
       if (REDUCE) return;
-      const D = 6, a = X(0) - bw / 2, z = X(10) + bw / 2, at = x => d0 + D * (x - a) / (z - a), o = { x: a }; tl = gsap.timeline(); rc.setAttribute('width', a);
+      const D = 6, a = X(0), z = X(10), at = x => d0 + D * (x - a) / (z - a), o = { x: a }; tl = gsap.timeline(); rc.setAttribute('width', a);
       tl.to(o, { x: z + 2, duration: D, ease: 'none', onUpdate: () => rc.setAttribute('width', o.x) }, d0).fromTo(bd, { opacity: 0 }, { opacity: 1, duration: .8 }, at(X(mp)));
       tops.forEach(g => tl.fromTo(g, { opacity: 0 }, { opacity: 1, duration: .5 }, at(g._x)));
     };
