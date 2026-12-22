@@ -317,7 +317,7 @@ const CRZ = [
 const SOR = [
   ['team', 'El veto', 'Quien no come mariscos puede cambiar el plan de todos', 'Enseñar arrachera y hamburguesa', 'A 1 de 10 ya le pasó; 2 de 10 no son fans del marisco'],
   ['tag', 'El precio que nadie ve', 'Las fotos gustan, pero sin precio parece caro', 'Foto con precio: ejecutivo de $290', '2 de 10 nos imaginan un poco caros'],
-  ['coin', 'La botella sin inflar', 'Un cliente frecuente ya lo valora', 'Decirlo en el after de San Jerónimo', 'Lo mencionó una persona'],
+  ['coin', 'La botella sin inflar', 'Un cliente frecuente ya lo valora', 'Decirlo en la sobremesa de San Jerónimo', 'Lo mencionó una persona'],
   ['card', 'La tarjeta en la guantera', 'Un cliente la tiene, pero no la trae', 'Llevarla en el celular con Luyoa', '8 de 10 la quieren en el celular'],
 ];
 const j9 = {
@@ -546,7 +546,7 @@ const ACC = [
   ['chat', 'mk', 'Que nos recomienden', 7, 6, 'Pedir la reseña al pagar', 'Marketing y Piso'],
   ['cal', 'mk2', 'Seguir con lo que funcionó', 3, 3, 'Con el presupuesto anual', 'Marketing'],
   ['loop', 're', 'Que los clientes nuevos vuelvan', 20, 16, 'Plato lleno, trato y tarjeta', 'Piso, Cocina y Marketing'],
-  ['clock', 'ho', 'Cambio de horario y ofertas', 7, 9, 'Más horas y otro afterwork', 'Operaciones, Cocina y Dirección'],
+  ['clock', 'ho', 'Cambio de horario y ofertas', 7, 9, 'Más horas y una oferta de sobremesa', 'Operaciones, Cocina y Dirección'],
 ];
 const j16 = {
   ch: CH.f, title: 'Lo que tenemos que hacer juntos para llegar a 3,000 en 2027', osc: 1, w: cam(15, { cielo: 'noche', z: .23, llena: .85 }),
@@ -581,15 +581,16 @@ const EVI = [
 ];
 const PRU = [
   ['plate', 'Guarniciones que llenen el plato', 'Más tostadas y verduras en el aguachile y el coctel', '7 de 7', 'volverían donde el plato se vio lleno', 'Calificación de la porción en la encuesta'],
-  ['music', 'Un afterwork distinto al anterior', 'Bebida, botana, música y mesa para grupos, todo junto los jueves', '9 de 100', 'llegan después de las 5:30 en San Jerónimo; en Satélite, 14', 'Mesas abiertas desde las 5:30'],
-  ['card', 'Recompensas que se sientan personales', 'Luyoa desde enero y SevenRooms: su platillo, su fecha y su mesero al cerrar la visita', '5 y 7 de 100', 'clientes nuevos vuelven hoy', 'Quién volvió y con qué recompensa'],
-  ['spark', 'Un mejor ambiente', 'Música, luz y acomodo según la hora', '4 de 5', 'en ambiente sacó Fisher’s, pero no se puede platicar', 'Calificación del ambiente en la encuesta'],
+  ['camera', 'Todo nuestro material, más visual', 'Carta, mesa, pósters, redes y Google: llenos de fotos reales que respalden los gráficos, con porción y precio', '5 de 10', 'participantes quieren ver la porción antes de decidir', 'Qué platillos suben y qué pieza trae más códigos'],
+  ['card', 'Recompensas que se sientan personales', 'Luyoa desde enero y SevenRooms: su platillo, su fecha y su mesero', '5 y 7 de 100', 'clientes nuevos vuelven hoy', 'Quién volvió y con qué recompensa'],
 ];
+/* La sobremesa: qué hacen los demás. Chili's: vigente del 7-ene-2026 al 31-ene-2027; Fisher's, Barrita y Los Arcos: visitas del 16 al 19 de diciembre. */
+const OTR = [['Chili’s', '"3 para mí" a $199, todos los días'], ['Fisher’s', 'Botellas a precio de súper, los miércoles'], ['Barrita de Mar', 'Ruleta de cumpleaños'], ['Los Arcos', 'Un ceviche de cortesía, sin descuento']];
 const j17 = {
   ch: CH.g, title: 'Qué Asadito queremos ser, y qué probamos en piso', w: cam(16, { cielo: 'hueso', llena: .9 }),
   steps: [
     { src: 'Cuentas de salón de lunes a jueves, abril a octubre de 2026 (San Jerónimo a septiembre): 1,535 y 1,638. Descuento: días arriba y abajo de la mitad; en Satélite, 38 y 33 personas, diferencia no concluyente. Desde las 5:30: desde la apertura. Opiniones de 1 a 3 estrellas. Visitas: 10 respuestas de nuestro equipo. OpenTable: noviembre de 2025 a agosto de 2026. Mercado: OpenTable vía Publimetro (4-dic-2026) y Fortune (1-oct-2026).', note: 'Cruzamos todo lo que tenemos: punto de venta, OpenTable, Google, Uber Eats, las visitas a la competencia, el focus group y el mercado. Y apuntan al mismo lado: el reajuste es calidad para quedarse, con el plato lleno y el precio claro. No es cambiar de concepto; es cumplir lo que ya promete nuestro manual, un lugar sin prisa. Uno: quien se queda gasta más. Entre semana, en San Jerónimo, las mesas de más de dos horas son 3 de cada 10 y dejan casi la mitad de la venta: 748 pesos por persona contra 493. Dos: los días con más descuento no llega más gente en San Jerónimo; en Satélite la diferencia es chica y no es concluyente. En cambio el ejecutivo, que es un precio claro, lo piden 3 de cada 10. Tres: la fiesta hoy no es nuestro negocio; la noche es 7 y 13 por ciento de la venta entre semana, y esa gente gasta menos por persona. Cuatro: lo que más nos reclaman es el sabor, antes que la porción; por ahí se empieza. Cinco: donde el plato se vio lleno, volveríamos. Y seis: los pocos que regresan hacen más de una tercera parte de las visitas en San Jerónimo. Afuera pasa igual: Red Lobster perdió 23.5 millones de dólares en medio año con el camarón ilimitado, aunque no fue la única causa de su quiebra. ¿Qué nos haría cambiar de opinión? Que quien llega con promoción regrese igual o más; eso lo vamos a medir con los códigos.' },
-    { src: 'Porción, ambiente y música: cuestionario de las visitas. Personas de lunes a jueves en mesas abiertas desde las 5:30: ElCheff (Excel v17, Noche_Desde_1730). Regreso de clientes nuevos: SevenRooms (8_Historia). De lunes a miércoles se cierra a las 7; de jueves a sábado, a las 9. Luyoa en contratación.', note: 'Y esto es lo que probamos en piso para llegar ahí. Uno, guarniciones: que el aguachile y el coctel se vean llenos sin subir la proteína. Dos, el afterwork: para que no sea como la última vez, no probamos una cosa suelta, sino bebida, botana, música y mesa para grupos al mismo tiempo, los jueves, que es cuando cerramos a las 9. Lo medimos con las mesas que se abren desde las 5:30. Tres, lealtad: con Luyoa desde enero y las acciones de SevenRooms, cada visita se cierra con una recompensa que se sienta personal, no con algo que le toca a todos. Así sabemos quién volvió y qué lo trajo. Y cuatro, el ambiente: probar música, luz y acomodo según la hora. Fisher’s sacó 4 de 5, pero ahí no se puede platicar; y en Satélite ya hay opiniones que se quejan de la música alta.' },
+    { src: 'Mesas a las 4 de la tarde: cuentas de salón de lunes a jueves abiertas antes de las 4 y cerradas después, abril a octubre de 2026 (San Jerónimo a septiembre). Lo que hacen los demás: visitas del 16 al 19 de diciembre; la vigencia de Chili’s, Promodescuentos. Porción: visitas y focus group. Regreso de clientes nuevos: SevenRooms (8_Historia). En Satélite el alcohol se vende por copa y con alimentos. Luyoa en contratación.', note: 'Y esto es lo que probamos en piso para llegar ahí. Primero, la sobremesa. En lugar de traer gente nueva en la noche, trabajamos con la que ya está sentada: a las 4 de la tarde, la mitad de las mesas del día en San Jerónimo sigue ahí, y en Satélite, más de una tercera parte. Queremos que se queden por el ambiente y por la oferta: café, postre, botana y bebida, con música que deje platicar. Y aquí abrimos la discusión: ¿nos atrevemos a una promoción agresiva? Los demás ya tienen la suya: Chili’s, su 3 para mí de 199 todos los días; Fisher’s, botellas a precio de súper los miércoles; Barrita, una ruleta de cumpleaños; y Los Arcos no descuenta, regala un ceviche. Si la hacemos, que sea solo en la sobremesa y con principio y fin, para no vivir del descuento. Ojo: en Satélite el alcohol se vende por copa y con alimentos. Además, tres pruebas: guarniciones que llenen el plato sin subir la proteína; todo nuestro material más visual, no solo la carta: también lo que va en la mesa, los pósters, las redes y Google, lleno de fotos reales que respalden los gráficos y enseñen porción y precio, siempre que el platillo llegue como en la foto; y recompensas personales con Luyoa y SevenRooms.' },
   ],
   build() {
     const p = sec('ope', `<h1><span class="k0">El reajuste que indican los datos</span><span class="k1">Lo que probamos en piso</span></h1>
@@ -598,8 +599,13 @@ const j17 = {
             <dl><dt>Se queda</dt><dd>El lugar: 4.8 y 4.7 en Google</dd><dt>Se ajusta</dt><dd>Sazón constante, guarniciones, porción y precio a la vista, y cerrar bien la visita</dd><dt>No conviene</dt><dd>Vivir del descuento, de la fiesta o de lo ilimitado</dd></dl></article>
           <div class="ev">${EVI.map(([k, t, n, d, f]) => `<article><h3>${ic(k)}${t}</h3><b>${n}</b><p>${d}</p><small>${f}</small></article>`).join('')}</div>
           <p class="co"><span>Afuera pasa igual: 88% de los comensales en México ve muy importante la relación calidad-precio, y Red Lobster perdió 23.5 millones de dólares en medio año con el camarón ilimitado.</span><b>¿Vamos por aquí?</b></p></div>
-        <div class="pr k1">${PRU.map(([k, n, q, d, s, m]) => `<article>${ic(k)}<h2>${n}</h2><p>${q}</p><div class="da"><b>${d}</b><span>${s}</span></div><small>${ic('chart')}${m}</small></article>`).join('')}</div></div>
-      ${letrero('Operaciones', 'Operaciones puede ayudarnos a escoger el primer jueves de prueba y quién la lleva en cada sucursal.', 'r')}`);
+        <div class="pr k1">
+          <article class="sob"><h2>${ic('clock')}La sobremesa, nuestro mejor momento</h2><p>Que se queden por el ambiente y por la oferta: café, postre, botana y bebida, con música para platicar.</p>
+            <div class="da"><b>51%</b><span>de las mesas del día sigue sentada a las 4 de la tarde en San Jerónimo; en Satélite, 36%</span></div>
+            <div class="dis"><h3>${ic('chat')}¿Nos atrevemos a una promoción agresiva, solo en la sobremesa?</h3><ul>${OTR.map(([n, d]) => `<li><b>${n}</b>${d}</li>`).join('')}</ul></div>
+            <small>${ic('chart')}Mesas de más de 2 horas y gasto por persona</small></article>
+          <div class="tr">${PRU.map(([k, n, q, d, s, m]) => `<article>${ic(k)}<div><h2>${n}</h2><p>${q}</p></div><div class="da"><b>${d}</b><span>${s}</span></div><small>${ic('chart')}${m}</small></article>`).join('')}</div></div></div>
+      ${letrero('Operaciones', 'Operaciones puede ayudarnos a escoger la promoción de la sobremesa y el día de prueba en cada sucursal.', 'r')}`);
     const set = (k, t) => { p.dataset.k = k; const e = $('.y-sg', p); e.classList.toggle('off', k < 1);
       if (!k) { sale($('.de .con', p), t); sale($$('.ev article', p), t + .4, { st: .12 }); sale($('.co', p), t + 1.4); } else { sale($$('.pr article', p), t, { st: .15 }); if (!REDUCE) gsap.fromTo(e, { yPercent: 130 }, { yPercent: 0, duration: 1, delay: t + 1, ease: 'back.out(1.3)' }); } };
     return { el: p, enter(k) { set(k, T()); }, step(k) { set(k, .05); } };
@@ -637,9 +643,9 @@ const j18 = {
 
 /* ============ 19. Las propuestas, por área ============ */
 const AREAS = [
-  ['store', 'Operaciones y piso', ['Probar el afterwork completo los jueves', 'Cerrar cada visita: ofrecer la tarjeta y pedir la reseña', 'Probar música, luz y acomodo según la hora', 'Capturar el código y el origen de cada mesa']],
+  ['store', 'Operaciones y piso', ['Probar la sobremesa de lunes a jueves: ambiente y oferta', 'Cerrar cada visita: ofrecer la tarjeta y pedir la reseña', 'Probar música, luz y acomodo según la hora', 'Capturar el código y el origen de cada mesa']],
   ['pot', 'Cocina', ['Guarniciones que llenen el aguachile y el coctel', 'Revisar las recetas en Satélite']],
-  ['chat', 'Marketing', ['Mostrar el ejecutivo con foto real y precio', 'Recompensas personales con Luyoa y SevenRooms', 'Dar seguimiento a cada lead y a la segunda visita', 'Metas mensuales de clientes nuevos, revisadas cada 2 semanas']],
+  ['chat', 'Marketing', ['Todo el material más visual: fotos reales con porción y precio', 'Recompensas personales con Luyoa y SevenRooms', 'Dar seguimiento a cada lead y a la segunda visita', 'Metas mensuales de clientes nuevos, revisadas cada 2 semanas']],
   ['hand', 'PR y B2B', ['Convenios con las oficinas cercanas, cada una con su código', 'Ofrecer Asadito para comidas largas: cumpleaños y reuniones de equipo']],
   ['gear', 'Sistemas', ['Códigos por medio en Simphony y ElCheff', 'Conectar SevenRooms con Simphony']],
   ['coin', 'Finanzas', ['Confirmar el costo de alimentos de cada sucursal', 'Revisar la reserva en el día 45']],
