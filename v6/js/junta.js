@@ -476,9 +476,9 @@ const j14 = {
 const COLE = { pes: '#FFA08C', esp: '#FFFFFF', opt: '#8FE0C0' };
 const j15 = {
   ch: CH.f, title: 'Cuándo se paga el plan y cuándo llegamos a 3,000', osc: 1, w: cam(14, { cielo: 'noche', z: .2 }),
-  src: 'Optimista: Excel "Asadito por sucursal 2027". Esperado y pesimista: Excel v17, con datos de SevenRooms y OpenTable. Cada línea son las personas que llegan de más al día en ese mes, sumando campaña, regresos, recomendados, cambio de horario y ofertas y lo que siga funcionando. Meta: 37 más al día en San Jerónimo, 33 en Satélite y 70 juntas. El plan cuesta, sin IVA, $149,784 en San Jerónimo y $195,043 en Satélite. Es una proyección, no fechas garantizadas.',
+  src: 'Optimista: Excel "Asadito por sucursal 2027". Esperado y pesimista: Excel v17, con datos de SevenRooms y OpenTable. Cada número son las personas que llegan de más al día en ese mes: optimista arriba, esperado en globo y pesimista abajo. El plan cuesta, sin IVA, $149,784 en San Jerónimo y $195,043 en Satélite. Es una proyección, no fechas garantizadas.',
   steps: [
-    { note: 'San Jerónimo, los tres escenarios juntos. Cada línea son las personas que llegan de más al día. La raya punteada es la meta: 37, que son las que faltan para 3,000 al mes. En los tres el plan se paga en abril. El optimista cruza la meta en octubre. El esperado cierra el año en 35: le faltan 2. El pesimista cierra en 24: le faltan 13.' },
+    { note: 'San Jerónimo, los tres escenarios juntos. Cada línea son las personas que llegan de más al día. La raya punteada es la meta: 37, que son las que faltan para 3,000 al mes. En los tres el plan se paga en abril. Vean cómo crece mes a mes: en el esperado, 3 en febrero, 20 en abril, 27 en julio. El optimista cruza la meta en octubre. El esperado cierra el año en 35: le faltan 2. El pesimista cierra en 24: le faltan 13.' },
     { note: 'Satélite. Aquí la meta son 33. En los tres el plan se paga en mayo, un mes después, porque lleva más pósters y convenios y la comida pesa más. El optimista llega en julio y el esperado en noviembre. El pesimista cierra en 23: le faltan 10.' },
     { note: 'Las dos juntas. La meta son 70 más al día, es decir, 6,000 comensales al mes entre ambas. El plan completo se paga en mayo en los tres. El optimista llega en septiembre. El esperado cierra diciembre prácticamente en la meta: 69.9 de 70. El pesimista cierra en 47: le faltan 23.' },
   ],
@@ -490,18 +490,23 @@ const j15 = {
     const V = $('.cv', p);
     const draw = d0 => {
       tl && tl.kill(); V.innerHTML = '';
-      const W = V.clientWidth || 1070, H = V.clientHeight || 560, n = 11, pl = 60, pr = 74, pt = 50, pb = 46, bw = (W - pl - pr) / n, Q = ESC.map(e => [e[0], serie(k, e[0])]), meta = Q[0][1].meta, mp = paga(k, 'esp');
+      const W = V.clientWidth || 1070, H = V.clientHeight || 560, n = 11, pl = 60, pr = 20, pt = 64, pb = 46, bw = (W - pl - pr) / n, Q = ESC.map(e => [e[0], serie(k, e[0])]), meta = Q[0][1].meta, mp = paga(k, 'esp');
       V.setAttribute('viewBox', `0 0 ${W} ${H}`);
-      const top = Math.max(...Q.map(q => q[1].dia[10])) * 1.08, st = top > 80 ? 20 : 10, X = i => pl + bw * (i + .5), Y = v => H - pb - (H - pt - pb) * v / top;
+      const top = Math.max(...Q.map(q => q[1].dia[10])) * 1.12, st = top > 80 ? 20 : 10, X = i => pl + bw * (i + .5), Y = v => H - pb - (H - pt - pb) * v / top;
       const t = (x, y, tx, cl, an = 'middle', par = V) => { const e = svg('text', { x, y, 'text-anchor': an, class: cl }, par); e.textContent = tx; return e; };
-      const bd = svg('g', { class: 'pg' }, V); svg('rect', { x: X(mp) - bw / 2, y: pt - 40, width: bw, height: H - pb - pt + 40, rx: 10 }, bd); t(X(mp) + bw / 2 + 14, pt - 14, `En ${MESL[mp]} se paga el plan, en los tres`, 'pgt', 'start', bd);
+      const bd = svg('g', { class: 'pg' }, V); svg('rect', { x: X(mp) - bw / 2, y: pt - 40, width: bw, height: H - pb - pt + 40, rx: 10 }, bd); t(X(mp) + bw / 2 + 14, pt - 16, `En ${MESL[mp]} se paga el plan, en los tres`, 'pgt', 'start', bd);
       for (let v = 0; v <= top; v += st) { svg('line', { x1: pl, x2: W - pr, y1: Y(v), y2: Y(v), class: 'gl' }, V); t(pl - 12, Y(v) + 6, v ? '+' + v : '0', 'yl', 'end'); }
       MES.forEach((m, i) => t(X(i), H - 14, m, 'xl' + (i === mp ? ' on' : '')));
       svg('line', { x1: pl, x2: X(10), y1: Y(meta), y2: Y(meta), class: 'inv' }, V); t(pl + 6, Y(meta) - 13, `Meta: ${meta} más al día`, 'invt', 'start');
       const id = 'yc' + Math.round(performance.now()), rc = svg('rect', { x: 0, y: 0, width: W, height: H }, svg('clipPath', { id }, svg('defs', {}, V))), gr = svg('g', { 'clip-path': `url(#${id})` }, V), tops = [];
       Q.forEach(([q, s]) => svg('path', { d: 'M' + s.dia.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join('L'), class: 'li ' + q, stroke: COLE[q] }, gr));
-      Q.forEach(([q, s]) => { const m = llega(k, q), f = svg('g', {}, V); t(X(10) + 14, Y(s.dia[10]) + 9, '+' + mues(s.dia[10], s.meta), 'fv', 'start', f).setAttribute('fill', COLE[q]); f._x = X(10); tops.push(f);
-        if (m >= 0) { const g = svg('g', { class: 'cz' }, V); svg('circle', { cx: X(m), cy: Y(s.dia[m]), r: 11, fill: COLE[q] }, g); const e = t(X(m), Y(s.dia[m]) + (q === 'opt' ? -24 : 44), may(MESL[m]), 'czt', q === 'opt' ? 'end' : 'start', g); e.setAttribute('fill', COLE[q]); g._x = X(m); tops.push(g); } });
+      /* cada mes, las personas más al día: optimista arriba, esperado en globo, pesimista abajo */
+      const [P, E, O] = Q.map(q => q[1]);
+      MES.forEach((_, i) => { const x = X(i), yo = Y(O.dia[i]), ye = Y(E.dia[i]), yp = Y(P.dia[i]), g = svg('g', { class: 'nm' }, V), te = mues(E.dia[i], meta), on = i === llega(k, 'esp'), w = te.length > 2 ? 66 : 56, tt = v => '+' + mues(v, meta);
+        const r = svg('rect', { x: x - w / 2, y: ye - 17, width: w, height: 34, rx: 17, class: 'gb' + (on ? ' on' : '') }, g); t(x, ye + 8, '+' + te, 'gt', 'middle', g);
+        if (i) { t(x, Math.min(yo, ye - 4) - 20, tt(O.dia[i]), 'no', 'middle', g).style.fill = COLE.opt; t(x, Math.max(yp, ye + 6) + 34, tt(P.dia[i]), 'no', 'middle', g).style.fill = COLE.pes; }
+        g._x = x; tops.push(g); });
+      [['opt', O], ['esp', E]].forEach(([q, s]) => { const m = llega(k, q); if (m < 0) return; const y = Y(s.dia[m]), g = svg('g', { class: 'cz' }, V); if (q === 'opt') svg('circle', { cx: X(m), cy: y, r: 9, fill: COLE[q] }, g); t(X(m) + (q === 'opt' ? 26 : 0), q === 'opt' ? Math.min(y, Y(E.dia[m]) - 4) - 48 : y + 48, may(MESL[m]), 'czt', q === 'opt' ? 'end' : 'middle', g).style.fill = q === 'opt' ? COLE.opt : '#FFD68A'; g._x = X(m); tops.push(g); });
       if (REDUCE) return;
       const D = 6, a = X(0), z = X(10), at = x => d0 + D * (x - a) / (z - a), o = { x: a }; tl = gsap.timeline(); rc.setAttribute('width', a);
       tl.to(o, { x: z + 8, duration: D, ease: 'none', onUpdate: () => rc.setAttribute('width', o.x) }, d0).fromTo(bd, { opacity: 0 }, { opacity: 1, duration: .8 }, at(X(mp)));
@@ -515,33 +520,32 @@ const j15 = {
   },
 };
 
-/* ============ 16. Acciones en conjunto, en los tres escenarios ============
-   Personas más al día en el mes en que cada sucursal llega; si no llega, en diciembre. El desglose por acción es el del optimista. */
+/* ============ 16. Acciones en conjunto para llegar a 3,000 en 2027 ============
+   Las personitas son el optimista: personas más al día en el mes en que cada sucursal llega (San Jerónimo octubre, 37; Satélite julio, 34, le faltan 33). Abajo, dónde quedan los tres escenarios. */
 const ACC = [
-  ['chat', 'mk', 'Que nos recomienden', 7, 6, 'Marketing y Piso'],
-  ['cal', 'mk2', 'Seguir con lo que funcionó', 3, 3, 'Marketing'],
-  ['loop', 're', 'Que los clientes nuevos vuelvan', 20, 16, 'Piso, Cocina y Marketing'],
-  ['clock', 'ho', 'Cambio de horario y ofertas', 7, 9, 'Operaciones, Cocina y Dirección'],
+  ['chat', 'mk', 'Que nos recomienden', 7, 6, 'Pedir la reseña al pagar', 'Marketing y Piso'],
+  ['cal', 'mk2', 'Seguir con lo que funcionó', 3, 3, 'Con el presupuesto anual', 'Marketing'],
+  ['loop', 're', 'Que los clientes nuevos vuelvan', 20, 16, 'Plato lleno, trato y tarjeta', 'Piso, Cocina y Marketing'],
+  ['clock', 'ho', 'Cambio de horario y ofertas', 7, 9, 'Más horas y otro afterwork', 'Operaciones, Cocina y Dirección'],
 ];
 const j16 = {
   ch: CH.f, title: 'Lo que tenemos que hacer juntos para llegar a 3,000 en 2027', osc: 1, w: cam(15, { cielo: 'noche', z: .23, llena: .85 }),
-  src: 'Optimista: Excel "Asadito por sucursal 2027". Esperado y pesimista: Excel v17. Personas más al día en el mes en que cada sucursal llega a la meta o, si no llega, en diciembre. Aporte de Marketing en el optimista: campaña, recomendados y seguir con lo que funcionó, 10 de 37 (27%) en San Jerónimo y 9 de 34 (26%) en Satélite. Revisión de julio: menos de 25 o de 28 más al día.',
+  src: 'Personitas: escenario optimista (Excel "Asadito por sucursal 2027"), en el mes en que cada sucursal llega a la meta. Esperado y pesimista: Excel v17, en diciembre o en el mes en que llegan. Aporte de Marketing en el optimista: campaña, recomendados y seguir con lo que funcionó, 10 de 37 (27%) en San Jerónimo y 9 de 34 (26%) en Satélite. Revisión de julio: menos de 25 o de 28 más al día.',
   steps: [
-    { note: 'Cada personita es una persona más al día. En San Jerónimo hacen falta 37 y en Satélite 33. En el pesimista cerramos diciembre con 24 y 23. En el esperado, Satélite llega en noviembre y San Jerónimo se queda a 2. En el optimista llegan las dos: Satélite en julio y San Jerónimo en octubre. Lo que nos mueve de un escenario a otro es que los clientes nuevos vuelvan, y eso se logra con estas cuatro acciones, juntas.' },
-    { note: 'Y así se arma el optimista, que es donde llegan las dos. En amarillo, lo que va de la mano de Marketing: que nos recomienden y seguir con lo que funcionó, 10 de las 37 en San Jerónimo y 9 de 34 en Satélite. Por eso decimos hasta un 30%. Lo demás lo logramos entre todos: que vuelvan, con un plato que se vea lleno, el mismo trato para todos y la tarjeta en el celular, y el cambio de horario y ofertas. En julio hacemos un corte: si vamos por debajo de 25 más al día en San Jerónimo o de 28 en Satélite, cambiamos el plan a tiempo.' },
+    { note: 'Si buscamos llegar al punto de equilibrio en 2027, estas acciones, de la mano con las demás áreas, aportarían hasta un 30% de lo que hace falta. Cada personita es una persona más al día. Así se arma el optimista, que es donde llegan las dos. En San Jerónimo, lo que va de la mano de Marketing son 10 de las 37; en Satélite, 9 de 34: la gente que llega recomendada y seguir con lo que funcionó.' },
+    { note: 'Y así se completa la mesa: que los clientes nuevos vuelvan, con un plato que se vea lleno, el mismo trato para todos y la tarjeta en el celular, y el cambio de horario y ofertas. Debajo de cada sucursal están los tres escenarios. En San Jerónimo, el pesimista cierra diciembre en 24 de 37, el esperado en 35 y el optimista llega en octubre. En Satélite, 23 de 33, noviembre y julio. En julio hacemos un corte: si vamos por debajo de 25 más al día en San Jerónimo o de 28 en Satélite, cambiamos el plan a tiempo.' },
   ],
   build() {
-    const col = (j, i) => { let s = 0; for (const x of ACC) { s += x[j]; if (i < s) return x[1]; } return ''; };
-    const cel = (s, c, j) => { const m = llega(s, c), v = Math.round(F[s][c].dia[m < 0 ? 10 : m]), mt = S[s].meta; return `<div class="ce"><div class="g">${gente(Math.max(v, mt), i => i >= v ? 'va' : c === 'opt' ? col(j, i) : '')}</div><p>${m < 0 ? `<b>${v} de ${mt}</b> en diciembre: faltan ${mt - v}` : `<b>Llegamos en ${MESL[m]}</b> con ${v} más al día`}${c === 'opt' ? `<em>${j === 3 ? '10 de 37' : '9 de 34'} de Marketing</em>` : ''}</p></div>`; };
+    const gru = (a, j) => `<span class="${a[1]}">${gente(a[j], '')}<em>${a[j]}</em></span>`;
+    const esc = s => ESC.map(([q, n]) => { const m = llega(s, q), mt = S[s].meta, v = Math.round(F[s][q].dia[m < 0 ? 10 : m]); return `<li class="${q}"><i style="--w:${Math.min(100, v / mt * 100)}%"></i><b>${n}</b><span>${m < 0 ? `${v} de ${mt}, faltan ${mt - v}` : `llegamos en ${MESL[m]}`}</span></li>`; }).join('');
+    const fila = (s, m, j) => `<div class="fi"><h2>${S[s].n}<small>optimista, en ${m}</small></h2><div><div class="g"><div class="gm"><strong>${j === 3 ? '10 de 37' : '9 de 34'}, de la mano de Marketing</strong>${ACC.slice(0, 2).map(x => gru(x, j)).join('')}</div>${ACC.slice(2).map(x => gru(x, j)).join('')}</div><ul class="es">${esc(s)}</ul></div></div>`;
     const p = sec('acc', `<h1>Si buscamos llegar al punto de equilibrio en 2027, estas acciones, de la mano con las demás áreas, aportarían hasta un 30% de lo que hace falta.</h1>
-      <div class="y-b"><div class="fs"><div class="r th"><span></span><span>San Jerónimo, faltan ${S.sj.meta} al día</span><span>Satélite, faltan ${S.sa.meta} al día</span></div>
-        ${ESC.map(([c, n, , t]) => `<div class="r ${c}"><h2>${n}<small>vuelven ${t} de cada 100</small></h2>${cel('sj', c, 3)}${cel('sa', c, 4)}</div>`).join('')}</div>
-        <div class="ac">${ACC.map(([k, cl, n, , , w]) => `<article class="${cl}">${ic(k)}<div><h2>${n}</h2><small>${w}</small></div></article>`).join('')}</div></div>
+      <div class="y-b"><div class="fs">${fila('sj', 'octubre', 3)}${fila('sa', 'julio', 4)}</div>
+        <div class="ac">${ACC.map(([k, cl, n, , , q, w]) => `<article class="${cl}">${ic(k)}<div><h2>${n}</h2><p>${q}</p><small>${w}</small></div></article>`).join('')}</div></div>
       ${letrero('Dirección', 'Dirección puede ayudarnos a decidir en julio: con menos de 25 más al día en San Jerónimo o de 28 en Satélite, cambiamos el plan.', 'r')}`);
-    const set = (k, t, an) => { p.classList.toggle('k1', k > 0); $('.y-sg', p).classList.toggle('off', k < 1);
-      if (an) { sale($$('.fs .r', p), t, { st: .15 }); $$('.fs .r', p).forEach((e, i) => brota($$('.yp', e), t + i * .3, { st: .008 })); sale($$('.ac article', p), t + 1.2, { st: .1 }); }
-      if (k) { clavado(p); if (!an) brota($$('.opt .yp', p), t, { st: .012 }); } };
-    return { el: p, enter(k) { set(k, T(), true); }, step(k) { set(k, .05, false); } };
+    const set = (k, t) => { const was = p.classList.contains('k1'); p.classList.toggle('k1', k > 0); $('.y-sg', p).classList.toggle('off', k < 1);
+      if (!k) { brota($$('.mk .yp,.mk2 .yp', p), t, { st: .05 }); sale($$('article.mk,article.mk2', p), t + .5); sale($$('.es li', p), t + 1, { st: .1 }); crece($$('.es i', p), t + 1.1, { st: .1 }); } else { if (!was || t > .3) { brota($$('.re .yp,.ho .yp', p), t, { st: .025 }); sale($$('article.re,article.ho', p), t + .5); } clavado(p); } };
+    return { el: p, enter(k) { set(k, T()); }, step(k) { set(k, .05); } };
   },
 };
 

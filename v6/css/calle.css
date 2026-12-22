@@ -206,7 +206,6 @@ body.osc .y-ch button{border-color:rgba(255,255,255,.4)}body.osc .y-ch button.on
 .cv .met rect{fill:rgba(255,214,138,.16);stroke:rgba(255,214,138,.7);stroke-width:2}.cv .mt text{font:400 32px var(--serif);fill:#FFD68A}
 .cv .fin .a{font:400 34px var(--serif)}.cv .fin .b{font-size:16.5px;fill:#C8D0F2}
 
-/* 16. acciones en conjunto */
 
 /* 17. el piso */
 
@@ -288,22 +287,25 @@ body.osc .y-ch button{border-color:rgba(255,255,255,.4)}body.osc .y-ch button.on
 .y-gra .inv{stroke:#FFD68A;stroke-width:3;stroke-dasharray:3 8;stroke-linecap:round}.y-gra .invt{font:600 22px var(--sans);fill:#FFD68A}
 .y-gra .li{fill:none;stroke-width:5;stroke-linejoin:round;stroke-linecap:round}.y-gra .li.esp{stroke-width:8}
 .y-gra .pg rect{fill:rgba(255,214,138,.15)}.y-gra .pgt{font:600 22px var(--sans);fill:#fff}
-.y-gra .fv{font:400 38px var(--serif)}.y-gra .czt{font:400 36px var(--serif)}.y-gra .cz circle{stroke:#1D2340;stroke-width:4}
 .y-gra .ca{display:grid;gap:14px}.y-gra .ca article{border-radius:8px;background:rgba(255,255,255,.1);border-left:8px solid #fff;padding:0 20px;display:flex;flex-direction:column;justify-content:center}
 .y-gra .ca h2{font:600 20px/1 var(--sans)}.y-gra .ca b{font:400 35px/1.02 var(--serif);margin-top:8px}.y-gra .ca p{font-size:19px;color:#C8D0F2;margin-top:8px}
 .y-gra .ca .opt{border-color:#8FE0C0}.y-gra .opt h2{color:#8FE0C0}.y-gra .ca .pes{border-color:#FFA08C}.y-gra .pes h2{color:#FFA08C}.y-gra .ca .esp{background:rgba(255,255,255,.2)}
 .y-gra .y-sg{max-width:740px}
-/* 16. Acciones en conjunto, en los tres escenarios */
+.y-gra .czt{font:400 34px var(--serif)}.y-gra .cz circle{stroke:#1D2340;stroke-width:3}
+.y-gra .gb{fill:#fff;stroke:#1D2340;stroke-width:3}.y-gra .gb.on{fill:#FFD68A}.y-gra .cv .gt{font:600 22px var(--sans);fill:#1D2340}.y-gra .no{font:600 22px var(--sans)}.y-gra .no,.y-gra .czt{paint-order:stroke;stroke:#1B2459;stroke-width:7px;stroke-linejoin:round}
+/* 16. Acciones en conjunto, con los tres escenarios */
 .y-acc h1{font-size:44px;line-height:1.08;max-width:1130px;text-wrap:pretty}
-.y-acc .y-b{display:flex;flex-direction:column;margin-top:20px;gap:18px}
-.y-acc .fs{flex:1;display:grid;grid-template-rows:auto repeat(3,1fr)}
-.y-acc .r{display:grid;grid-template-columns:206px 1fr 1fr;gap:0 34px;align-items:center;border-top:1.5px solid rgba(255,255,255,.2)}.y-acc .th{border:0;font:600 20px/1 var(--sans);color:#C8D0F2;padding-bottom:10px}
-.y-acc .r h2{font-size:38px;line-height:1}.y-acc .r small{display:block;font:500 18px/1.2 var(--sans);color:#C8D0F2;margin-top:5px}
-.y-acc .pes{color:#FFA08C}.y-acc .opt{color:#8FE0C0}.y-acc .esp{color:#fff;background:rgba(255,255,255,.09);margin:0 -18px;padding:0 18px}
-.y-acc .g{display:flex;gap:1px}.y-acc .g .yp{width:14.2px;height:34px;flex:none}.y-acc .g .va{fill:none;stroke:currentColor;stroke-width:1.6;opacity:.75}
-.y-acc .ce p{font-size:20px;line-height:1.1;margin-top:7px;color:#E4E9FF;display:flex;gap:7px;align-items:baseline}.y-acc .ce p b{color:#fff}.y-acc .ce em{margin-left:auto;font-weight:600;color:#FFD68A;opacity:0;transition:opacity .5s}.y-acc.k1 .ce em{opacity:1}
-.y-acc.k1 .mk,.y-acc.k1 .mk2{color:#FFD68A}.y-acc.k1 .re{color:#A9B8FF}.y-acc.k1 .ho{color:#F2B774}.y-acc .yp,.y-acc .ac article{transition:color .5s}
-.y-acc .ac{display:grid;grid-template-columns:repeat(4,1fr);gap:26px}.y-acc .ac article{border-top:4px solid currentColor;padding-top:12px;display:flex;gap:14px;align-items:flex-start;min-height:92px}.y-acc .ac .yi{width:38px;height:38px}.y-acc .ac h2{font-size:28px;line-height:1;color:#fff;text-wrap:balance}.y-acc .ac small{display:block;font:500 17.5px/1.2 var(--sans);margin-top:6px}
+.y-acc .y-b{display:flex;flex-direction:column;margin:10px 0 24px;gap:12px}
+.y-acc .fs{display:grid;gap:46px;padding-top:26px;flex:1;align-content:center}
+.y-acc .fi{display:grid;grid-template-columns:196px 1fr;align-items:center}.y-acc .fi h2{font-size:33px}.y-acc .fi small{display:block;font:500 18px/1.2 var(--sans);color:#C8D0F2;margin-top:5px}
+.y-acc .g,.y-acc .gm{display:flex;gap:16px}.y-acc .gm{position:relative;gap:12px}.y-acc .gm strong{position:absolute;left:0;bottom:100%;font:600 18px/1 var(--sans);color:#FFD68A;padding-bottom:7px;white-space:nowrap}.y-acc .g span{display:grid;grid-auto-flow:column;gap:1px;position:relative;padding-bottom:33px}.y-acc .g .yp{width:30px;height:60px}.y-acc .g em{position:absolute;left:0;right:0;bottom:0;border-top:3px solid currentColor;font:400 27px/1 var(--serif);text-align:center;padding-top:3px}
+.y-acc .mk,.y-acc .mk2{color:#FFD68A}.y-acc .mk2{color:#F2B774}.y-acc .re{color:#A9B8FF}.y-acc .ho{color:#8FE0C0}
+.y-acc .g .re,.y-acc .g .ho{opacity:.22;transition:opacity .5s}.y-acc.k1 .g .re,.y-acc.k1 .g .ho{opacity:1}.y-acc:not(.k1) .g .re .yp,.y-acc:not(.k1) .g .ho .yp{fill:none;stroke:currentColor;stroke-width:1.5}
+.y-acc .es{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:10px!important;max-width:1200px}
+.y-acc .es li{position:relative;overflow:hidden;border-radius:6px;background:rgba(255,255,255,.1);padding:9px 16px;font-size:19px;line-height:1.1;display:flex;gap:10px;color:#fff}.y-acc .es li b,.y-acc .es li span{position:relative}.y-acc .es li b{color:var(--c)}
+.y-acc .es i{position:absolute;left:0;top:0;bottom:0;width:var(--w);background:var(--c);opacity:.24}.y-acc .es .pes{--c:#FFA08C}.y-acc .es .esp{--c:#FFFFFF}.y-acc .es .opt{--c:#8FE0C0}
+.y-acc .ac{display:grid;grid-template-columns:repeat(4,1fr);gap:26px}.y-acc .ac article{border-top:4px solid currentColor;padding-top:12px;display:flex;gap:12px;align-items:flex-start}.y-acc .ac .yi{width:36px;height:36px}.y-acc .ac h2{font-size:27px;line-height:1;color:#fff}.y-acc .ac p{font-size:18.5px;line-height:1.22;color:#E4E9FF;margin-top:6px}.y-acc .ac small{display:block;font:600 17px/1.2 var(--sans);margin-top:6px}
+.y-acc:not(.k1) .ac .re,.y-acc:not(.k1) .ac .ho{opacity:0!important}
 .y-acc .y-sg{max-width:760px}
 /* 17. Qué Asadito queremos ser, y qué probamos en piso */
 .y-ope h1{display:grid}.y-ope h1 span{grid-area:1/1;transition:opacity .4s}.y-ope[data-k="0"] h1 .k1,.y-ope[data-k="1"] h1 .k0{opacity:0}
