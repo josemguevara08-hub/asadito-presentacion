@@ -1,7 +1,7 @@
 /* Junta del 22 de diciembre de 2026: la calle de Asadito, 19 láminas en 30 minutos.
    Cada lámina es un lugar de la misma calle (calle.js dibuja el mundo; aquí va lo que se dice).
-   Fuentes: Excel v16 (8_Historia, Las_Piezas, Carta_Precios), Excel "Asadito por sucursal 2027" (todo el dinero y el escenario
-   optimista), Excel v17 (escenarios esperado y pesimista), cuestionario de las visitas (15 al 19 de dic), focus group del 17 de dic, entrevistas y frecuentes. */
+   Fuentes: Excel v16 (8_Historia, Las_Piezas, Carta_Precios), Excel "Asadito por sucursal 2027" (todo el dinero y los tres
+   escenarios), Excel v17 (cuadre), cuestionario de las visitas (15 al 19 de dic), focus group del 17 de dic, entrevistas y frecuentes. */
 import { C, $, $$, fmt, REDUCE, svg } from './paper.js';
 import { lugar } from './calle.js';
 
@@ -22,16 +22,16 @@ const PCT = k => Math.round(S[k].fc * 100);
 const MES = ['feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const MESL = ['febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 /* Los tres escenarios (Excel v17, Junta_Escenarios). dia = personas más al día; ac = personas acumuladas de la campaña y sus regresos (las que pagan el plan).
-   Cambian dos cosas: cuántos clientes nuevos vuelven (7.5, 12 y cerca de 15 de cada 100) y cuánta gente trae la campaña (rango bajo, base y alto del presupuesto: 650, 860 y 1,150).
-   opt parte del caso principal del Excel "Asadito por sucursal 2027"; esp y pes usan los clientes nuevos de SevenRooms y la curva de regreso de OpenTable. */
+   esp es el "Esperado" del Excel "Asadito por sucursal 2027", tal cual; opt y pes son su "Optimista" y su "Pesimista" (regresan 15 y 7 u 8 de cada 100),
+   con la gente de la campaña en el rango alto y bajo del presupuesto (1,150 y 650; el esperado trae 860). El pesimista nunca va arriba del esperado. */
 const TRAE = { pes: 650, esp: 860, opt: 1150 };
 const F = {
-  sj: { opt: { dia: [3.67, 11.01, 21.02, 24.34, 27, 29, 32, 34, 37, 39, 42], ac: [72.21, 236.69, 521.51, 690, 788.95, 861.16, 917.33, 964.13, 1009.59, 1052.38, 1095.17] },
-    esp: { dia: [3, 11.51, 20.35, 23.71, 25.5, 27.08, 29.28, 30.19, 32.05, 32.93, 34.85], ac: [54, 177, 390, 508, 574, 620, 654, 683, 710, 735, 760] },
-    pes: { dia: [2.51, 8.5, 14.81, 17.92, 18.86, 19.46, 20.91, 21.26, 22.58, 22.91, 24.25], ac: [40.81, 133.78, 294.77, 374.88, 415.7, 441.4, 459.53, 473.9, 486.74, 498.84, 510.93] } },
-  sa: { opt: { dia: [3.67, 12.35, 24.36, 28.67, 31.34, 34, 37, 39, 43, 45, 48], ac: [86.92, 284.83, 628.49, 843.78, 970.81, 1063.08, 1133.95, 1194.13, 1251.63, 1305.12, 1358.6] },
-    esp: { dia: [3, 11.91, 21.37, 25.53, 26.99, 28.24, 30.2, 30.92, 32.58, 33.27, 35.01], ac: [65, 213, 470, 621, 706, 764, 808, 844, 878, 910, 942] },
-    pes: { dia: [2.51, 8.33, 14.97, 18.67, 19.14, 19.52, 20.64, 20.73, 21.79, 21.86, 22.95], ac: [49.13, 160.99, 355.23, 458.02, 510.17, 543.43, 566.86, 585, 601.63, 616.74, 631.86] } },
+  sj: { opt: { dia: [3.67, 12.01, 23.02, 28.34, 32.0, 36.0, 39.0, 43.0, 46.0, 50.0, 53.0], ac: [72.21, 236.69, 521.51, 690, 788.95, 861.16, 917.33, 964.13, 1009.59, 1052.38, 1095.17] },
+    esp: { dia: [3, 10, 19, 24, 27, 29, 32, 34, 37, 39, 42], ac: [54, 177, 390, 508, 574, 620, 654, 683, 710, 735, 760] },
+    pes: { dia: [2.51, 8.27, 14.53, 18.76, 20.0, 20.0, 21.0, 22.0, 23.0, 24.0, 25.0], ac: [40.81, 133.78, 294.77, 374.88, 415.7, 441.4, 459.53, 473.9, 486.74, 498.84, 510.93] } },
+  sa: { opt: { dia: [4.67, 14.35, 27.36, 32.67, 37.34, 41.0, 45.0, 49.0, 53.0, 57.0, 61.0], ac: [86.92, 284.83, 628.49, 843.78, 970.81, 1063.08, 1133.95, 1194.13, 1251.63, 1305.12, 1358.6] },
+    esp: { dia: [3, 11, 22, 28, 31, 34, 37, 39, 43, 45, 48], ac: [65, 213, 470, 621, 706, 764, 808, 844, 878, 910, 942] },
+    pes: { dia: [3, 9.02, 17.29, 21.51, 21.76, 23.0, 24.0, 25.0, 26.0, 27.0, 29.0], ac: [49.13, 160.99, 355.23, 458.02, 510.17, 543.43, 566.86, 585, 601.63, 616.74, 631.86] } },
 };
 /* una sola función para la gráfica, las fechas y el respaldo */
 const serie = (k, c) => {
@@ -473,11 +473,11 @@ const j13 = {
 /* ============ 14. Los tres escenarios ============ */
 const MESDE = (k, c, f) => { const m = f(k, c); return m < 0 ? null : MESL[m]; };
 const may = t => t.charAt(0).toUpperCase() + t.slice(1);
-const ESC = [['pes', 'Pesimista', 8, '7 u 8'], ['esp', 'Esperado', 12, '12'], ['opt', 'Optimista', 15, 'cerca de 15']];
+const ESC = [['pes', 'Pesimista', 8, '7 u 8'], ['esp', 'Esperado', 12, '12'], ['opt', 'Optimista', 15, '15']];
 const j14 = {
   ch: CH.f, title: 'Los tres escenarios', w: cam(13, { cielo: 'oro' }),
-  src: `Optimista: Excel "Asadito por sucursal 2027". Esperado y pesimista: Excel v17, con los clientes nuevos de SevenRooms y la curva de regreso de OpenTable. Gente de la campaña: rango bajo, base y alto del presupuesto, hasta abril. Llegar a 3,000 pide ${S.sj.meta} más al día en San Jerónimo y ${S.sa.meta} en Satélite. Hoy vuelven 5 y 7 de cada 100. Es una proyección, no fechas garantizadas.`,
-  steps: [{ note: `Son tres escenarios. Cambian dos cosas: cuánta gente trae la campaña, que va de 650 a 1,150 personas según el rango del presupuesto, y cuántos clientes nuevos vuelven. En los tres el plan se paga en 2027, con ${fmt(NEED)} personas extra, pero no al mismo tiempo. En el optimista se paga en abril en las dos sucursales; en el esperado, en abril San Jerónimo y en mayo Satélite; en el pesimista, en mayo y en agosto. Llegar a 3,000 al mes toma más: en el optimista, Satélite llega en julio y San Jerónimo en octubre; en el esperado, Satélite en noviembre y San Jerónimo cierra diciembre a 2 personas al día; en el pesimista no llegamos. Los tres suponen que cambiamos horario y ofertas; sin eso, no llegamos en 2027.` }],
+  src: `Los tres escenarios: Excel "Asadito por sucursal 2027". Gente de la campaña: rango bajo, base y alto del presupuesto, hasta abril. Llegar a 3,000 pide ${S.sj.meta} más al día en San Jerónimo y ${S.sa.meta} en Satélite. Hoy vuelven 5 y 7 de cada 100. Es una proyección, no fechas garantizadas.`,
+  steps: [{ note: `Son tres escenarios. Cambian dos cosas: cuánta gente trae la campaña, que va de 650 a 1,150 personas según el rango del presupuesto, y cuántos clientes nuevos vuelven. En los tres el plan se paga en 2027, con ${fmt(NEED)} personas extra, pero no al mismo tiempo. En el optimista se paga en abril en las dos sucursales; en el esperado, en abril San Jerónimo y en mayo Satélite; en el pesimista, en mayo y en agosto. Llegar a 3,000 al mes toma más: en el esperado, Satélite llega en julio y San Jerónimo en octubre; en el optimista, en junio y agosto; en el pesimista no llegamos en 2027: cierran diciembre a 4 y 12 personas al día de la meta. Los tres suponen que cambiamos horario y ofertas; sin eso, no llegamos en 2027.` }],
   build() {
     const p = sec('dos', `<h1>Los tres escenarios</h1>
       <div class="y-b">
@@ -494,11 +494,11 @@ const j14 = {
 const COLE = { pes: '#FFA08C', esp: '#FFFFFF', opt: '#8FE0C0' };
 const j15 = {
   ch: CH.f, title: 'Cuándo se paga el plan y cuándo llegamos a 3,000', osc: 1, w: cam(14, { cielo: 'noche', z: .2 }),
-  src: 'Optimista: Excel "Asadito por sucursal 2027". Esperado y pesimista: Excel v17, con datos de SevenRooms y OpenTable. Números: personas más al día en cada mes. 1: cuando la gente de la campaña (650, 860 y 1,150 según el rango del presupuesto), ya pagada la comida, cubre lo que cuesta el plan: $149,784 en San Jerónimo y $195,043 en Satélite, sin IVA. 2: personas más al día para 3,000 al mes. "Faltan" es a diciembre. Es una proyección.',
+  src: 'Los tres escenarios: Excel "Asadito por sucursal 2027". Números: personas más al día en cada mes. 1: cuando la gente de la campaña (650, 860 y 1,150 según el rango del presupuesto), ya pagada la comida, cubre lo que cuesta el plan: $149,784 en San Jerónimo y $195,043 en Satélite, sin IVA. 2: personas más al día para 3,000 al mes. "Faltan" es a diciembre. Es una proyección.',
   steps: [
-    { note: 'San Jerónimo. Son tres líneas, una por escenario, y dos rayas punteadas. La uno pasa por el momento en que cada escenario paga el plan: el optimista a mediados de abril, el esperado a fines de abril y el pesimista a mediados de mayo. La dos es la meta, 37 personas más al día, que son las que faltan para 3,000 al mes. El optimista la alcanza en octubre. El esperado cierra diciembre en 35: le faltan 2. El pesimista cierra en 24: le faltan 13.' },
-    { note: 'Satélite. El plan cuesta más aquí, porque lleva más pósters y convenios, y la comida pesa más. El optimista lo paga a fines de abril, el esperado a mediados de mayo y el pesimista hasta fines de agosto. La meta son 33 más al día: el optimista llega en julio y el esperado en noviembre. El pesimista cierra en 23: le faltan 10.' },
-    { note: 'Las dos juntas. El plan completo se paga a mediados de abril en el optimista, al inicio de mayo en el esperado y a mediados de junio en el pesimista. La meta son 70 más al día, 6,000 comensales al mes entre ambas: el optimista llega en septiembre, el esperado cierra diciembre prácticamente ahí, con 69.9, y el pesimista cierra en 47: le faltan 23.' },
+    { note: 'San Jerónimo. Son tres líneas, una por escenario, y dos rayas punteadas. La uno pasa por el momento en que cada escenario paga el plan: el optimista a mediados de abril, el esperado a fines de abril y el pesimista a mediados de mayo. La dos es la meta, 37 personas más al día, que son las que faltan para 3,000 al mes. El esperado la alcanza en octubre: arranca con 3 en febrero, va por 27 en junio y llega a 37. El optimista llega antes, en agosto. El pesimista cierra diciembre en 25: le faltan 12.' },
+    { note: 'Satélite. El plan cuesta más aquí, porque lleva más pósters y convenios, y la comida pesa más. El optimista lo paga a fines de abril, el esperado a mediados de mayo y el pesimista hasta fines de agosto. La meta son 33 más al día: el esperado llega en julio y el optimista en junio. El pesimista cierra en 29: le faltan 4.' },
+    { note: 'Las dos juntas. El plan completo se paga a mediados de abril en el optimista, al inicio de mayo en el esperado y a mediados de junio en el pesimista. La meta son 70 más al día, 6,000 comensales al mes entre ambas: el esperado llega en septiembre y el optimista en julio. El pesimista cierra en 54: le faltan 16.' },
   ],
   build() {
     let k = 'sj', tl = null;
@@ -543,7 +543,7 @@ const j15 = {
 };
 
 /* ============ 16. Acciones en conjunto para llegar a 3,000 en 2027 ============
-   Las personitas son el optimista: personas más al día en el mes en que cada sucursal llega (San Jerónimo octubre, 37; Satélite julio, 34, le faltan 33). Abajo, dónde quedan los tres escenarios. */
+   Las personitas son el esperado: personas más al día en el mes en que cada sucursal llega (San Jerónimo octubre, 37; Satélite julio, 34, le faltan 33). Abajo, dónde quedan los tres escenarios. */
 const ACC = [
   ['chat', 'mk', 'Que nos recomienden', 7, 6, 'Pedir la reseña al pagar', 'Marketing y Piso'],
   ['cal', 'mk2', 'Seguir con lo que funcionó', 3, 3, 'Con el presupuesto anual', 'Marketing'],
@@ -552,15 +552,15 @@ const ACC = [
 ];
 const j16 = {
   ch: CH.f, title: 'Lo que tenemos que hacer juntos para llegar a 3,000 en 2027', osc: 1, w: cam(15, { cielo: 'noche', z: .23, llena: .85 }),
-  src: 'Personitas: escenario optimista (Excel "Asadito por sucursal 2027"), en el mes en que cada sucursal llega a la meta. Esperado y pesimista: Excel v17, en diciembre o en el mes en que llegan. Aporte de Marketing en el optimista: campaña, recomendados y seguir con lo que funcionó, 10 de 37 (27%) en San Jerónimo y 9 de 34 (26%) en Satélite. Revisión de julio: menos de 25 o de 28 más al día.',
+  src: 'Personitas: escenario esperado (Excel "Asadito por sucursal 2027"), en el mes en que cada sucursal llega a la meta. El pesimista es a diciembre. Aporte de Marketing en el esperado: campaña, recomendados y seguir con lo que funcionó, 10 de 37 (27%) en San Jerónimo y 9 de 34 (26%) en Satélite. Revisión de julio: menos de 25 o de 28 más al día.',
   steps: [
-    { note: 'Si buscamos llegar al punto de equilibrio en 2027, estas acciones, de la mano con las demás áreas, aportarían hasta un 30% de lo que hace falta. Cada personita es una persona más al día. Así se arma el optimista, que es donde llegan las dos. En San Jerónimo, lo que va de la mano de Marketing son 10 de las 37; en Satélite, 9 de 34: la gente que llega recomendada y seguir con lo que funcionó.' },
-    { note: 'Y así se completa la mesa: que los clientes nuevos vuelvan, con un plato que se vea lleno, el mismo trato para todos y la tarjeta en el celular, y el cambio de horario y ofertas. Debajo de cada sucursal están los tres escenarios. En San Jerónimo, el pesimista cierra diciembre en 24 de 37, el esperado en 35 y el optimista llega en octubre. En Satélite, 23 de 33, noviembre y julio. En julio hacemos un corte: si vamos por debajo de 25 más al día en San Jerónimo o de 28 en Satélite, cambiamos el plan a tiempo.' },
+    { note: 'Si buscamos llegar al punto de equilibrio en 2027, estas acciones, de la mano con las demás áreas, aportarían hasta un 30% de lo que hace falta. Cada personita es una persona más al día. Así se arma el escenario esperado. En San Jerónimo, lo que va de la mano de Marketing son 10 de las 37; en Satélite, 9 de 34: la gente que llega recomendada y seguir con lo que funcionó.' },
+    { note: 'Y así se completa la mesa: que los clientes nuevos vuelvan, con un plato que se vea lleno, el mismo trato para todos y la tarjeta en el celular, y el cambio de horario y ofertas. Debajo de cada sucursal están los tres escenarios. En San Jerónimo, el pesimista cierra diciembre en 25 de 37, el esperado llega en octubre y el optimista en agosto. En Satélite, 29 de 33, julio y junio. En julio hacemos un corte: si vamos por debajo de 25 más al día en San Jerónimo o de 28 en Satélite, cambiamos el plan a tiempo.' },
   ],
   build() {
     const gru = (a, j) => `<span class="${a[1]}">${gente(a[j], '')}<em>${a[j]}</em></span>`;
     const esc = s => ESC.map(([q, n]) => { const m = llega(s, q), mt = S[s].meta, v = Math.round(F[s][q].dia[m < 0 ? 10 : m]); return `<li class="${q}"><i style="--w:${Math.min(100, v / mt * 100)}%"></i><b>${n}</b><span>${m < 0 ? `${v} de ${mt}, faltan ${mt - v}` : `llegamos en ${MESL[m]}`}</span></li>`; }).join('');
-    const fila = (s, m, j) => `<div class="fi"><h2>${S[s].n}<small>optimista, en ${m}</small></h2><div><div class="g"><div class="gm"><strong>${j === 3 ? '10 de 37' : '9 de 34'}, de la mano de Marketing</strong>${ACC.slice(0, 2).map(x => gru(x, j)).join('')}</div>${ACC.slice(2).map(x => gru(x, j)).join('')}</div><ul class="es">${esc(s)}</ul></div></div>`;
+    const fila = (s, m, j) => `<div class="fi"><h2>${S[s].n}<small>esperado, en ${m}</small></h2><div><div class="g"><div class="gm"><strong>${j === 3 ? '10 de 37' : '9 de 34'}, de la mano de Marketing</strong>${ACC.slice(0, 2).map(x => gru(x, j)).join('')}</div>${ACC.slice(2).map(x => gru(x, j)).join('')}</div><ul class="es">${esc(s)}</ul></div></div>`;
     const p = sec('acc', `<h1>Si buscamos llegar al punto de equilibrio en 2027, estas acciones, de la mano con las demás áreas, aportarían hasta un 30% de lo que hace falta.</h1>
       <div class="y-b"><div class="fs">${fila('sj', 'octubre', 3)}${fila('sa', 'julio', 4)}</div>
         <div class="ac">${ACC.map(([k, cl, n, , , q, w]) => `<article class="${cl}">${ic(k)}<div><h2>${n}</h2><p>${q}</p><small>${w}</small></div></article>`).join('')}</div></div>
