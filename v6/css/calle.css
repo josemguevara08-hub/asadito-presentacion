@@ -293,6 +293,7 @@ body.osc .y-ch button{border-color:rgba(255,255,255,.4)}body.osc .y-ch button.on
 .y-gra .y-sg{max-width:740px}
 .y-gra .czt{font:400 34px var(--serif)}.y-gra .cz circle{stroke:#1D2340;stroke-width:3}
 .y-gra .gb{fill:#fff;stroke:#1D2340;stroke-width:3}.y-gra .gb.on{fill:#FFD68A}.y-gra .cv .gt{font:600 22px var(--sans);fill:#1D2340}.y-gra .no{font:600 22px var(--sans)}.y-gra .no,.y-gra .czt{paint-order:stroke;stroke:#1B2459;stroke-width:7px;stroke-linejoin:round}
+.y-gra .cv .inv.pl{stroke:#fff}.y-gra .cv .invt.pl{fill:#fff;font-size:20px}.y-gra .li.din{stroke-width:5}.y-gra .cv .pt{font:500 18px var(--sans);fill:#C8D0F2}.y-gra .cv .pyt{font:600 23px var(--sans);fill:#9CEBB8;paint-order:stroke;stroke:#1B2459;stroke-width:7px;stroke-linejoin:round}.y-gra .cv .dn{font:400 28px var(--serif)}
 /* 16. Acciones en conjunto, con los tres escenarios */
 .y-acc h1{font-size:44px;line-height:1.08;max-width:1130px;text-wrap:pretty}
 .y-acc .y-b{display:flex;flex-direction:column;margin:10px 0 24px;gap:12px}
