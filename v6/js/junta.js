@@ -576,7 +576,7 @@ const EVI = [
   ['tag', 'Precio claro antes que descuento', '43 y 44', 'personas al día en San Jerónimo, los días con más y con menos descuento. El ejecutivo de $290 lo piden 3 de cada 10', 'Punto de venta y carta'],
   ['music', 'La fiesta no es nuestro negocio', '7%', 'de la venta de lunes a jueves en San Jerónimo llega desde las 5:30; en Satélite, 13%. El alcohol es 22 y 17% de lo que vendemos', 'Punto de venta'],
   ['pot', 'Lo primero es el sazón', '16 de 32', 'opiniones bajas hablan de sabor o frescura; 8, de servicio, y 5, de porción', 'Google y Uber Eats'],
-  ['plate', 'El plato lleno invita a volver', '7 de 7', 'volverían donde se vio lleno; donde se vio chico, 0 de 3. Y 5 de 10 clientes aprecian el servicio atento y ver la porción', 'Visitas y focus group'],
+  ['plate', 'El plato lleno invita a volver', '7 de 7', 'volverían donde se vio lleno; donde se vio chico, 0 de 3. Y 5 de 10 participantes aprecian el servicio atento y ver la porción', 'Visitas y focus group'],
   ['loop', 'Quienes vuelven sostienen la casa', '37%', 'de las visitas en San Jerónimo las hacen 16 de cada 100 clientes, los que regresan; en Satélite, 22%', 'OpenTable'],
 ];
 const PRU = [
