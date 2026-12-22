@@ -222,15 +222,19 @@ body.osc .y-ch button{border-color:rgba(255,255,255,.4)}body.osc .y-ch button.on
 .y-fin ul{grid-column:1/-1;margin-top:9px!important;font-size:19px;line-height:1.27;display:grid;gap:5px;color:#E4E9FF}.y-fin li{padding-left:18px;position:relative}.y-fin li::before{content:'';position:absolute;left:0;top:.5em;width:7px;height:7px;border-radius:50%;background:#FFD68A}
 .y-fin .cv{position:absolute;right:72px;bottom:218px;font:400 66px/1 var(--serif);color:#FFD68A}
 .y-fin .qu{position:absolute;right:72px;bottom:62px;display:flex;gap:14px;align-items:center;font-size:15px;color:#C8D0F2}.y-fin .lk{background:none;border:0;color:inherit;font-size:18px;padding:6px;cursor:pointer}
-/* 8. En sus palabras */
-.y-voz .y-b{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;margin-top:30px}
-.y-voz section{display:flex;flex-direction:column}.y-voz h3{font:400 34px/1 var(--serif);padding-bottom:14px!important;color:#A5632A}.y-voz .en h3{color:#394DA5}.y-voz .vo h3{color:#1D2340}
-.y-voz .cs{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.y-voz article{background:#fff;border-radius:22px;padding:26px 22px 24px;display:flex;flex-direction:column}.y-voz .en article{background:#394DA5;color:#fff}.y-voz .vo article{background:#EBDCC8}
-.y-voz article>.yi{width:40px;height:40px;stroke-width:1.5;color:#B57C3A}.y-voz .en article>.yi{color:#FFD68A}
-.y-voz blockquote{font:400 43px/1.03 var(--serif);letter-spacing:-.01em;margin-top:26px!important}
-.y-voz .who{display:flex;align-items:center;gap:11px;margin-top:20px!important;font:500 19px/1 var(--sans)}.y-voz .who i{width:36px;height:36px;border-radius:50%;background:#B57C3A;color:#fff;display:grid;place-items:center;font:600 17px/1 var(--sans)}.y-voz .en .who i{background:#fff;color:#394DA5}.y-voz .vo .who i{background:#1D2340}
-.y-voz article>b{margin-top:auto;padding-top:14px;border-top:1.5px solid rgba(29,35,64,.16);font:600 21px/1.2 var(--sans);min-height:66px}.y-voz .en article>b{border-color:rgba(255,255,255,.3)}
+/* 8. En sus palabras: conclusión, prueba y cuántos la respaldan */
+.y-voz .qui{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:22px;padding:15px 0 16px;border-top:1.5px solid rgba(29,35,64,.2);border-bottom:1.5px solid rgba(29,35,64,.2)}
+.y-voz .qui>div{display:flex;gap:13px;align-items:flex-start}.y-voz .qui .yi{width:32px;height:32px;stroke-width:1.6;color:#394DA5;margin-top:2px}
+.y-voz .qui p{font:400 17.5px/1.26 var(--sans);text-wrap:pretty}.y-voz .qui b{display:block;font:600 21px/1.15 var(--sans);margin-bottom:3px}
+.y-voz .y-b{display:grid;grid-template-columns:2fr 1fr 1fr;gap:22px;margin-top:18px}
+.y-voz section{display:flex;flex-direction:column;min-height:0}.y-voz h3{font:400 29px/1 var(--serif);padding-bottom:11px!important;color:#A5632A}.y-voz .en h3{color:#394DA5}.y-voz .vo h3{color:#1D2340}
+.y-voz .cs{flex:1;min-height:0;display:grid;grid-template-rows:1fr 1fr;gap:14px}.y-voz .mi .cs{grid-template-columns:1fr 1fr;column-gap:22px}
+.y-voz article{background:#fff;border-radius:14px;padding:18px 20px 15px;display:flex;flex-direction:column;min-height:0}.y-voz .en article{background:#394DA5;color:#fff}.y-voz .vo article{background:#EBDCC8}
+.y-voz article h2{font-size:31px;line-height:1.02;text-wrap:balance}
+.y-voz .q{font:400 18px/1.28 var(--sans);margin-top:10px!important;text-wrap:pretty}.y-voz .q cite{font-style:normal;font-weight:600;display:block;font-size:16px;margin-top:3px}
+.y-voz .re{margin-top:auto;padding-top:9px;border-top:1.5px solid rgba(29,35,64,.16);display:flex;align-items:center;gap:11px}.y-voz .en .re{border-color:rgba(255,255,255,.3)}
+.y-voz .re span{display:flex;gap:3px;flex:none}.y-voz .re .yp{width:11px;height:22px;color:#B57C3A}.y-voz .re .yp.no{opacity:.25}.y-voz .en .re .yp{color:#FFD68A}.y-voz .vo .re .yp{color:#1D2340}
+.y-voz .re b{font:600 16.5px/1.15 var(--sans)}
 /* 9. El cruce */
 .y-cru h1{display:grid}.y-cru h1 span{grid-area:1/1;transition:opacity .4s}.y-cru[data-k="0"] h1 .k1,.y-cru[data-k="1"] h1 .k0{opacity:0}
 .y-cru .tb{height:100%;display:none}.y-cru[data-k="0"] .tb.k0{display:grid;grid-template-rows:auto repeat(4,1fr)}.y-cru[data-k="1"] .tb.k1{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;padding-bottom:12px}
@@ -243,6 +247,7 @@ body.osc .y-ch button{border-color:rgba(255,255,255,.4)}body.osc .y-ch button.on
 .y-cru article{background:#fff;border-radius:8px;overflow:hidden;display:flex;flex-direction:column;padding:32px 28px 0}.y-cru article>.yi{width:104px;height:104px;stroke-width:1.2;color:#B57C3A}
 .y-cru article h2{font-size:54px;line-height:.96;margin-top:30px;text-wrap:balance}.y-cru article p{font-size:27px;line-height:1.24;margin-top:18px}
 .y-cru article>b{margin:auto -28px 0;background:#394DA5;color:#fff;padding:20px 28px;font:500 23px/1.22 var(--sans);min-height:98px;display:flex;align-items:center}
+.y-cru article .rs{margin-top:auto;padding:14px 0 16px;font:600 19px/1.22 var(--sans);color:#A5632A}.y-cru article>b{margin-top:0!important}
 .y-cru .y-sg{max-width:900px}
 /* 11. El presupuesto completo */
 .y-bud .y-b{display:grid;grid-template-columns:1fr 1.08fr;gap:84px;margin-top:34px}

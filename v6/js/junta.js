@@ -1,7 +1,7 @@
 /* Junta del 22 de diciembre de 2026: la calle de Asadito, 19 láminas en 30 minutos.
    Cada lámina es un lugar de la misma calle (calle.js dibuja el mundo; aquí va lo que se dice).
    Fuentes: Excel v16 (8_Historia, Las_Piezas, Carta_Precios), Excel "Asadito por sucursal 2027" (todo el dinero y el escenario
-   optimista), Excel v17 (escenarios esperado y pesimista), cuestionario de las visitas (15 al 19 de dic), focus group del 17 de dic, entrevistas a clientes de fin de semana y frecuentes. */
+   optimista), Excel v17 (escenarios esperado y pesimista), cuestionario de las visitas (15 al 19 de dic), focus group del 17 de dic, entrevistas y frecuentes. */
 import { C, $, $$, fmt, REDUCE, svg } from './paper.js';
 import { lugar } from './calle.js';
 
@@ -253,7 +253,7 @@ const j6 = {
 /* ============ 7. Ni uno ni otro: la conclusión de las visitas ============ */
 const j7 = {
   ch: CH.c, title: 'Hoy no llegamos ni a uno ni a otro', osc: 1, w: cam(6, { cielo: 'azul', z: .64, llena: .45 }),
-  src: 'Cuestionario de las visitas. Los Arcos: 5 de 5 en servicio, ambiente, comida, porción y precio, y limpieza. El Camarón Guasaveño: porción "generosa" en 3 de 3 respuestas, servicio de 1 y 2 de 5, y 3 de 3 volverían; "tienen su concepto bien definido para el godín". Asadito gana en calidad o sabor de la comida en 9 de 10 respuestas; la competencia gana en porciones en 5 de 10. Miguel y Enrique: focus group del 17 de diciembre y entrevistas a clientes de fin de semana.',
+  src: 'Cuestionario de las visitas. Los Arcos: 5 de 5 en servicio, ambiente, comida, porción y precio, y limpieza. El Camarón Guasaveño: porción "generosa" en 3 de 3 respuestas, servicio de 1 y 2 de 5, y 3 de 3 volverían; "tienen su concepto bien definido para el godín". Asadito gana en calidad o sabor de la comida en 9 de 10 respuestas; la competencia gana en porciones en 5 de 10. Miguel y Enrique: focus group del 17 de diciembre y entrevistas.',
   steps: [
     { note: 'Esta es la lámina más importante de lo que vimos. Los Arcos gana con el servicio: fue el único con 5 de 5 en todo. El Guasaveño gana con el plato lleno: con un servicio de 1 y 2 de 5, los tres volverían por la porción y el precio. Asadito gana en calidad en 9 de 10 respuestas, pero hoy no se entiende ni como uno ni como otro.' },
     { note: 'Y son dos clientes distintos. De lunes a jueves llega Miguel, y su vara es el Guasaveño: plato lleno y precio claro. El fin de semana llega Enrique, y su vara es Los Arcos: un mesero presente, sin ser invasivo. Un mismo Asadito, con dos formas de recibir. Más adelante les proponemos decidir qué camino manda en la marca.' },
@@ -273,21 +273,39 @@ const j7 = {
 };
 
 /* ============ 8. En sus palabras ============
-   Entre comillas, solo citas textuales del análisis de la sesión de Migueles. Lo de Elvia, Helue y Ruy va sin comillas: sale de las notas de sus entrevistas. */
+   Título: la conclusión. Debajo: la prueba. Abajo: cuántos la respaldan, contados en el análisis de la sesión y en las notas de las entrevistas.
+   Entre comillas, solo citas textuales de la sesión. Lo de Elvia, Helue y Ruy va sin comillas: sale de notas.
+   Quiénes: cercanía, Manu, Vero y un cliente de San Jerónimo; platicar, Manu, Vero, Paco y Ángel; ejecutivo, Roberto y Nayeli; limpieza, Vero, Nayeli y Roberto;
+   Los Arcos, Elvia y Helue; precio, Elvia; tarjeta, la tienen Nayeli, Ángel y Roberto y la quiere Vero; celular, Ruy. */
 const FG = [
-  ['Entre semana', 'mi', [['pin', '"es muy importante que esté cerca"', 'Manu', 'La cercanía decide'], ['tag', '"pagas poco y comes bien"', 'Roberto', 'El ejecutivo es la entrada']]],
-  ['El fin de semana', 'en', [['heart', 'Un mesero presente, sin tener que buscarlo', 'Helue', 'La vara es Los Arcos'], ['phone', 'Videos con el platillo y lo que cuesta', 'Elvia', 'El precio a la vista convence']]],
-  ['Para volver', 'vo', [['card', '"Yo quiero esa tarjetita"', 'Vero', 'La tarjeta gusta'], ['loop', 'Se le queda en la guantera', 'Ruy', 'Mejor en el celular']]],
+  ['Entre semana', 'mi', [
+    ['La cercanía decide dónde se come entre semana', '"es muy importante que esté cerca"', 'Manu', 3, 6, 'Lo dijeron 3 de 6'],
+    ['Se elige un lugar donde se pueda platicar', '"tratan de mantenerla bajita para que las personas platiquen"', 'Manu, sobre la música de otro lugar', 4, 6, 'Lo dijeron 4 de 6'],
+    ['El ejecutivo convence a quien ya lo probó', '"pagas poco y comes bien"', 'Roberto', 2, 6, 'Lo dijeron 2 de 6, ambos clientes'],
+    ['Un lugar limpio invita a quedarse', '"Que los baños estén súper limpios, eso es muy importante para mí"', 'Vero', 3, 6, 'Lo dijeron 3 de 6']]],
+  ['El fin de semana', 'en', [
+    ['Los Arcos es la referencia del fin de semana', 'Es su favorito, y pide un mesero presente, sin tener que buscarlo', 'Helue', 2, 3, 'Lo dijeron 2 de 3 entrevistas'],
+    ['Ver el platillo con su precio ayuda a decidir', 'Los videos de TikTok con platillo y precio son los que más la mueven', 'Elvia', 1, 3, 'Lo mencionó una persona']]],
+  ['Para volver', 'vo', [
+    ['La tarjeta de cliente frecuente gusta', '"Yo quiero esa tarjetita"', 'Vero', 4, 6, '4 de 6: tres ya la tienen y una la quiere'],
+    ['La tarjeta funciona mejor en el celular', 'La física se le queda en la guantera; la pide en el wallet', 'Ruy', 1, 3, 'Lo mencionó una persona']]],
+];
+const QUI = [
+  ['chat', 'Focus group', '1 sesión de 70 minutos con 6 personas, el 17 de diciembre'],
+  ['store', '3 ya son clientes', 'Trabajan frente a Asadito San Jerónimo'],
+  ['search', '3 no nos conocían', 'Son de la zona norte: Satélite, Atizapán y Perinorte'],
+  ['team', '3 entrevistas', '1 cliente de San Jerónimo y 2 de Satélite que aún no nos visitan'],
 ];
 const j8 = {
   ch: CH.c, title: 'En sus palabras: cómo eligen dónde comer', w: cam(7, { cielo: 'oro' }),
-  src: 'Focus group "Cómo elegimos dónde comer", 17 de diciembre de 2026: citas textuales entre comillas. Entrevistas a clientes de fin de semana de Satélite y a un cliente frecuente de San Jerónimo: lo que contaron va sin comillas.',
-  steps: [{ note: 'El focus group y las entrevistas son escuchar cómo deciden los clientes, en sus palabras. Entre semana, Miguel decide por la cercanía, y el ejecutivo es su puerta de entrada: cuatro tiempos por 290 pesos. El fin de semana, Enrique va en familia y su referencia es Los Arcos: lo que pide es un mesero presente. A Elvia la convencen los videos que muestran el platillo y lo que cuesta; las fotos de Asadito gustan, pero sin precio imaginan que es caro. Y para volver, la tarjeta gusta, pero se queda en la guantera: la quieren en el celular, que es justo como funciona Luyoa.' }],
+  src: 'Focus group "Cómo elegimos dónde comer", 17 de diciembre de 2026: citas textuales entre comillas. Entrevistas: lo que contaron va sin comillas. "De 6" son las personas de la sesión; "de 3", las entrevistas. Son pocas personas: orientan, no son estadística.',
+  steps: [{ note: 'Primero, de dónde sale esto: una sesión de 70 minutos con seis personas, tres que ya son clientes de San Jerónimo y tres de la zona norte que no nos conocían, más tres entrevistas: un cliente de San Jerónimo y dos personas de Satélite que salen en familia el fin de semana. Son pocas personas, así que nos orientan, no son estadística. Arriba de cada tarjeta está la conclusión y abajo la prueba, con cuántos la respaldan. Entre semana decide la cercanía, y lo que más se repitió fue poder platicar: cuatro de seis. El ejecutivo convence a quien ya lo probó. El fin de semana la referencia es Los Arcos, por el servicio. Y para volver, la tarjeta gusta: tres ya la tienen y una la quiere; un cliente la pide en el celular, que es justo como funciona Luyoa.' }],
   build() {
     const p = sec('voz', `<h1>En sus palabras: cómo eligen dónde comer</h1>
-      <div class="y-b">${FG.map(([g, cl, cs]) => `<section class="${cl}"><h3>${g}</h3><div class="cs">${cs.map(([k, q, w, t]) => `<article>${ic(k)}<blockquote>${q}</blockquote><p class="who"><i>${w[0]}</i>${w}</p><b>${t}</b></article>`).join('')}</div></section>`).join('')}</div>
+      <div class="qui">${QUI.map(([k, n, d]) => `<div>${ic(k)}<p><b>${n}</b>${d}</p></div>`).join('')}</div>
+      <div class="y-b">${FG.map(([g, cl, cs]) => `<section class="${cl}"><h3>${g}</h3><div class="cs">${cs.map(([t, q, w, n, de, r]) => `<article><h2>${t}</h2><p class="q">${q}<cite>${w}</cite></p><div class="re"><span>${gente(de, i => i < n ? 'si' : 'no')}</span><b>${r}</b></div></article>`).join('')}</div></section>`).join('')}</div>
       ${letrero('Piso', 'Piso puede ayudarnos a agregar la tarjeta al celular del cliente al cerrar la cuenta.', 'l')}`);
-    return simple(p, t => brota($$('article', p), t, { st: .1, dur: .7 }));
+    return simple(p, t => { sale($$('.qui > div', p), t, { st: .08 }); sale($$('article', p), t + .25, { st: .07 }); });
   },
 };
 
@@ -299,23 +317,23 @@ const CRZ = [
   ['Ruido', 'en Fisher’s: no se puede platicar', '"para que las personas platiquen"', 'Manu', 'Música que deje platicar'],
 ];
 const SOR = [
-  ['team', 'El veto', 'Quien no come mariscos puede cambiar el plan de todos', 'Enseñar arrachera y hamburguesa'],
-  ['tag', 'El precio que nadie ve', 'Las fotos gustan, pero sin precio parece caro', 'Foto con precio: ejecutivo de $290'],
-  ['coin', 'La botella sin inflar', 'Un cliente frecuente ya lo valora', 'Decirlo en el after de San Jerónimo'],
-  ['card', 'La tarjeta en la guantera', 'La tienen, pero no la traen', 'Llevarla en el celular con Luyoa'],
+  ['team', 'El veto', 'Quien no come mariscos puede cambiar el plan de todos', 'Enseñar arrachera y hamburguesa', 'Lo contó 1 de 3 entrevistas; 2 de 6 no son fans del marisco'],
+  ['tag', 'El precio que nadie ve', 'Las fotos gustan, pero sin precio parece caro', 'Foto con precio: ejecutivo de $290', '2 de 3 entrevistas nos imaginan un poco caros'],
+  ['coin', 'La botella sin inflar', 'Un cliente frecuente ya lo valora', 'Decirlo en el after de San Jerónimo', 'Lo mencionó una persona'],
+  ['card', 'La tarjeta en la guantera', 'Un cliente la tiene, pero no la trae', 'Llevarla en el celular con Luyoa', 'Lo mencionó una persona'],
 ];
 const j9 = {
   ch: CH.c, title: 'Lo que vimos afuera y lo que dijeron los clientes, juntos', w: cam(8, { cielo: 'hueso' }),
   steps: [
-    { src: 'Cuestionario de las visitas (15 al 19 de diciembre), focus group (17 de diciembre): citas textuales entre comillas, y entrevistas a clientes de fin de semana: lo que contaron va sin comillas. 7 de 7: respuestas que calificaron la porción como generosa o muy acompañada. Manu habla de un lugar al que sí fue, La Capitana.', note: 'Este es el cruce de las dos investigaciones. Lo que vimos y lo que nos dijeron coincide en cuatro cosas: la comida entre semana es larga, el aguachile es la prueba de entrada, para Enrique la vara del servicio es Los Arcos, y poder platicar hace quedarse.' },
-    { src: 'Cuestionario de las visitas, focus group y entrevistas. Ejecutivo de $290: Carta_Precios; en Satélite también hay uno de $245. Precio de la botella: lo que contó Ruy, no la carta. En Satélite el alcohol se vende por copa y con alimentos, por eso la idea de la botella es para San Jerónimo.', note: 'Y esto es lo que no esperábamos. Uno, el veto: quien no come mariscos puede cambiar el plan de toda la mesa, y Asadito sí tiene qué darle: arrachera y hamburguesa. Dos, el precio que nadie ve: las fotos gustan, pero sin precio imaginan que es caro. Tres, la botella sin inflar: un cliente frecuente ya lo valora y nadie lo dice. Cuatro, la tarjeta en la guantera: la quieren, pero en el celular. Y un aviso para Satélite: a una clienta la frenan los rumores sobre el estacionamiento de Samara. Es una percepción, no un hecho, pero conviene saber qué se dice.' },
+    { src: 'Cuestionario de las visitas (15 al 19 de diciembre), focus group (17 de diciembre): citas textuales entre comillas, y entrevistas: lo que contaron va sin comillas. 7 de 7: respuestas que calificaron la porción como generosa o muy acompañada. Manu habla de un lugar al que sí fue, La Capitana.', note: 'Este es el cruce de las dos investigaciones. Lo que vimos y lo que nos dijeron coincide en cuatro cosas: la comida entre semana es larga, el aguachile es la prueba de entrada, para Enrique la vara del servicio es Los Arcos, y poder platicar hace quedarse.' },
+    { src: 'Cuestionario de las visitas, focus group y entrevistas. Ejecutivo de $290: Carta_Precios; en Satélite también hay uno de $245. Precio de la botella: lo que contó Ruy, no la carta. En Satélite el alcohol se vende por copa y con alimentos, por eso la idea de la botella es para San Jerónimo.', note: 'Y esto es lo que no esperábamos. Uno, el veto: quien no come mariscos puede cambiar el plan de toda la mesa, y Asadito sí tiene qué darle: arrachera y hamburguesa. Dos, el precio que nadie ve: las fotos gustan, pero sin precio imaginan que es caro. Tres, la botella sin inflar: un cliente frecuente ya lo valora y nadie lo dice. Cuatro, la tarjeta en la guantera: la quieren, pero en el celular. Y un aviso para Satélite: a una persona la frenan los rumores sobre el estacionamiento de Samara. Es una percepción, no un hecho, pero conviene saber qué se dice.' },
   ],
   build() {
     const p = sec('cru', `<h1><span class="k0">Lo que vimos y lo que dijeron coincide</span><span class="k1">Cuatro cosas que no esperábamos</span></h1>
       <div class="y-b"><div class="tb k0"><div class="h"><span>${ic('search')}Lo que vimos</span><span>${ic('chat')}Lo que dijeron</span><span>${ic('spark')}Entonces</span></div>
         ${CRZ.map(([n, a, q, w, s]) => `<div class="r"><p class="a"><b>${n}</b>${a}</p><p class="q">${q}<cite>${w}</cite></p><p class="s"><span>${s}</span></p></div>`).join('')}</div>
-        <div class="tb k1">${SOR.map(([k, n, a, s]) => `<article>${ic(k)}<h2>${n}</h2><p>${a}</p><b>${s}</b></article>`).join('')}</div></div>
-      <aside class="y-sg p-l v-alerta"><div>${ic('pin')}<p><b>Ojo en Satélite.</b> A una clienta la frenan rumores sobre el estacionamiento de Samara. Es percepción, no un hecho.</p></div></aside>`);
+        <div class="tb k1">${SOR.map(([k, n, a, s, r]) => `<article>${ic(k)}<h2>${n}</h2><p>${a}</p><small class="rs">${r}</small><b>${s}</b></article>`).join('')}</div></div>
+      <aside class="y-sg p-l v-alerta"><div>${ic('pin')}<p><b>Ojo en Satélite.</b> A una persona la frenan rumores sobre el estacionamiento de Samara. Es percepción, no un hecho.</p></div></aside>`);
     const set = (k, t) => { p.dataset.k = k; const tb = $('.tb.k' + k, p); sale($$('.r,article', tb), t, { st: .12 }); const e = $('.y-sg', p); e.classList.toggle('off', k < 1); if (k && !REDUCE) gsap.fromTo(e, { yPercent: 130 }, { yPercent: 0, duration: 1, delay: t + 1, ease: 'back.out(1.3)' }); };
     return { el: p, enter(k) { set(k, T()); }, step(k) { set(k, .05); } };
   },
