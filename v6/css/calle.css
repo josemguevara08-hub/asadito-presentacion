@@ -270,31 +270,30 @@ body.osc .y-ch button{border-color:rgba(255,255,255,.4)}body.osc .y-ch button.on
 /* 14. Los tres escenarios */
 .y-dos .y-b{display:flex;flex-direction:column;margin-top:22px}
 .y-dos .ig{display:flex;align-items:center;gap:18px;background:#1D2340;color:#fff;border-radius:8px;padding:16px 26px!important;font-size:25px;line-height:1.2}.y-dos .ig .yi{width:40px;height:40px;color:#FFD68A}
-.y-dos .pr{font:400 34px/1 var(--serif);margin:22px 0 16px!important}
-.y-dos .es{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.y-dos .es{margin-top:24px;flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
 .y-dos article{background:#fff;border-radius:10px;padding:24px 32px 22px;display:flex;flex-direction:column}.y-dos article.esp{background:#394DA5;color:#fff}
 .y-dos article h2{font-size:50px;line-height:1}.y-dos .pes h2{color:#B23A2E}.y-dos .opt h2{color:#2F7A45}
 .y-dos .pp{display:flex;gap:4px;height:44px;margin-top:14px;color:#2F7A45}.y-dos .esp .pp{color:#FFD68A}.y-dos .pes .pp{color:#B23A2E}.y-dos .pp .yp{width:22px;height:44px}
 .y-dos article p{font-size:22px;margin-top:10px}
-.y-dos .re{margin-top:auto;display:grid}.y-dos .re span{display:flex;align-items:baseline;justify-content:space-between;font-size:22px;border-top:1.5px solid rgba(29,35,64,.16);padding:8px 0 4px}.y-dos .esp .re span{border-color:rgba(255,255,255,.35)}
-.y-dos .re b{font:400 48px/1 var(--serif);color:#2F7A45}.y-dos .no b{color:#B23A2E}.y-dos .esp .re b{color:#fff}.y-dos .esp .re .no b{color:#FFD68A}
+.y-dos .re{margin-top:auto}.y-dos .re span{display:grid;grid-template-columns:118px 1fr 1fr;gap:12px;align-items:baseline;border-top:1.5px solid rgba(29,35,64,.16);padding:9px 0 7px}.y-dos .re .th{border:0;padding:0 0 5px}.y-dos .esp .re span{border-color:rgba(255,255,255,.35)}
+.y-dos .re i{font-style:normal;font-size:20px}.y-dos .re em{font:500 18px/1 var(--sans);opacity:.75}.y-dos .re b{font:400 36px/1 var(--serif);color:#2F7A45;white-space:nowrap}.y-dos .re .no{color:#B23A2E}.y-dos .esp .re b{color:#fff}.y-dos .esp .re .no{color:#FFD68A}
 .y-dos .sn{display:flex;align-items:center;gap:12px;font-size:21px;font-weight:500;margin-top:16px!important}.y-dos .sn .yi{width:28px;height:28px;color:#B57C3A}
 /* 15. Los tres escenarios contra la meta */
 .y-gra{padding-bottom:172px}.y-gra h1{font-size:54px;max-width:1180px}.y-gra .y-ch.su{right:auto;left:72px;top:112px;z-index:3}
 .y-gra .y-b{margin-top:64px;display:grid;grid-template-columns:1fr 340px;gap:26px}
 .y-gra .cv{width:100%;height:100%;overflow:visible}
 .y-gra .gl{stroke:rgba(255,255,255,.13);stroke-width:1.5}.y-gra .yl{font:500 17px var(--sans);fill:#C8D0F2}.y-gra .xl{font:500 21px var(--sans);fill:#C8D0F2}.y-gra .xl.on{fill:#FFD68A;font-weight:600}
-.y-gra .inv{stroke:#FFD68A;stroke-width:3;stroke-dasharray:3 8;stroke-linecap:round}.y-gra .invt{font:600 22px var(--sans);fill:#FFD68A}
+.y-gra .inv{fill:none;stroke:#FFD68A;stroke-width:3;stroke-dasharray:3 8;stroke-linecap:round}.y-gra .invt{font:600 22px var(--sans);fill:#FFD68A}
 .y-gra .li{fill:none;stroke-width:5;stroke-linejoin:round;stroke-linecap:round}.y-gra .li.esp{stroke-width:8}
-.y-gra .pg rect{fill:rgba(255,214,138,.15)}.y-gra .pgt{font:600 22px var(--sans);fill:#fff}
-.y-gra .ca{display:grid;gap:14px}.y-gra .ca article{border-radius:8px;background:rgba(255,255,255,.1);border-left:8px solid #fff;padding:0 20px;display:flex;flex-direction:column;justify-content:center}
-.y-gra .ca h2{font:600 20px/1 var(--sans)}.y-gra .ca b{font:400 35px/1.02 var(--serif);margin-top:8px}.y-gra .ca p{font-size:19px;color:#C8D0F2;margin-top:8px}
-.y-gra .ca .opt{border-color:#8FE0C0}.y-gra .opt h2{color:#8FE0C0}.y-gra .ca .pes{border-color:#FFA08C}.y-gra .pes h2{color:#FFA08C}.y-gra .ca .esp{background:rgba(255,255,255,.2)}
 .y-gra .y-sg{max-width:740px}
 .y-gra .czt{font:400 34px var(--serif)}.y-gra .cz circle{stroke:#1D2340;stroke-width:3}
 .y-gra .gb{fill:#fff;stroke:#1D2340;stroke-width:3}.y-gra .gb.on{fill:#FFD68A}.y-gra .cv .gt{font:600 22px var(--sans);fill:#1D2340}.y-gra .no{font:600 22px var(--sans)}.y-gra .no,.y-gra .czt{paint-order:stroke;stroke:#1B2459;stroke-width:7px;stroke-linejoin:round}
-.y-gra .cv .inv.pl{stroke:#fff}.y-gra .cv .invt.pl{fill:#fff;font-size:20px}.y-gra .li.din{stroke:#8FA4FF;stroke-width:5}.y-gra .arD{fill:#8FA4FF;opacity:.2}.y-gra .tk{stroke:rgba(255,255,255,.5);stroke-width:2}.y-gra .cv .pt{font:600 19px var(--sans);fill:#B9C6FF}.y-gra .cv .pyt{font:600 23px var(--sans);fill:#9CEBB8;paint-order:stroke;stroke:#1B2459;stroke-width:7px;stroke-linejoin:round}.y-gra .cv .dn{font:400 28px var(--serif);fill:#B9C6FF}
 .y-gra .cv .xl{font:600 21px var(--sans);fill:#fff}.y-gra .cv .xl.on{fill:#FFD68A}
+.y-gra .cv .bn{fill:#FFD68A}.y-gra .cv .bt{font:600 19px var(--sans);fill:#1D2340}.y-gra .cv .pq{fill:#FFD68A;stroke:#1D2340;stroke-width:3}.y-gra .cv .invt{paint-order:stroke;stroke:#1B2459;stroke-width:7px;stroke-linejoin:round}
+.y-gra .ca{display:grid;gap:14px}.y-gra .ca article{border-radius:8px;background:rgba(255,255,255,.1);border-left:8px solid #fff;padding:0 18px;display:flex;flex-direction:column;justify-content:center}
+.y-gra .ca h2{font:600 22px/1 var(--sans);display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.y-gra .ca h2 small{font:500 15px/1 var(--sans);color:#C8D0F2}
+.y-gra .ca p{display:flex;align-items:center;gap:10px;font-size:19px;padding:7px 0;border-top:1.5px solid rgba(255,255,255,.18)}.y-gra .ca i{width:25px;height:25px;border-radius:50%;background:#FFD68A;color:#1D2340;font:600 16px/25px var(--sans);text-align:center;flex:none}.y-gra .ca b{margin-left:auto;font:400 27px/1 var(--serif);white-space:nowrap}.y-gra .ca b.no{color:#FFA08C}
+.y-gra .ca .opt{border-color:#8FE0C0}.y-gra .opt h2{color:#8FE0C0}.y-gra .ca .pes{border-color:#FFA08C}.y-gra .pes h2{color:#FFA08C}.y-gra .ca .esp{background:rgba(255,255,255,.2)}
 /* 16. Acciones en conjunto, con los tres escenarios */
 .y-acc h1{font-size:44px;line-height:1.08;max-width:1130px;text-wrap:pretty}
 .y-acc .y-b{display:flex;flex-direction:column;margin:10px 0 24px;gap:12px}
