@@ -41,7 +41,7 @@ function caption3d(b) {
 
 /* las láminas de la junta se agrandan solas hasta llenar el espacio disponible (pantalla completa incluida) */
 function wrapFit(el) {
-  if (!el.classList.contains('jt') || el.querySelector(':scope > .jx-fit')) return;
+  if (!el.classList.contains('jt') || el.classList.contains('jx-port') || el.querySelector(':scope > .jx-fit')) return;
   const w = document.createElement('div'); w.className = 'jx-fit'; while (el.firstChild) w.appendChild(el.firstChild); el.appendChild(w); fit(el);
 }
 function fit(el) {
@@ -71,6 +71,7 @@ async function mount2d(b, dir, fromMode) {
   await new Promise(r => setTimeout(r, old && fromMode !== '3d' && !REDUCE ? 260 : 0));
   gsap.set(api.el, { opacity: 1, y: 0 });
   api.enter && api.enter(b.k, dir);
+  requestAnimationFrame(() => fit(api.el));
 }
 
 function go(i, instant) {
