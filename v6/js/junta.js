@@ -114,7 +114,7 @@ const j1 = {
   ch: CH.a, title: 'Cómo vamos a llenar las mesas de lunes a jueves', w: cam(0, { x: 150, z: 1, road: 104, cielo: 'manana', llena: .5, sol: .6 }),
   steps: [{ note: 'Treinta minutos. Venimos del diagnóstico; hoy vemos cómo el plan de medios nos acerca a los 3,000 comensales al mes, qué aprendimos yendo como clientes a la competencia y cómo vamos a medir cada paso. Vamos a caminar por la calle de Asadito, de la mañana a la noche.' }],
   build: () => ({ el: sec('port', `<img class="lg" src="../img/logo_azul.webp" alt="Asadito de Mar">
-      <h1>Cómo vamos a llenar las mesas de lunes a jueves</h1>
+      <h1>¿Cómo atacamos el problema?</h1>
       <p class="le">Plan a la vista 2027, San Jerónimo y Satélite: qué aprendimos, cuánto cuesta, cuándo se paga y cómo lo medimos.</p>
       <p class="fe">Grupo Zeru, Marketing. Junta del 22 de diciembre de 2026.</p>`), enter() {} }),
 };
