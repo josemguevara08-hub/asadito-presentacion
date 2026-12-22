@@ -271,53 +271,48 @@ const j7 = {
 /* ============ 8. En sus palabras ============
    Entre comillas, solo citas textuales del análisis de la sesión de Migueles. Lo de Elvia, Helue y Ruy va sin comillas: sale de las notas de sus entrevistas. */
 const FG = [
-  ['m', 'Miguel', 'Entre semana deciden la cercanía y el tiempo', 'es muy importante que esté cerca', 'Manu', [], 'En San Jerónimo una mesa de dos se queda 107 minutos'],
-  ['m', 'Miguel', 'El ejecutivo es la puerta de entrada', 'pagas poco y comes bien', 'Roberto', [], 'Cuatro tiempos por $290; en Satélite también hay uno de $245'],
-  ['f', 'Miguel y cliente frecuente', 'La tarjeta gusta, si va en el celular', 'Yo quiero esa tarjetita', 'Vero', [['Ruy', 'la suya se le queda en la guantera; la quiere en el celular']], 'Luyoa vive en el wallet del celular'],
-  ['e', 'Enrique', 'El fin de semana, la vara es Los Arcos', '', '', [['Helue', 'lo clave es un mesero presente, sin tener que buscarlo'], ['Elvia', 'también va a Los Arcos Satélite; cada domingo comen fuera']], 'Los Arcos sacó 5 de 5 en todo en las visitas'],
-  ['e', 'Enrique', 'A cada quien lo convence un canal distinto', '', '', [['Elvia', 'TikTok, con el platillo y lo que cuesta'], ['Helue', 'Google, los grupos de su zona y el boca a boca'], ['Ruy', 'Instagram y el chat de la familia']], 'Helue nunca ha visto contenido de Asadito en redes'],
-  ['e', 'Enrique', 'Las fotos enamoran; el precio se queda en duda', '', '', [['Elvia', 'bonito, limpio, con ambiente de playa: sí lo probaría'], ['Helue', 'muy atractivo, pero no le pareció barato']], 'A Helue el cupón la animaría; a Elvia todavía no la hizo buscarnos'],
+  ['Entre semana', 'mi', [['pin', '"es muy importante que esté cerca"', 'Manu', 'La cercanía decide'], ['tag', '"pagas poco y comes bien"', 'Roberto', 'El ejecutivo es la entrada']]],
+  ['El fin de semana', 'en', [['heart', 'Un mesero presente, sin tener que buscarlo', 'Helue', 'La vara es Los Arcos'], ['phone', 'Videos con el platillo y lo que cuesta', 'Elvia', 'El precio a la vista convence']]],
+  ['Para volver', 'vo', [['card', '"Yo quiero esa tarjetita"', 'Vero', 'La tarjeta gusta'], ['loop', 'Se le queda en la guantera', 'Ruy', 'Mejor en el celular']]],
 ];
 const j8 = {
   ch: CH.c, title: 'En sus palabras: cómo eligen dónde comer', w: cam(7, { cielo: 'oro' }),
-  src: 'Focus group "Cómo elegimos dónde comer", 17 de diciembre de 2026 (Migueles): citas textuales entre comillas. Entrevistas a clientes de fin de semana de Satélite y a un cliente frecuente de San Jerónimo: lo que contaron va sin comillas. Cruces: SevenRooms (estancia), Excel v16 (menú ejecutivo) y cuestionario de las visitas.',
-  steps: [{ note: 'El focus group y las entrevistas son escuchar cómo deciden los clientes, en sus palabras. Entre semana, Miguel decide por lo cerca y el tiempo, y el ejecutivo es su puerta de entrada. El fin de semana, Enrique decide en grupo, en coche y en su zona, y su referencia es Los Arcos: lo que pide es un mesero presente sin tener que buscarlo. A cada quien lo convence un canal distinto: Google, TikTok, Instagram o el boca a boca. Las fotos de Asadito gustan mucho, pero sin precio a la vista imaginan que es caro. Y la tarjeta gusta, pero se queda en la guantera: nos pidieron llevarla en el celular, que es justo como funciona Luyoa.' }],
+  src: 'Focus group "Cómo elegimos dónde comer", 17 de diciembre de 2026: citas textuales entre comillas. Entrevistas a clientes de fin de semana de Satélite y a un cliente frecuente de San Jerónimo: lo que contaron va sin comillas.',
+  steps: [{ note: 'El focus group y las entrevistas son escuchar cómo deciden los clientes, en sus palabras. Entre semana, Miguel decide por la cercanía, y el ejecutivo es su puerta de entrada: cuatro tiempos por 290 pesos. El fin de semana, Enrique va en familia y su referencia es Los Arcos: lo que pide es un mesero presente. A Elvia la convencen los videos que muestran el platillo y lo que cuesta; las fotos de Asadito gustan, pero sin precio imaginan que es caro. Y para volver, la tarjeta gusta, pero se queda en la guantera: la quieren en el celular, que es justo como funciona Luyoa.' }],
   build() {
-    const c = ([k, sg, t, q, w, pf, x]) => `<article class="${k}"><em>${sg}</em><h2>${t}</h2>${q ? `<blockquote>"${q}"<cite>${w}</cite></blockquote>` : ''}${pf.length ? `<ul class="n${pf.length}">${pf.map(([n, d]) => `<li><b>${n}</b>${d}</li>`).join('')}</ul>` : ''}<p>${ic('chart')}${x}</p></article>`;
     const p = sec('voz', `<h1>En sus palabras: cómo eligen dónde comer</h1>
-      <div class="y-b"><p class="oc">${[['team', 'Comida de trabajo', 'cercanía y tiempo'], ['spark', 'Festejo', 'el festejado elige'], ['music', 'Después del trabajo', 'un lugar para platicar'], ['store', 'Fin de semana', 'en familia y en su zona']].map(([k, t, d]) => `<span>${ic(k)}<b>${t}</b>${d}</span>`).join('')}<a href="${LINK.focus}" target="_blank" rel="noopener">${ic('link')}Análisis</a></p>
-      <div class="gl">${FG.map(c).join('')}</div></div>
-      ${letrero('Piso', 'Piso puede ayudarnos a que la tarjeta no se quede en la guantera: al cerrar la cuenta, agregarla al celular del cliente.', 'l')}`);
-    return simple(p, t => brota($$('.gl article', p), t, { st: .1, dur: .7 }));
+      <div class="y-b">${FG.map(([g, cl, cs]) => `<section class="${cl}"><h3>${g}</h3><div class="cs">${cs.map(([k, q, w, t]) => `<article>${ic(k)}<blockquote>${q}</blockquote><p class="who"><i>${w[0]}</i>${w}</p><b>${t}</b></article>`).join('')}</div></section>`).join('')}</div>
+      ${letrero('Piso', 'Piso puede ayudarnos a agregar la tarjeta al celular del cliente al cerrar la cuenta.', 'l')}`);
+    return simple(p, t => brota($$('article', p), t, { st: .1, dur: .7 }));
   },
 };
 
 /* ============ 9. El cruce: lo que vimos y lo que dijeron ============ */
-// [ícono, nombre corto, lo que vimos, [quién, cita textual], paráfrasis, entonces, foto]
-const CRZ = [[
-  ['clock', '', '<b>72 minutos</b> dura la comida entre semana, y las mesas de oficina se quedan más', ['Roberto', 'vamos a las 2. Y salimos como 5:30, 6'], '', 'Vamos por la comida que se alarga: cumpleaños, comida con el jefe, reunión de equipo'],
-  ['plate', '', '<b>7 de 7</b> volverían donde la porción se vio generosa o muy acompañada', ['Manu', 'Lo primero que pruebo es el aguachile'], '', 'El aguachile es nuestra prueba de entrada: tiene que verse abundante', 'arcos_aguachile'],
-  ['star', '', 'Los Arcos, el único con <b>5 de 5</b> en todo: lo recibieron tres personas y le recomendaron platillos', null, '<b>Helue y Elvia</b> van a Los Arcos Satélite; Helue quiere un mesero presente, sin tener que buscarlo', 'Para Enrique, el servicio es lo que justifica el precio'],
-  ['music', '', 'En Fisher’s <b>no se puede platicar</b>, y no volveríamos', ['Manu', 'tratan de mantenerla bajita para que las personas platiquen'], '', 'Un volumen para platicar es una razón para quedarse y volver'],
-], [
-  ['team', 'El veto', '<b>5 de 6 lugares</b> tienen opciones sin mariscos o para niños. En Asadito son 2.4% de la venta de alimentos en San Jerónimo y 11.4% en Satélite', ['Nayeli', 'me permite a mí comer, como que no soy tan fan del marisco'], '<b>Helue:</b> su mamá no quiso mariscos en diciembre, y en su casa decide la mayoría', 'Quien no come mariscos puede cambiar el plan: hay que enseñar que también hay arrachera y hamburguesa'],
-  ['tag', 'El precio que nadie ve', 'Chili’s pone su <b>$199</b> en la mesa, con foto', null, '<b>Elvia</b> decide con videos que muestran el platillo y lo que cuesta. A <b>Helue</b>, solo con las fotos, no le pareció barato', 'Foto real con precio: el ejecutivo son cuatro tiempos por $290', 'chilis_menu'],
-  ['coin', 'La botella sin inflar', 'Fisher’s vende botellas a <b>precio de supermercado</b> los miércoles', null, '<b>Ruy</b> valora que en Asadito las botellas no estén infladas: una Chandon, unos $800', 'En San Jerónimo ya tenemos el argumento para el after: hay que decirlo'],
-  ['card', 'La tarjeta en la guantera', '<b>1 de 6</b> lugares invitó a volver, y Los Arcos no invita a un plan de lealtad', ['Vero', 'Yo quiero esa tarjetita'], '<b>Ruy</b> la tiene, pero se le queda en la guantera', 'Que viva en el celular: Luyoa ya funciona en el wallet'],
-]];
+const CRZ = [
+  ['72 min', 'dura la comida entre semana', '"vamos a las 2. Y salimos como 5:30, 6"', 'Roberto', 'Ir por la comida larga'],
+  ['7 de 7', 'volverían con el plato lleno', '"Lo primero que pruebo es el aguachile"', 'Manu', 'Un aguachile abundante'],
+  ['5 de 5', 'en servicio, solo Los Arcos', 'Quiere un mesero presente', 'Helue', 'Servicio que acompañe'],
+  ['Ruido', 'en Fisher’s: no se puede platicar', '"para que las personas platiquen"', 'Manu', 'Música que deje platicar'],
+];
+const SOR = [
+  ['team', 'El veto', 'Quien no come mariscos puede cambiar el plan de todos', 'Enseñar arrachera y hamburguesa'],
+  ['tag', 'El precio que nadie ve', 'Las fotos gustan, pero sin precio parece caro', 'Foto con precio: ejecutivo de $290'],
+  ['coin', 'La botella sin inflar', 'Un cliente frecuente ya lo valora', 'Decirlo en el after de San Jerónimo'],
+  ['card', 'La tarjeta en la guantera', 'La tienen, pero no la traen', 'Llevarla en el celular con Luyoa'],
+];
 const j9 = {
   ch: CH.c, title: 'Lo que vimos afuera y lo que dijeron los clientes, juntos', w: cam(8, { cielo: 'hueso' }),
   steps: [
-    { src: 'Cuestionario de las visitas (15 al 19 de diciembre), focus group (17 de diciembre): citas textuales entre comillas, y entrevistas a clientes de fin de semana: lo que contaron va sin comillas. Porción: calificación de "porción contra precio" de cada respuesta. Manu habla de un lugar al que sí fue, La Capitana.', note: 'Este es el cruce de las dos investigaciones. Primero, lo que coincide: la comida de trabajo fuera es larga, el aguachile es la prueba de entrada, para Enrique la vara del servicio es Los Arcos, y poder platicar hace quedarse.' },
-    { src: 'Cuestionario de las visitas, focus group y entrevistas. Lo que no es de mar: Excel v16 (Las_Piezas). Ejecutivo de $290: Carta_Precios; en Satélite también hay uno de $245. Precio de la botella: lo que contó Ruy, no la carta. En Satélite el alcohol se vende por copa y con alimentos, por eso la idea de la botella es para San Jerónimo.', note: 'Y esto es lo que no esperábamos. Uno, el veto: quien no come mariscos puede cambiar el plan de toda la mesa, y Asadito sí tiene qué darle. Dos, el precio que nadie ve: las fotos gustan, pero sin precio imaginan que es caro. Tres, la botella sin inflar: un cliente frecuente ya lo valora y nadie lo dice. Cuatro, la tarjeta en la guantera: la quieren, pero en el celular. Y un aviso para Satélite: a una clienta la frenan los rumores sobre el estacionamiento de Samara. Es una percepción, no un hecho, pero conviene saber qué se dice.' },
+    { src: 'Cuestionario de las visitas (15 al 19 de diciembre), focus group (17 de diciembre): citas textuales entre comillas, y entrevistas a clientes de fin de semana: lo que contaron va sin comillas. 7 de 7: respuestas que calificaron la porción como generosa o muy acompañada. Manu habla de un lugar al que sí fue, La Capitana.', note: 'Este es el cruce de las dos investigaciones. Lo que vimos y lo que nos dijeron coincide en cuatro cosas: la comida entre semana es larga, el aguachile es la prueba de entrada, para Enrique la vara del servicio es Los Arcos, y poder platicar hace quedarse.' },
+    { src: 'Cuestionario de las visitas, focus group y entrevistas. Ejecutivo de $290: Carta_Precios; en Satélite también hay uno de $245. Precio de la botella: lo que contó Ruy, no la carta. En Satélite el alcohol se vende por copa y con alimentos, por eso la idea de la botella es para San Jerónimo.', note: 'Y esto es lo que no esperábamos. Uno, el veto: quien no come mariscos puede cambiar el plan de toda la mesa, y Asadito sí tiene qué darle: arrachera y hamburguesa. Dos, el precio que nadie ve: las fotos gustan, pero sin precio imaginan que es caro. Tres, la botella sin inflar: un cliente frecuente ya lo valora y nadie lo dice. Cuatro, la tarjeta en la guantera: la quieren, pero en el celular. Y un aviso para Satélite: a una clienta la frenan los rumores sobre el estacionamiento de Samara. Es una percepción, no un hecho, pero conviene saber qué se dice.' },
   ],
   build() {
-    const row = ([k, n, a, q, pf, s, img]) => `<div class="r">${n ? `<h2>${n}</h2>` : ''}<span class="ico">${ic(k)}</span><p class="a">${img ? `<img src="../img/ms/${img}.webp" alt="">` : ''}<span>${a}</span></p><p class="q">${q ? `<span class="ci">"${q[1]}"<cite>${q[0]}</cite></span>` : ''}${pf ? `<span class="pf">${pf}</span>` : ''}</p><p class="s"><span>${s}</span></p></div>`;
-    const p = sec('cru', `<h1><span class="k0">Lo que vimos afuera y lo que dijeron los clientes coincide</span><span class="k1">Y cuatro cosas que no esperábamos</span></h1>
-      <div class="y-b"><div class="h"><span></span><span>${ic('search')}Lo que vimos</span><span>${ic('chat')}Lo que dijeron</span><span>${ic('spark')}Entonces</span></div>
-        <div class="tb k0">${CRZ[0].map(row).join('')}</div><div class="tb k1">${CRZ[1].map(row).join('')}</div></div>
-      <aside class="y-sg p-l v-alerta"><div>${ic('pin')}<p><b>Ojo en Satélite.</b> A una clienta la frenan los rumores de inseguridad en el estacionamiento de Samara. Es una percepción, no un hecho.</p></div></aside>`);
-    const set = (k, t) => { p.dataset.k = k; const tb = $('.tb.k' + k, p); sale($$('.r', tb), t, { st: .12 }); if (!REDUCE) gsap.fromTo($$('.s span', tb), { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: .8, delay: i => t + .7 + i * .14, ease: 'expo.out' }); const e = $('.y-sg', p); e.classList.toggle('off', k < 1); if (k) { if (!REDUCE) gsap.fromTo(e, { yPercent: 130 }, { yPercent: 0, duration: 1, delay: t + 1.4, ease: 'back.out(1.3)' }); } };
+    const p = sec('cru', `<h1><span class="k0">Lo que vimos y lo que dijeron coincide</span><span class="k1">Cuatro cosas que no esperábamos</span></h1>
+      <div class="y-b"><div class="tb k0"><div class="h"><span>${ic('search')}Lo que vimos</span><span>${ic('chat')}Lo que dijeron</span><span>${ic('spark')}Entonces</span></div>
+        ${CRZ.map(([n, a, q, w, s]) => `<div class="r"><p class="a"><b>${n}</b>${a}</p><p class="q">${q}<cite>${w}</cite></p><p class="s"><span>${s}</span></p></div>`).join('')}</div>
+        <div class="tb k1">${SOR.map(([k, n, a, s]) => `<article>${ic(k)}<h2>${n}</h2><p>${a}</p><b>${s}</b></article>`).join('')}</div></div>
+      <aside class="y-sg p-l v-alerta"><div>${ic('pin')}<p><b>Ojo en Satélite.</b> A una clienta la frenan rumores sobre el estacionamiento de Samara. Es percepción, no un hecho.</p></div></aside>`);
+    const set = (k, t) => { p.dataset.k = k; const tb = $('.tb.k' + k, p); sale($$('.r,article', tb), t, { st: .12 }); const e = $('.y-sg', p); e.classList.toggle('off', k < 1); if (k && !REDUCE) gsap.fromTo(e, { yPercent: 130 }, { yPercent: 0, duration: 1, delay: t + 1, ease: 'back.out(1.3)' }); };
     return { el: p, enter(k) { set(k, T()); }, step(k) { set(k, .05); } };
   },
 };
@@ -362,27 +357,26 @@ const j10 = {
   },
 };
 
-/* ============ 11. El presupuesto: de dónde salió y a dónde entró ============ */
-const BAJA = [['camera', 'Contenido y creadores', 90000, 10000], ['poster', 'Espectaculares, MUPIs y pósters', 140000, 115000, 'ahora solo pósters'], ['phone', 'Meta', 50000, 35000], ['hand', 'BTL, pilotos y CRM', 43000, 32000]];
-const SUBE = [['mail', 'Oficinas: convenios, cartas y sampling', 52000, 100000], ['pin', 'Google local', 0, 45000], ['lock', 'Reserva para lo que funcione', 27000, 48000], ['tag', 'Material para promociones', 0, 15000]];
+/* ============ 11. El presupuesto completo, antes y ahora ============ */
+// [línea, con IVA, subió o es nuevo]
+const ANTES = [['Cartelera y pósters', 120000], ['Contenido y creadores', 90000], ['Cartas y photospot', 52000], ['Meta', 50000], ['BTL, pilotos y CRM', 43000], ['Contingencia', 27000], ['MUPIs', 20000]];
+const AHORA = [['Pósters', 106720], ['Convenios, cartas y sampling', 100000, 1], ['Reserva para lo que funcione', 48000, 1], ['Google local', 45000, 1], ['Meta y remarketing', 35000], ['CRM y segunda visita', 20000], ['Material para promociones', 15000, 1], ['Evento piloto en San Jerónimo', 12000], ['Producción de contenido', 10000], ['Saldo para el calendario de pósters', 8280]];
+const sumaP = l => l.reduce((a, x) => a + x[1], 0);
 const j11 = {
   ch: CH.e, title: 'Lo que encontramos movió el dinero del plan', w: cam(10, { cielo: 'tarde' }),
-  src: 'Cifras con IVA. Antes: "Plan a la vista 2027", suma de sus siete líneas, $402,000 (oficinas: cartas y photospot, $52,000). Ahora: Excel "Asadito por sucursal 2027", $400,000: San Jerónimo $173,750 y Satélite $226,250. Pósters: $106,720 más $8,280 de saldo. BTL, pilotos y CRM: evento piloto $12,000 y CRM $20,000. El 10% a empresas cercanas: 76 usos en diciembre y enero. Por cada 1,000: tasas de planeación del equipo de Marketing.',
-  steps: [{ note: 'Esto nos llevó a mover el dinero. A la izquierda, de dónde salió; a la derecha, a dónde entró. Un ejemplo: antes se contemplaba que los espectaculares formarían parte del plan. Pero encontramos un dato: el 10% a empresas cercanas ya tuvo 76 usos en dos meses. Una promoción con código sienta a 24 de cada 1,000 personas que la reciben; una pieza en la calle, a 1 de cada 1,000. Y además se mide sola, porque cada uso queda registrado en Simphony y ElCheff. Por eso los convenios pasan a ser lo segundo más grande del plan.' }],
+  src: 'Cifras con IVA. Antes: "Plan a la vista 2027", sus siete líneas. Ahora: Excel "Asadito por sucursal 2027", sus diez líneas: San Jerónimo $173,750 y Satélite $226,250. El 10% a empresas cercanas tuvo 76 usos en diciembre y enero. Personas que se sientan por cada 1,000: tasas de planeación del equipo de Marketing.',
+  steps: [{ note: 'Este es el presupuesto completo, antes y ahora. En azul, lo que subió o es nuevo. Los convenios con oficinas pasan de 52 mil a 100 mil, entra Google local con 45 mil, la reserva sube a 48 mil y hay material para promociones. Para eso bajan contenido y creadores, espectaculares y MUPIs, Meta, y BTL con CRM. ¿Por qué? Un ejemplo: antes se contemplaba que los espectaculares formarían parte del plan. Pero el 10% a empresas cercanas ya tuvo 76 usos en dos meses. Una pieza en la calle sienta a 1 de cada 1,000 personas; una promoción con código, a 24, y cada uso queda registrado en Simphony y ElCheff.' }],
   build() {
-    const mx = 140000, r = ([k, n, a, b, x], up) => `<div class="r"><span class="ico">${ic(k)}</span><div><h2>${n}</h2><div class="ba"><i class="an" style="width:${a / mx * 100}%"></i><i class="ah" style="width:${b / mx * 100}%"></i></div><p>${a ? `de ${money(a)} a ${money(b)}${x ? ', ' + x : ''}` : `entra con ${money(b)}`}</p></div><b>${up ? '+' : '−'}${money(Math.abs(b - a))}</b></div>`;
+    const mx = 120000, fila = ([n, v, up]) => `<div class="r${up ? ' up' : ''}"><span>${n}</span><div><i style="width:${v / mx * 100}%"></i></div><b>${money(v)}</b></div>`;
     const p = sec('bud', `<h1>Lo que encontramos movió el dinero del plan</h1>
       <div class="y-b">
-        <section class="ba0"><h3>De aquí salió</h3>${BAJA.map(x => r(x, 0)).join('')}</section>
-        <section class="su"><h3>Aquí entró</h3>${SUBE.map(x => r(x, 1)).join('')}</section>
-        <div class="ej">
-          <article><svg viewBox="0 0 120 90"><rect x="8" y="6" width="104" height="48" rx="3" fill="#1D2340"/><rect x="13" y="11" width="94" height="38" fill="#D3E2FB"/><path d="M34 54v34M86 54v34" stroke="#1D2340" stroke-width="5"/><path d="M30 38q30-26 60 0" fill="none" stroke="#394DA5" stroke-width="3"/></svg><p><em>Antes</em><b>1 de cada 1,000</b>se sienta con una pieza en la calle, y es difícil saber quién vino por ella</p></article>
-          <article class="da"><p><em>El dato</em><b>76 usos en dos meses</b>del 10% a empresas cercanas</p></article>
-          <article><svg viewBox="0 0 120 90"><rect x="10" y="14" width="100" height="62" rx="8" fill="#394DA5"/><rect x="22" y="28" width="34" height="34" fill="#fff"/><path d="M26 32h10v10H26zM42 32h10v10H42zM26 48h10v10H26zM44 50h4v4h-4zM50 56h4v4h-4z" fill="#394DA5"/><path d="M66 36h32M66 46h32M66 56h20" stroke="#D3E2FB" stroke-width="4" stroke-linecap="round"/></svg><p><em>Ahora</em><b>24 de cada 1,000</b>se sientan con un código, y cada uso queda en Simphony o ElCheff</p></article>
-        </div>
+        <section><h2>Antes<b>${money(sumaP(ANTES))}</b></h2>${ANTES.map(fila).join('')}
+          <div class="pq"><p><b>1 de cada 1,000</b>se sienta con una pieza en la calle</p><p><b>24 de cada 1,000</b>se sientan con un código</p></div></section>
+        <section class="ah"><h2>Ahora<b>${money(sumaP(AHORA))}</b></h2>${AHORA.map(fila).join('')}</section>
       </div>
-      ${letrero('PR y B2B', 'PR y B2B puede ayudarnos a que cada oficina tenga su propio código: así cada convenio se mide solo.', 'r')}`);
-    return simple(p, t => { if (REDUCE) return; $$('.r', p).forEach((e, i) => { const a = parseFloat($('.an', e).style.width), h = $('.ah', e); gsap.fromTo(h, { width: a + '%' }, { width: h.style.width, duration: 1.6, delay: t + .4 + (i % 4) * .15, ease: 'expo.inOut' }); }); sale($$('.ej article', p), t + .9, { st: .3 }); });
+      <p class="y-iv"><i></i>Subió o es nuevo<span>Cifras con IVA</span></p>
+      ${letrero('PR y B2B', 'PR y B2B puede ayudarnos a que cada oficina tenga su propio código.', 'r')}`);
+    return simple(p, t => { sale($$('section:first-child .r', p), t, { st: .05 }); sale($$('.ah .r', p), t + .4, { st: .05 }); crece($$('.r i', p), t + .3, { st: .04 }); sale($$('.pq p', p), t + 1.2, { st: .2 }); });
   },
 };
 
@@ -423,67 +417,54 @@ const j12 = {
   },
 };
 
-/* ============ 13. ROAS y ROI, desde cero ============ */
+/* ============ 13. ROAS y ROI, con monedas ============ */
 const j13 = {
-  ch: CH.f, title: 'Vender más no siempre es ganar: por eso vemos dos números', w: cam(12, { cielo: 'oro' }),
-  src: 'Cifras sin IVA, caso esperado, venta acumulada de la gente que trae la campaña y sus regresos (Excel "Asadito por sucursal 2027"). ROAS (retorno de la inversión publicitaria) = venta ÷ gasto. ROI (retorno de la inversión) = (venta − comida − gasto) ÷ gasto. Comida: 24.15% de la venta en San Jerónimo y 36.14% en Satélite. ROAS para salir tablas: 132% en San Jerónimo y 157% en Satélite. Los importes de la barra están redondeados.',
+  ch: CH.f, title: '¿Ganamos con la campaña?', w: cam(12, { cielo: 'oro' }),
+  src: 'Cifras sin IVA, caso esperado: venta acumulada de la gente que trae la campaña y sus regresos (Excel "Asadito por sucursal 2027"). ROAS (retorno de la inversión publicitaria) = venta ÷ gasto. ROI (retorno de la inversión) = (venta − comida − gasto) ÷ gasto. Comida: 24.15% de la venta en San Jerónimo y 36.14% en Satélite. Se recuperan los $100 con un ROAS de 132% en San Jerónimo y 157% en Satélite. Importes redondeados.',
   steps: [
-    { note: `Dos números distintos, y necesitamos los dos. El ROAS dice cuánta venta trajo cada 100 pesos: sirve para saber qué medio jala. El ROI dice cuánto quedó después de pagar la comida y el plan: sirve para saber si convino. Vean abril. San Jerónimo vende 154 por cada 100, y después de la comida le quedan 117: ya ganó 17. Satélite vende 131, que suena bien, pero después de la comida le quedan 84: todavía le faltan 16. Si solo viéramos el ROAS, creeríamos que las dos ya ganaron.` },
-    { note: `Y en diciembre, con la gente que vuelve, las dos ganan. San Jerónimo llega a un ROAS de ${roas('sj', 10)}% y un ROI de ${pc(roi('sj', 10))}; Satélite, a ${roas('sa', 10)}% y ${pc(roi('sa', 10))}. Para salir tablas, San Jerónimo necesita un ROAS de 132% y Satélite de 157%, porque ahí la comida pesa más.` },
+    { note: `Cada moneda son 10 pesos. Sigan los 100 pesos de San Jerónimo, de izquierda a derecha. Pusimos 100 en la campaña. Con eso se vendieron 154: ese es el ROAS, 154%. De esa venta, 37 se fueron en comida. Nos quedaron 117: recuperamos los 100 y ganamos 17. Ese es el ROI, más 17%. Ahora Satélite, en abril: vendimos 131, que suena bien, pero la comida costó 47 y quedaron 84. Todavía faltan 16 para recuperar lo que pusimos: ROI de menos 16%. Por eso vemos los dos: el ROAS dice cuánto se vendió y el ROI dice si ganamos.` },
+    { note: `Y así se ve en diciembre, con la gente que vuelve. San Jerónimo vende ${roas('sj', 10)} por cada 100 y gana ${roi('sj', 10)}. Satélite vende ${roas('sa', 10)} y gana ${roi('sa', 10)}. Las dos ya recuperaron lo que pusimos.` },
   ],
   build() {
-    const mx = 310, fila = k => `<div class="fi ${k}"><h2>${S[k].n}</h2><div class="ps"><div class="ba"><i class="qu"><em></em></i><i class="co"><em></em></i></div><div class="df"><span></span></div></div><div class="nu"><p class="ra"><b></b>ROAS<small>empata en ${Math.round(100 / (1 - S[k].fc))}%</small></p><p class="ro"><b></b>ROI</p></div></div>`;
-    const p = sec('roi', `<h1>Vender más no siempre es ganar: por eso vemos dos números</h1>
-      <div class="y-b">
-        <div class="de"><article class="a"><h2>ROAS</h2><p><b>¿Cuánto se vendió</b> por cada $100 que pusimos?</p><small>Sirve para elegir medios: a cuál le subimos y a cuál le bajamos. Se ve cada 2 semanas.</small></article>
-          <article class="b"><h2>ROI</h2><p><b>¿Cuánto quedó</b> después de pagar la comida y esos $100?</p><small>Sirve para decidir si el plan convino y si se repite. Se ve al cierre de cada mes.</small></article></div>
-        <div class="cg"><p class="me"><span class="on">Abril, al terminar la campaña</span><span>Diciembre, con la gente que vuelve</span></p>
-          ${fila('sj')}${fila('sa')}
-          <u class="cien" style="left:calc(var(--l) + (100% - var(--l) - var(--r)) * ${100 / mx})"><b>Los $100 que pusimos</b></u>
-          <p class="le"><i class="qu"></i>lo que queda para pagar los $100<i class="co"></i>se va en comida</p></div>
-      </div>
+    const p = sec('roi', `<h1>¿Ganamos con la campaña?</h1>
+      <div class="y-b"><p class="me"><span>En abril, al terminar la campaña</span><span>En diciembre, con la gente que vuelve</span></p>
+        <div class="tb"><div class="r th"><span></span><span>Pusimos</span><span class="ra">Vendimos<em>ROAS</em></span><span>Se fue en comida</span><span>Nos quedó</span><span class="ro">¿Ganamos?<em>ROI</em></span></div>
+          ${['sj', 'sa'].map(k => `<div class="r fi ${k}"><h2>${S[k].n}</h2>${[0, 1, 2, 3].map(j => `<div class="c"><b></b>${j === 1 ? '<small></small>' : ''}<div class="mo"></div></div>`).join('')}<div class="g"><b></b><p></p></div></div>`).join('')}</div>
+        <p class="le"><i></i>Cada moneda son $10</p></div>
       <p class="y-iv">Cifras sin IVA</p>
-      ${letrero('Finanzas', 'Finanzas puede ayudarnos a cerrar el ROI real cada mes: la venta de cada sucursal contra los códigos canjeados.', 'r')}`);
+      ${letrero('Finanzas', 'Finanzas puede ayudarnos a cerrar el ROI real cada mes.', 'r')}`);
+    /* v pesos en monedas de $10; la última puede ir incompleta. cls(i) pinta cada moneda */
+    const mon = (v, cls) => Array.from({ length: Math.ceil(v / 10) }, (_, i) => `<i class="${cls(i)}" style="--p:${Math.min(1, v / 10 - i)}"></i>`).join('');
     const set = (k, t) => {
-      const m = k ? 10 : 2; $$('.me span', p).forEach((e, i) => e.classList.toggle('on', i === k)); p.classList.toggle('dic', !!k);
-      ['sj', 'sa'].forEach((s, i) => { const v = roas(s, m), c = Math.round(v * S[s].fc), q = v - c, r = roi(s, m), e = $('.fi.' + s, p), a = $('i.co', e), b = $('i.qu', e), d = t + i * .5;
-        $('em', a).textContent = '$' + c; $('em', b).textContent = '$' + q;
-        if (REDUCE) { a.style.width = c / mx * 100 + '%'; b.style.width = q / mx * 100 + '%'; } else { gsap.to(b, { width: q / mx * 100 + '%', duration: 1.6, delay: d, ease: 'power3.inOut' }); gsap.to(a, { width: c / mx * 100 + '%', duration: 1.6, delay: d, ease: 'power3.inOut' }); }
-        const df = $('.df', e), fa = Math.min(100, q), la = Math.max(100, q); df.className = 'df ' + (r < 0 ? 'neg' : 'pos'); df.style.left = fa / mx * 100 + '%'; df.style.width = (la - fa) / mx * 100 + '%'; $('span', df).textContent = r < 0 ? `faltan $${100 - q}` : `$${q - 100} de ganancia`; sale(df, d + 1.4, { y: -8 });
-        cuenta($('.ra b', e), v, { d, post: '%', from: k ? roas(s, 2) : 0, dur: 1.8 }); const ro = $('.ro', e); ro.className = 'ro ' + (r < 0 ? 'neg' : 'pos'); $('b', ro).textContent = pc(r); sale(ro, d + 1.2, { y: 8 }); });
+      const m = k ? 10 : 2; $$('.me span', p).forEach((e, i) => e.classList.toggle('on', i === k));
+      ['sj', 'sa'].forEach((s, i) => { const v = roas(s, m), co = Math.round(v * S[s].fc), q = v - co, r = roi(s, m), e = $('.fi.' + s, p), C = $$('.c', e), d = t + i * 1.5;
+        const val = [100, v, co, q], cl = [() => 'gr', () => '', () => 'co', j => j < 10 ? '' : 'ga'];
+        C.forEach((x, j) => { $('b', x).textContent = (j === 2 ? '−$' : '$') + val[j]; $('.mo', x).innerHTML = j === 3 && q < 100 ? Array.from({ length: 10 }, (_, i) => `<i class="${i < Math.floor(q / 10) ? '' : 'fa'}" style="--p:${i < Math.floor(q / 10) ? 1 : Math.max(0, q / 10 - i)}"></i>`).join('') : mon(val[j], cl[j]); });
+        $('small', e).textContent = `ROAS de ${v}%`;
+        const g = $('.g', e); g.className = 'g ' + (r < 0 ? 'neg' : 'pos'); $('b', g).textContent = r < 0 ? `Faltan $${100 - q}` : `Sí, $${q - 100}`; $('p', g).textContent = `ROI de ${pc(r)}`;
+        [...C, g].forEach((x, j) => { sale(x, d + j * .35); brota($$('i', x), d + j * .35 + .1, { st: .012, dur: .35 }); }); });
     };
-    return { el: p, enter(k) { if (!REDUCE) gsap.set($$('.ba i', p), { width: 0 }); set(k, T()); }, step(k) { set(k, .05); } };
+    return { el: p, enter(k) { set(k, T()); }, step(k) { set(k, .05); } };
   },
 };
 
-/* ============ 14. Dos metas y lo que mueve cada caso ============ */
-const mesDe = (k, c, f) => { const m = f(k, c); return m < 0 ? null : MESL[m]; };
+/* ============ 14. Cómo se ve cada escenario ============ */
+const MESDE = (k, c, f) => { const m = f(k, c); return m < 0 ? null : MESL[m]; };
 const may = t => t.charAt(0).toUpperCase() + t.slice(1);
-const ORD = ['pes', 'esp', 'opt', 'sin'];
+const ESC = [['esp', 'Esperado', 12, '12'], ['opt', 'Optimista', 15, '15'], ['pes', 'Pesimista', 8, '7 u 8'], ['sin', 'Sin cambio de horario y ofertas', 12, '12']];
 const j14 = {
-  ch: CH.f, title: 'Dos metas distintas: pagar el plan y llegar a 3,000', w: cam(13, { cielo: 'oro' }),
-  src: 'Pagar el plan: gasto sin IVA de cada sucursal ÷ lo que deja cada persona ($149,784 ÷ $448 y $195,043 ÷ $347). Llegar a 3,000: comensales al mes en cada sucursal; hoy 1,887 en San Jerónimo y 2,013 en Satélite (abril a octubre de 2026). Casos: Excel "Asadito por sucursal 2027"; en todos, la campaña trae la misma gente hasta abril (390 en San Jerónimo y 470 en Satélite). Hoy regresan 5 de cada 100 en San Jerónimo y 7 en Satélite.',
-  steps: [{ note: `Hay dos puntos de equilibrio y no son lo mismo. El primero es el del plan: ${fmt(NEED)} personas extra lo pagan. El segundo es el de Asadito: 3,000 comensales al mes en cada sucursal. Uno es el paso para el otro. Para pronosticarlo armamos cuatro casos. En todos, la campaña trae la misma gente y el plan se paga. Lo que cambia es cuántos regresan y si hay cambio de horario y ofertas: esas dos cosas deciden si llegamos a 3,000 en 2027.` }],
+  ch: CH.f, title: 'Cómo se ve cada escenario', w: cam(13, { cielo: 'oro' }),
+  src: `Excel "Asadito por sucursal 2027". Pagar el plan: ${S.sj.need} personas en San Jerónimo y ${S.sa.need} en Satélite; en los cuatro escenarios la campaña trae 860 hasta abril. Llegar a 3,000 comensales al mes en cada sucursal pide ${S.sj.meta} más al día en San Jerónimo y ${S.sa.meta} en Satélite. Hoy vuelven 5 de cada 100 clientes nuevos en San Jerónimo y 7 en Satélite. Es una proyección, no fechas garantizadas.`,
+  steps: [{ note: `Son cuatro escenarios. En los cuatro, el plan se paga: hacen falta ${fmt(NEED)} personas extra, y eso pasa en abril en San Jerónimo y en mayo en Satélite. Lo que cambia es cuándo llegamos a 3,000 al mes en cada sucursal, y depende de dos cosas: cuántos clientes nuevos vuelven y si hay cambio de horario y ofertas. En el esperado, Satélite llega en julio y San Jerónimo en octubre. Si vuelven más, en junio y agosto. Si vuelven menos, o si no cambiamos horario y ofertas, no llegamos en 2027.` }],
   build() {
-    const lleg = c => { const a = mesDe('sj', c, llega), b = mesDe('sa', c, llega); return a || b ? `<em><b>${may(a)}</b>San Jerónimo</em><em><b>${may(b)}</b>Satélite</em>` : '<b>No en 2027</b>'; };
-    const p = sec('dos', `<h1>Dos metas distintas: pagar el plan y llegar a 3,000</h1>
+    const p = sec('dos', `<h1>Cómo se ve cada escenario</h1>
       <div class="y-b">
-        <div class="ru"><i class="tr"></i>
-          <article class="h0"><u></u><h2>Hoy</h2><p><b>1,887</b> al mes en San Jerónimo<br><b>2,013</b> en Satélite</p></article>
-          <article class="h1"><u>${ic('coin')}</u><h2><span data-n>${fmt(NEED)}</span> personas extra</h2><p>pagan el plan: <b>${S.sj.need}</b> en San Jerónimo y <b>${S.sa.need}</b> en Satélite</p></article>
-          <article class="h2"><u>${ic('store')}</u><h2>3,000 al mes</h2><p>en cada sucursal: <b>${S.sj.meta}</b> más al día en San Jerónimo y <b>${S.sa.meta}</b> en Satélite</p></article></div>
-        <div class="ta">
-          <div class="r th"><span>Lo que mueve cada caso</span><span>Pesimista</span><span class="es">Esperado</span><span>Optimista</span><span>Sin cambio de horario y ofertas</span></div>
-          <div class="r"><span>${ic('team')}Clientes que trae la campaña</span><span class="to">860 hasta abril, los mismos en los cuatro casos</span></div>
-          <div class="r"><span>${ic('coin')}Ticket por persona, sin IVA</span><span class="to">$590 en San Jerónimo y $543 en Satélite, igual en los cuatro</span></div>
-          <div class="r va"><span>${ic('loop')}De cada 100 nuevos, regresan</span><span><b>7 u 8</b></span><span class="es"><b>12</b></span><span><b>15</b></span><span><b>12</b></span></div>
-          <div class="r va"><span>${ic('clock')}Cambio de horario y ofertas</span><span><b>Sí</b></span><span class="es"><b>Sí</b></span><span><b>Sí</b></span><span class="no"><b>No</b></span></div>
-          <div class="r fi"><span>${ic('cal')}Se paga el plan</span><span class="to">San Jerónimo en ${mesDe('sj', 'esp', paga)} y Satélite en ${mesDe('sa', 'esp', paga)}, en los cuatro casos</span></div>
-          <div class="r fi lo"><span>${ic('store')}Llegamos a 3,000</span>${ORD.map(c => `<span class="${c === 'esp' ? 'es' : ''}${llega('sj', c) < 0 ? ' no' : ''}">${lleg(c)}</span>`).join('')}</div>
-        </div>
+        <p class="ig">${ic('coin')}<span><b>En los cuatro, el plan se paga</b> con ${fmt(NEED)} personas extra: San Jerónimo en ${MESDE('sj', 'esp', paga)} y Satélite en ${MESDE('sa', 'esp', paga)}.</span></p>
+        <p class="pr">¿Y cuándo llegamos a 3,000 al mes en cada sucursal?</p>
+        <div class="es">${ESC.map(([k, n, g, t]) => { const a = MESDE('sj', k, llega), b = MESDE('sa', k, llega); return `<article class="${k}${a ? '' : ' no'}"><h2>${n}</h2><div class="pp">${gente(g)}</div><p>Vuelven ${t} de cada 100</p>${a ? `<div class="re"><span><b>${may(b)}</b>Satélite</span><span><b>${may(a)}</b>San Jerónimo</span></div>` : '<div class="re"><b>No llegamos en 2027</b></div>'}</article>`; }).join('')}</div>
       </div>
-      ${letrero('Finanzas', 'Finanzas puede ayudarnos a revisar el ticket de cada mes: si cambia, el pronóstico cambia con él.', 'l')}`);
-    return simple(p, t => { crece($('.ru .tr', p), t, { dur: 2 }); brota($$('.ru u', p), t + .3, { st: .5 }); cuenta($('[data-n]', p), NEED, { d: t + .7 }); sale($$('.ta .r', p), t + .5, { st: .08, y: 10 }); });
+      ${letrero('Finanzas', 'Finanzas puede ayudarnos a revisar el ticket de cada mes.', 'l')}`);
+    return simple(p, t => { sale($('.ig', p), t); sale($('.pr', p), t + .3); sale($$('.es article', p), t + .5, { st: .2 }); $$('.es article', p).forEach((e, i) => brota($$('.yp', e), t + .8 + i * .2, { st: .03 })); });
   },
 };
 
@@ -575,24 +556,23 @@ const COM = k => Math.round(S[k].tk * S[k].fc), CHI = Math.round(199 / 1.16);
 const j17 = {
   ch: CH.g, title: 'Lo que cambia en el piso, y por qué', w: cam(16, { cielo: 'hueso', llena: .9 }),
   src: `Costo de la comida de una persona promedio, sin IVA: $590 × 24.15% = $${COM('sj')} en San Jerónimo y $543 × 36.14% = $${COM('sa')} en Satélite. Chili’s "3 para mí": $199 con IVA, $${CHI} sin IVA. Estancia: cuestionario de las visitas y SevenRooms. Reseña, invitación a volver, trato, porción y música: cuestionario de las visitas. Citas: focus group del 17 de diciembre.`,
-  steps: [{ note: `Todo lo anterior se conecta aquí. La primera acción es un encargo: ayudarnos a diseñar una promoción de primera visita tan atractiva que alguien venga, pruebe la calidad de Asadito y quiera regresar. La tratamos como inversión de adquisición, con un precio que cubra lo que cuesta la comida de esa visita: ${COM('sj')} pesos sin IVA en San Jerónimo y ${COM('sa')} en Satélite. Las demás salen de las visitas y de lo que nos dijeron: la comida larga es nuestra ocasión, cerrar cada visita pidiendo volver y reseña, guarniciones que llenen el plato, el mismo trato a quien pide el ejecutivo y un volumen para platicar.` }],
+  steps: [{ note: `Todo lo anterior se conecta aquí. La primera acción es un encargo: ayudarnos a diseñar una promoción de primera visita tan atractiva que alguien venga, pruebe la calidad de Asadito y quiera regresar. La tratamos como inversión de adquisición, con un precio que cubra lo que cuesta la comida de esa visita: ${COM('sj')} pesos sin IVA en San Jerónimo y ${COM('sa')} en Satélite. De referencia, los 199 de Chili’s son ${CHI} sin IVA. Las demás salen de las visitas y de lo que nos dijeron: la comida larga es nuestra ocasión, cerrar cada visita pidiendo volver y reseña, guarniciones que llenen el plato, el mismo trato a quien pide el ejecutivo y un volumen para platicar.` }],
   build() {
-    const X = (v, k) => v / S[k].tk * 100, re = k => `<div class="re ${k}"><p>${S[k].n}</p><div><i style="width:${X(COM(k), k)}%"></i><u style="left:${X(COM(k), k)}%"><b>$${COM(k)}</b></u><u class="ch" style="left:${X(CHI, k)}%"><b>$${CHI}</b></u><u class="tk" style="left:100%"><b>$${S[k].tk}</b></u></div></div>`;
-    const is = (k, n, on) => `<span class="is">${Array.from({ length: n }, (_, i) => `<i class="${i < on ? 'on' : ''}">${ic(k)}</i>`).join('')}</span>`;
-    const r = (k, t, v, d, q) => `<article>${ic(k)}<h2>${t}</h2><div class="vz">${v}</div><p>${d}<q>${q}</q></p></article>`;
+    const is = (k, n, on) => `<span class="is n${n}">${Array.from({ length: n }, (_, i) => `<i class="${i < on ? 'on' : ''}">${ic(k)}</i>`).join('')}</span>`;
+    const r = (k, t, d, v) => `<article>${ic(k)}<h2>${t}</h2><p>${d}</p><div class="vz">${v}</div></article>`;
     const p = sec('ope', `<h1>Lo que cambia en el piso, y por qué</h1>
       <div class="y-b">
-        <section><img src="../img/tostada_atun.webp" alt=""><h2>Una promoción de primera visita</h2><p>El encargo: una oferta tan atractiva que alguien venga, pruebe la calidad de Asadito y quiera regresar.</p>
-          <div class="rs">${re('sj')}${re('sa')}<p class="le"><i></i>lo que cuesta la comida<i class="ch"></i>los $199 de Chili’s, sin IVA<i class="tk"></i>ticket</p></div></section>
+        <section><img src="../img/tostada_atun.webp" alt=""><h2>Una promoción de primera visita</h2><p>Que alguien venga, pruebe y quiera regresar.</p>
+          <div class="rs"><p>La comida de esa visita nos cuesta</p><span><b>$${COM('sj')}</b>San Jerónimo</span><span><b>$${COM('sa')}</b>Satélite</span></div></section>
         <div class="ls">
-          ${r('clock', 'La comida larga es nuestra', `<span class="ti"><i style="width:${72 / 107 * 100}%">72</i><i class="a">107 min</i></span>`, 'Asadito San Jerónimo contra la competencia.', '"una reunioncilla que se pueda extender" (Manu)')}
-          ${r('heart', 'Cerrar cada visita', is('star', 10, 0), '<b>0 de 10</b> pidieron reseña y <b>1 de 6</b> invitó a volver.', '"Yo quiero esa tarjetita" (Vero)')}
-          ${r('plate', 'Guarniciones que llenen el plato', '<img src="../img/ms/arcos_aguachile.webp" alt="">', '<b>7 de 7</b> volverían donde la porción se vio generosa.', '"Lo primero que pruebo es el aguachile" (Manu)')}
-          ${r('team', 'El mismo trato para todos', is('team', 5, 4), '<b>4 de 5</b> notamos el cambio en Chili’s al pedir el ejecutivo.', '"pagas poco y comes bien" (Roberto)')}
-          ${r('music', 'Un volumen para platicar', `<span class="eq">${[3, 5, 8, 6, 9, 5, 3].map(h => `<i style="height:${h * 10}%"></i>`).join('')}</span>`, 'En Fisher’s no se podía platicar: no volveríamos.', '"para que las personas platiquen" (Manu)')}
+          ${r('clock', 'La comida larga es nuestra', '107 minutos contra 72', `<span class="ti"><i style="width:${72 / 107 * 100}%"></i><i class="a"></i></span>`)}
+          ${r('heart', 'Cerrar cada visita', '0 de 10 pidieron reseña', is('star', 10, 0))}
+          ${r('plate', 'Guarniciones que llenen el plato', '7 de 7 volverían', is('heart', 7, 7))}
+          ${r('team', 'El mismo trato para todos', '4 de 5 notamos el cambio en Chili’s', is('team', 5, 4))}
+          ${r('music', 'Un volumen para platicar', 'En Fisher’s no se podía', `<span class="eq">${[3, 5, 8, 6, 9, 5, 3].map(h => `<i style="height:${h * 10}%"></i>`).join('')}</span>`)}
         </div>
       </div>`);
-    return simple(p, t => { crece($$('.re i', p), t + .3); sale($$('.re u', p), t + .8, { y: -6 }); sale($$('.ls article', p), t, { st: .12 }); crece($$('.ti i', p), t + .5); crece($$('.eq i', p), t + .9, { y: 1, st: .06 }); });
+    return simple(p, t => { sale($$('.rs span', p), t + .5); sale($$('.ls article', p), t, { st: .12 }); crece($$('.ti i', p), t + .5); brota($$('.is i', p), t + .5, { st: .02 }); crece($$('.eq i', p), t + .9, { y: 1, st: .06 }); });
   },
 };
 
