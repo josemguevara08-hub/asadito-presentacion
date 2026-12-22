@@ -305,14 +305,18 @@ body.osc .y-ch button{border-color:rgba(255,255,255,.4)}body.osc .y-ch button.on
 .y-acc.k1 .mk,.y-acc.k1 .mk2{color:#FFD68A}.y-acc.k1 .re{color:#A9B8FF}.y-acc.k1 .ho{color:#F2B774}.y-acc .yp,.y-acc .ac article{transition:color .5s}
 .y-acc .ac{display:grid;grid-template-columns:repeat(4,1fr);gap:26px}.y-acc .ac article{border-top:4px solid currentColor;padding-top:12px;display:flex;gap:14px;align-items:flex-start;min-height:92px}.y-acc .ac .yi{width:38px;height:38px}.y-acc .ac h2{font-size:28px;line-height:1;color:#fff;text-wrap:balance}.y-acc .ac small{display:block;font:500 17.5px/1.2 var(--sans);margin-top:6px}
 .y-acc .y-sg{max-width:760px}
-/* 17. Lo que cambia en el piso */
-.y-ope{padding-bottom:166px}.y-ope section{margin-bottom:-84px}
-.y-ope .y-b{display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:480px 1fr;gap:60px;margin-top:22px}
-.y-ope section{background:#394DA5;color:#fff;border-radius:8px;overflow:hidden;display:flex;flex-direction:column;padding:0 30px 26px}.y-ope section img{margin:0 -30px;width:480px;flex:1;min-height:0;object-fit:cover;object-position:50% 58%}
-.y-ope section h2{font-size:54px;line-height:.96;margin-top:22px}.y-ope section>p{font-size:23px;line-height:1.28;margin-top:10px}
-.y-ope .rs{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;margin-top:18px;border-top:1.5px solid rgba(255,255,255,.35);padding-top:14px}.y-ope .rs p{grid-column:1/-1;font-size:19px}.y-ope .rs span{font-size:19px}.y-ope .rs b{display:block;font:400 54px/1 var(--serif);color:#FFD68A}
-.y-ope .ls{display:grid;grid-auto-rows:1fr}.y-ope .ls article{display:grid;grid-template-columns:66px 1fr 230px;gap:9px 26px;align-items:center;align-content:center;border-top:2px solid rgba(29,35,64,.16)}.y-ope .ls article:first-child{border:0}
-.y-ope .ls article>.yi{width:58px;height:58px;color:#394DA5;stroke-width:1.5}.y-ope .ls article>.yi,.y-ope .ls .vz{grid-row:1/3}.y-ope .ls .vz{grid-column:3}.y-ope .ls h2{font-size:46px;line-height:.96;color:#1D2340}.y-ope .ls p{font-size:23px;line-height:1.2;grid-column:2}
-.y-ope .is{display:grid;grid-template-columns:repeat(7,28px);gap:5px;color:#B9C1D8}.y-ope .is .yi{width:100%;height:auto;display:block}.y-ope .is.n10,.y-ope .is.n5{grid-template-columns:repeat(5,34px);gap:6px 12px}.y-ope .is .on{color:#394DA5}.y-ope .is .on .yi{fill:#394DA5}
-.y-ope .ti{display:grid;gap:6px}.y-ope .ti i{display:block;height:28px;background:#AEB8DE;border-radius:4px}.y-ope .ti .a{background:#394DA5}.y-ope .eq{display:flex;align-items:flex-end;gap:8px;height:66px}.y-ope .eq i{width:20px;background:#394DA5;border-radius:4px}
+/* 17. Qué Asadito queremos ser, y qué probamos en piso */
+.y-ope h1{display:grid}.y-ope h1 span{grid-area:1/1;transition:opacity .4s}.y-ope[data-k="0"] h1 .k1,.y-ope[data-k="1"] h1 .k0{opacity:0}
+.y-ope[data-k="0"] .y-b{margin-bottom:-86px}
+.y-ope .de,.y-ope .pr{height:100%;display:none}.y-ope[data-k="0"] .de{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) auto;gap:22px 26px}.y-ope[data-k="1"] .pr{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.y-ope .de article{background:#fff;border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.y-ope header{flex:none;height:178px;display:grid;grid-template-columns:190px 1fr;grid-template-rows:100%;color:#fff;background:#B57C3A}.y-ope .cal header{background:#394DA5}.y-ope header img{width:190px;height:178px;object-fit:cover;display:block}.y-ope header>div{align-self:center;padding:0 26px}
+.y-ope header h2{font-size:48px;line-height:1}.y-ope header em{display:block;font:600 20px/1.2 var(--sans);color:#FFE9C9;margin-top:6px}.y-ope .cal header em{color:#D3E2FB}.y-ope header p{font-size:20px;line-height:1.25;margin-top:6px}
+.y-ope .ev{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:28px;padding:18px 28px 16px}.y-ope .ev>div{display:flex;flex-direction:column}.y-ope .ev h3{color:#2F7A45;font-size:19px}.y-ope .ev>div+div h3{color:#B23A2E}
+.y-ope .ev ul{flex:1;display:grid;grid-auto-rows:1fr}.y-ope .ev li{display:flex;flex-direction:column;justify-content:center;border-top:1.5px solid rgba(29,35,64,.14)}.y-ope .ev li:first-child{border:0}.y-ope .ev li b{font:400 50px/1 var(--serif);letter-spacing:-.015em;color:#2F7A45}.y-ope .ev .no b{color:#B23A2E}.y-ope .ev li span{font-size:19px;line-height:1.22;margin-top:3px}
+.y-ope .co{grid-column:1/-1;background:#1D2340;color:#fff;border-radius:8px;padding:17px 28px!important;font-size:24px;line-height:1.15;display:flex;justify-content:space-between;align-items:center;gap:24px}.y-ope .co b{font:400 40px/1 var(--serif);color:#FFD68A;white-space:nowrap}
+.y-ope .pr article{background:#fff;border-radius:10px;padding:26px 26px 0;display:flex;flex-direction:column;overflow:hidden}.y-ope .pr article>.yi{width:70px;height:70px;stroke-width:1.3;color:#B57C3A}
+.y-ope .pr h2{font-size:40px;line-height:.98;margin-top:16px;text-wrap:balance}.y-ope .pr p{font-size:21px;line-height:1.25;margin-top:12px}
+.y-ope .da{margin-top:auto;padding:12px 0 14px}.y-ope .da b{display:block;font:400 48px/1 var(--serif);color:#394DA5;letter-spacing:-.015em}.y-ope .da span{display:block;font-size:18.5px;line-height:1.22;margin-top:4px}
+.y-ope .pr small{margin:0 -26px;background:#394DA5;color:#fff;padding:14px 26px;font:500 19px/1.2 var(--sans);display:flex;gap:12px;align-items:center;min-height:74px}
 @media (prefers-reduced-motion:reduce){.y *{transition:none!important}}

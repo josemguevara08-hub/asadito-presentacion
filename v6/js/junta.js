@@ -255,7 +255,7 @@ const j7 = {
   src: 'Cuestionario de las visitas. Los Arcos: 5 de 5 en servicio, ambiente, comida, porción y precio, y limpieza. El Camarón Guasaveño: porción "generosa" en 3 de 3 respuestas, servicio de 1 y 2 de 5, y 3 de 3 volverían; "tienen su concepto bien definido para el godín". Asadito gana en calidad o sabor de la comida en 9 de 10 respuestas; la competencia gana en porciones en 5 de 10. Miguel y Enrique: focus group del 17 de diciembre y entrevistas a clientes de fin de semana.',
   steps: [
     { note: 'Esta es la lámina más importante de lo que vimos. Los Arcos gana con el servicio: fue el único con 5 de 5 en todo. El Guasaveño gana con el plato lleno: con un servicio de 1 y 2 de 5, los tres volverían por la porción y el precio. Asadito gana en calidad en 9 de 10 respuestas, pero hoy no se entiende ni como uno ni como otro.' },
-    { note: 'Y aquí está la salida. No hay que escoger, porque son dos clientes distintos. De lunes a jueves llega Miguel, y su vara es el Guasaveño: plato lleno y precio claro. El fin de semana llega Enrique, y su vara es Los Arcos: un mesero presente, sin ser invasivo. Un mismo Asadito, con dos formas de recibir.' },
+    { note: 'Y son dos clientes distintos. De lunes a jueves llega Miguel, y su vara es el Guasaveño: plato lleno y precio claro. El fin de semana llega Enrique, y su vara es Los Arcos: un mesero presente, sin ser invasivo. Un mismo Asadito, con dos formas de recibir. Más adelante les proponemos decidir qué camino manda en la marca.' },
   ],
   build() {
     const p = sec('neu', `<div class="y-b">
@@ -545,28 +545,37 @@ const j16 = {
   },
 };
 
-/* ============ 17. Lo que cambia en el piso ============ */
-const COM = k => Math.round(S[k].tk * S[k].fc), CHI = Math.round(199 / 1.16);
+/* ============ 17. Qué Asadito queremos ser, y qué probamos en piso ============ */
+const CAM = [
+  ['vol', 'Más volumen y fiesta', 'Como El Camarón Guasaveño y Fisher’s', 'Porciones grandes, bebida, ambiente y promociones agresivas', 'camaron_plato',
+    [['3 de 3', 'volverían a El Camarón Guasaveño por la porción'], ['34%', 'de la venta en San Jerónimo ya es bebida; en Satélite, 30%']],
+    [['2 de 5', 'sacó Fisher’s en servicio, y no volveríamos'], ['−$25', 'por persona perdería Satélite con una promoción de $199']]],
+  ['cal', 'Más calidad y servicio', 'Como Los Arcos y Barrita de Mar', 'Producto, servicio y experiencia: lo que Grupo Zeru ya sabe hacer', 'arcos_aguachile',
+    [['9 de 10', 'respuestas dicen que nuestra comida ya es mejor'], ['5 de 5', 'sacó Los Arcos en todo, y volveríamos']],
+    [['3 de 5', 'sacó Barrita en comida, y no volveríamos'], ['16 de 32', 'de nuestras opiniones bajas hablan del sabor']]],
+];
+const PRU = [
+  ['plate', 'Guarniciones que llenen el plato', 'Más tostadas y verduras en el aguachile y el coctel', '7 de 7', 'volverían donde el plato se vio lleno', 'Peso y foto cada semana'],
+  ['music', 'Un afterwork distinto al anterior', 'Bebida, botana, música y mesa para grupos, todo junto los jueves', '9 de 100', 'llegan después de las 5:30 en San Jerónimo; en Satélite, 14', 'Mesas abiertas desde las 5:30'],
+  ['card', 'Recompensas que se sientan personales', 'Luyoa desde enero y SevenRooms: su platillo, su fecha y su mesero al cerrar la visita', '5 y 7 de 100', 'clientes nuevos vuelven hoy', 'Quién volvió y con qué recompensa'],
+  ['spark', 'Un mejor ambiente', 'Música, luz y acomodo según la hora', '4 de 5', 'en ambiente sacó Fisher’s, pero no se puede platicar', 'Calificación del ambiente en la encuesta'],
+];
 const j17 = {
-  ch: CH.g, title: 'Lo que cambia en el piso, y por qué', w: cam(16, { cielo: 'hueso', llena: .9 }),
-  src: `Costo de la comida de una persona promedio, sin IVA: $590 × 24.15% = $${COM('sj')} en San Jerónimo y $543 × 36.14% = $${COM('sa')} en Satélite. Chili’s "3 para mí": $199 con IVA, $${CHI} sin IVA. Estancia: cuestionario de las visitas y SevenRooms. Reseña, invitación a volver, trato, porción y música: cuestionario de las visitas. Citas: focus group del 17 de diciembre.`,
-  steps: [{ note: `Todo lo anterior se conecta aquí. La primera acción es un encargo: ayudarnos a diseñar una promoción de primera visita tan atractiva que alguien venga, pruebe la calidad de Asadito y quiera regresar. La tratamos como inversión de adquisición, con un precio que cubra lo que cuesta la comida de esa visita: ${COM('sj')} pesos sin IVA en San Jerónimo y ${COM('sa')} en Satélite. De referencia, los 199 de Chili’s son ${CHI} sin IVA. Las demás salen de las visitas y de lo que nos dijeron: la comida larga es nuestra ocasión, cerrar cada visita pidiendo volver y reseña, guarniciones que llenen el plato, el mismo trato a quien pide el ejecutivo y un volumen para platicar.` }],
+  ch: CH.g, title: 'Qué Asadito queremos ser, y qué probamos en piso', w: cam(16, { cielo: 'hueso', llena: .9 }),
+  steps: [
+    { src: 'Cuestionario de las visitas, respondido por nuestro equipo: 10 respuestas de 6 lugares (Fisher’s, Los Arcos y Barrita, una cada uno). Bebida y vinos entre la venta de alimentos y bebidas, abril a octubre de 2026 (Excel v17, Categorias). Promoción de $199 con IVA contra el costo de comida de una persona promedio (Junta_Acciones). Opiniones de 1 a 3 estrellas en Google y Uber Eats: 6 de 13 en San Jerónimo y 10 de 19 en Satélite hablan de sabor o frescura.', note: 'La primera propuesta es una decisión, y nos gustaría tomarla hoy: qué Asadito queremos ser. Un camino es el volumen, como El Camarón Guasaveño y Fisher’s: porciones grandes, bebida, ambiente y promociones agresivas. A favor: los tres volveríamos al Guasaveño por la porción, y una tercera parte de lo que vendemos ya es bebida. En contra: a Fisher’s no volveríamos, y una promoción de 199 pierde 25 pesos por persona en Satélite; ahí, además, el alcohol solo se vende por copa y con alimentos. El otro camino es la calidad, como Los Arcos o Barrita de Mar, con lo que Grupo Zeru ya sabe hacer. A favor: 9 de 10 respuestas dicen que nuestra comida ya es mejor, y Los Arcos fue el único con 5 de 5 en todo. En contra: Barrita tuvo servicio de 5, pero la comida no convenció, y la mitad de nuestras opiniones bajas hablan del sabor. Nuestra lectura es que los datos se inclinan por la calidad, tomando del Guasaveño el plato lleno. Pero la decisión es de ustedes.' },
+    { src: 'Porción, ambiente y música: cuestionario de las visitas. Personas de lunes a jueves en mesas abiertas desde las 5:30: ElCheff (Excel v17, Noche_Desde_1730). Regreso de clientes nuevos: SevenRooms (8_Historia). De lunes a miércoles se cierra a las 7; de jueves a sábado, a las 9. Luyoa en contratación.', note: 'Y esto es lo que probamos en piso, sea cual sea el camino. Uno, guarniciones: que el aguachile y el coctel se vean llenos sin subir la proteína. Dos, el afterwork: para que no sea como la última vez, no probamos una cosa suelta, sino bebida, botana, música y mesa para grupos al mismo tiempo, los jueves, que es cuando cerramos a las 9. Lo medimos con las mesas que se abren desde las 5:30. Tres, lealtad: con Luyoa desde enero y las acciones de SevenRooms, cada visita se cierra con una recompensa que se sienta personal, no con algo que le toca a todos. Así sabemos quién volvió y qué lo trajo. Y cuatro, el ambiente: probar música, luz y acomodo según la hora. Fisher’s sacó 4 de 5, pero ahí no se puede platicar; y en Satélite ya hay opiniones que se quejan de la música alta.' },
+  ],
   build() {
-    const is = (k, n, on) => `<span class="is n${n}">${Array.from({ length: n }, (_, i) => `<i class="${i < on ? 'on' : ''}">${ic(k)}</i>`).join('')}</span>`;
-    const r = (k, t, d, v) => `<article>${ic(k)}<h2>${t}</h2><p>${d}</p><div class="vz">${v}</div></article>`;
-    const p = sec('ope', `<h1>Lo que cambia en el piso, y por qué</h1>
-      <div class="y-b">
-        <section><img src="../img/tostada_atun.webp" alt=""><h2>Una promoción de primera visita</h2><p>Que alguien venga, pruebe y quiera regresar.</p>
-          <div class="rs"><p>La comida de esa visita nos cuesta</p><span><b>$${COM('sj')}</b>San Jerónimo</span><span><b>$${COM('sa')}</b>Satélite</span></div></section>
-        <div class="ls">
-          ${r('clock', 'La comida larga es nuestra', '107 minutos contra 72', `<span class="ti"><i style="width:${72 / 107 * 100}%"></i><i class="a"></i></span>`)}
-          ${r('heart', 'Cerrar cada visita', '0 de 10 pidieron reseña', is('star', 10, 0))}
-          ${r('plate', 'Guarniciones que llenen el plato', '7 de 7 volverían', is('heart', 7, 7))}
-          ${r('team', 'El mismo trato para todos', '4 de 5 notamos el cambio en Chili’s', is('team', 5, 4))}
-          ${r('music', 'Un volumen para platicar', 'En Fisher’s no se podía', `<span class="eq">${[3, 5, 8, 6, 9, 5, 3].map(h => `<i style="height:${h * 10}%"></i>`).join('')}</span>`)}
-        </div>
-      </div>`);
-    return simple(p, t => { sale($$('.rs span', p), t + .5); sale($$('.ls article', p), t, { st: .12 }); crece($$('.ti i', p), t + .5); brota($$('.is i', p), t + .5, { st: .02 }); crece($$('.eq i', p), t + .9, { y: 1, st: .06 }); });
+    const li = (cl, l) => `<ul class="${cl}">${l.map(([n, d]) => `<li><b>${n}</b><span>${d}</span></li>`).join('')}</ul>`;
+    const p = sec('ope', `<h1><span class="k0">¿Qué Asadito queremos ser?</span><span class="k1">Lo que probamos en piso</span></h1>
+      <div class="y-b"><div class="de k0">${CAM.map(([k, n, q, d, img, f, e]) => `<article class="${k}"><header><img src="../img/ms/${img}.webp" alt=""><div><h2>${n}</h2><em>${q}</em><p>${d}</p></div></header><div class="ev"><div><h3>A favor</h3>${li('si', f)}</div><div><h3>En contra</h3>${li('no', e)}</div></div></article>`).join('')}
+          <p class="co">Los datos se inclinan por la calidad, con el plato lleno del Guasaveño. <b>¿Cuál elegimos hoy?</b></p></div>
+        <div class="pr k1">${PRU.map(([k, n, q, d, s, m]) => `<article>${ic(k)}<h2>${n}</h2><p>${q}</p><div class="da"><b>${d}</b><span>${s}</span></div><small>${ic('chart')}${m}</small></article>`).join('')}</div></div>
+      ${letrero('Operaciones', 'Operaciones puede ayudarnos a escoger el primer jueves de prueba y quién la lleva en cada sucursal.', 'r')}`);
+    const set = (k, t) => { p.dataset.k = k; const e = $('.y-sg', p); e.classList.toggle('off', k < 1);
+      if (!k) { sale($$('.de article', p), t, { st: .25 }); sale($$('.de li', p), t + .5, { st: .1 }); sale($('.co', p), t + 1.4); } else { sale($$('.pr article', p), t, { st: .15 }); if (!REDUCE) gsap.fromTo(e, { yPercent: 130 }, { yPercent: 0, duration: 1, delay: t + 1, ease: 'back.out(1.3)' }); } };
+    return { el: p, enter(k) { set(k, T()); }, step(k) { set(k, .05); } };
   },
 };
 
@@ -601,9 +610,9 @@ const j18 = {
 
 /* ============ 19. Las propuestas, por área ============ */
 const AREAS = [
-  ['store', 'Operaciones y piso', ['Diseñar con Marketing la promoción de primera visita', 'Al cerrar la cuenta, ofrecer la tarjeta y pedir la reseña', 'El mismo trato a quien pide el ejecutivo', 'Capturar el código y el origen de cada mesa']],
+  ['store', 'Operaciones y piso', ['Probar el afterwork completo los jueves', 'Cerrar cada visita: ofrecer la tarjeta y pedir la reseña', 'Probar música, luz y acomodo según la hora', 'Capturar el código y el origen de cada mesa']],
   ['pot', 'Cocina', ['Guarniciones que llenen el aguachile y el coctel', 'Pesar y fotografiar las porciones cada semana', 'Revisar las recetas en Satélite']],
-  ['chat', 'Marketing', ['Mostrar el ejecutivo con foto real y precio', 'Dar seguimiento a cada lead y a la segunda visita', 'Metas mensuales de clientes nuevos, revisadas cada 2 semanas']],
+  ['chat', 'Marketing', ['Mostrar el ejecutivo con foto real y precio', 'Recompensas personales con Luyoa y SevenRooms', 'Dar seguimiento a cada lead y a la segunda visita', 'Metas mensuales de clientes nuevos, revisadas cada 2 semanas']],
   ['hand', 'PR y B2B', ['Convenios con las oficinas cercanas, cada una con su código', 'Ofrecer Asadito para comidas largas: cumpleaños y reuniones de equipo']],
   ['gear', 'Sistemas', ['Códigos por medio en Simphony y ElCheff', 'Conectar SevenRooms con Simphony']],
   ['coin', 'Finanzas', ['Confirmar el costo de alimentos de cada sucursal', 'Cerrar el ROI cada mes', 'Revisar la reserva en el día 45']],
