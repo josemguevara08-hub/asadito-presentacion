@@ -1,4 +1,4 @@
-/* Dos recorridos: la junta del 22-dic (por defecto, 12 láminas) y el anexo con la v6 completa (?anexo). */
+/* Dos recorridos: la junta del 22-dic (por defecto, 19 láminas) y el anexo con la v6 completa (?anexo). */
 import { PART1 } from './part1.js';
 import { PART2 } from './part2.js';
 import { PART3 } from './part3.js';

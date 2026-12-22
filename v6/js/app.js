@@ -3,8 +3,16 @@ import * as W from './world.js';
 import { $, REDUCE } from './paper.js';
 import { SLIDES, PARTS, ANEXO } from './slides.js';
 import './respaldo.js';
+import * as CA from './calle.js';
 
 const PRESENTER = new URLSearchParams(location.search).has('presenter');
+/* la junta vive en una sola calle (calle.js); el anexo conserva la maqueta de siempre */
+const CALLE = !ANEXO && !PRESENTER; let K1 = 1;
+function escena() {
+  const w = innerWidth, h = innerHeight, k = Math.min(w / 1600, h / 880), sh = Math.min(h / k, 1060), r = document.documentElement.style;
+  K1 = k; r.setProperty('--k', k); r.setProperty('--sw', (w / k).toFixed(2) + 'px'); r.setProperty('--sh', sh.toFixed(2) + 'px'); r.setProperty('--dy', (h - sh * k).toFixed(2) + 'px'); return k;
+}
+if (CALLE) { document.body.classList.add('calle'); escena(); }
 const bc = 'BroadcastChannel' in window ? new BroadcastChannel('asadito-hibrido') : null;
 const SHEET = 'https://docs.google.com/spreadsheets/d/1SoKKxSgsQmyd_q5CxB9qWIRYJURUxfkpM55Pv0qW7u8';
 // abre el Excel v14 en Google Sheets, directo en la pestaña de donde salen los datos
@@ -53,7 +61,19 @@ function fit(el) {
   while (w.getBoundingClientRect().height > H && z > .6) { z -= .02; w.style.zoom = z; }
 }
 window.__fit = fit;
-addEventListener('resize', () => { if (mounted) fit(mounted.api.el); });
+addEventListener('resize', () => { if (CALLE) { CA.medir(escena()); } if (mounted) fit(mounted.api.el); });
+
+/* cambio de lámina en la calle: la cámara avanza y el contenido entra desde el lado hacia donde se camina */
+function mountCalle(b, dir, instant) {
+  const s = b.slide; window.__inst = instant || REDUCE || !mounted;
+  if (mounted && mounted.slide === s) { mounted.api.step && mounted.api.step(b.k, dir); return; }
+  const old = mounted, api = s.build(b); paper.appendChild(api.el); mounted = { slide: s, api };
+  document.body.classList.toggle('osc', !!s.osc); document.body.classList.toggle('port', b.si === 0);
+  const dur = window.__inst ? 0 : 1.15; CA.ir(s.w, dur * 1.1);
+  if (old) { old.api.leave && old.api.leave(); const o = old.api.el; o.style.pointerEvents = 'none'; if (!dur) { gsap.killTweensOf(o); o.remove(); } else gsap.to(o, { x: -dir * innerWidth * 1.05, duration: dur, ease: 'power3.inOut', onComplete: () => o.remove() }); }
+  if (dur) gsap.fromTo(api.el, { x: dir * innerWidth * 1.05 }, { x: 0, duration: dur, ease: 'power3.inOut', clearProps: 'transform' });
+  api.enter && api.enter(b.k, dir);
+}
 
 async function mount2d(b, dir, fromMode) {
   const s = b.slide;
@@ -78,6 +98,7 @@ function go(i, instant) {
   i = Math.max(0, Math.min(BEATS.length - 1, i)); if (i === cur) return;
   const prev = BEATS[cur], b = BEATS[i], dir = i > cur ? 1 : -1; cur = i; window.__dir = dir;
   chrome(b); broadcast();
+  if (CALLE) { mountCalle(b, dir, instant); return; }
   busy = busy.then(async () => {
     if (BEATS[cur] !== b) return;
     const to = b.slide.mode, from = mode;
@@ -148,7 +169,7 @@ function presenter() {
 gsap.ticker.lagSmoothing(0);
 if (PRESENTER) presenter();
 else {
-  W.init();
+  if (CALLE) CA.iniciar($('#calle'), K1); else W.init();
   const next = () => go(cur + 1), prev = () => go(cur - 1);
   addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -178,6 +199,6 @@ else {
   if (bc) bc.onmessage = ({ data }) => { if (data.t === 'cmd') (data.c === 'next' ? next : prev)(); if (data.t === 'hello') broadcast(); };
   addEventListener('hashchange', () => { const m = location.hash.match(/^#m(\d+)$/); if (m && +m[1] - 1 !== cur) go(+m[1] - 1); });
   const m = location.hash.match(/^#m(\d+)$/);
-  document.fonts.ready.then(() => { go(m ? +m[1] - 1 : 0, !!m); setTimeout(() => $('#veil').classList.add('out'), 300); });
-  window.__go = go; window.__W = W; window.__n = () => BEATS.length;
+  document.fonts.ready.then(() => { go(m ? +m[1] - 1 : 0, !!m); setTimeout(() => $('#veil').classList.add('out'), 300); if (CALLE) CA.medir(K1); });
+  window.__go = go; window.__W = W; window.__calle = CA; window.__n = () => BEATS.length;
 }
