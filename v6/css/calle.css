@@ -233,7 +233,7 @@ body.osc .y-ch button{border-color:rgba(255,255,255,.4)}body.osc .y-ch button.on
 .y-voz article h2{font-size:31px;line-height:1.02;text-wrap:balance}
 .y-voz .q{font:400 18px/1.28 var(--sans);margin-top:10px!important;text-wrap:pretty}.y-voz .q cite{font-style:normal;font-weight:600;display:block;font-size:16px;margin-top:3px}
 .y-voz .re{margin-top:auto;padding-top:9px;border-top:1.5px solid rgba(29,35,64,.16);display:flex;align-items:center;gap:11px}.y-voz .en .re{border-color:rgba(255,255,255,.3)}
-.y-voz .re span{display:flex;gap:3px;flex:none}.y-voz .re .yp{width:11px;height:22px;color:#B57C3A}.y-voz .re .yp.no{opacity:.25}.y-voz .en .re .yp{color:#FFD68A}.y-voz .vo .re .yp{color:#1D2340}
+.y-voz .re span{display:flex;gap:1px;flex:none}.y-voz .re .yp{width:10px;height:20px;color:#B57C3A}.y-voz .re .yp.no{opacity:.25}.y-voz .en .re .yp{color:#FFD68A}.y-voz .vo .re .yp{color:#1D2340}
 .y-voz .re b{font:600 16.5px/1.15 var(--sans)}
 /* 9. El cruce */
 .y-cru h1{display:grid}.y-cru h1 span{grid-area:1/1;transition:opacity .4s}.y-cru[data-k="0"] h1 .k1,.y-cru[data-k="1"] h1 .k0{opacity:0}
