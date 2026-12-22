@@ -10,7 +10,7 @@
 <link rel="preload" href="../fonts/instrument-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>/* la junta usa sus propios estilos; el anexo y el presentador, los de siempre */
 (function (v) { var q = new URLSearchParams(location.search), f = q.has('anexo') || q.has('presenter') ? ['style'] : ['base', 'calle'];
-f.forEach(function (n) { document.write('<link rel="stylesheet" href="css/' + n + '.css?v=' + v + '">'); }); })(1798490000);</script>
+f.forEach(function (n) { document.write('<link rel="stylesheet" href="css/' + n + '.css?v=' + v + '">'); }); })(1798500000);</script>
 </head>
 <body>
 <canvas id="c" aria-hidden="true"></canvas><canvas id="calle" aria-hidden="true"></canvas>
@@ -37,6 +37,7 @@ f.forEach(function (n) { document.write('<link rel="stylesheet" href="css/' + n 
 <footer id="foot">
   <span id="pos"></span>
   <a id="data" href="#" target="_blank" rel="noopener" hidden>Ver datos</a>
+  <button id="opB" class="tx" aria-label="Ver con costo de operación" title="Con costo de operación (tecla O)" hidden><svg viewBox="0 0 24 24"><path d="M4 21V9l8-5 8 5v12M4 21h16M9 21v-6h6v6"/></svg></button>
   <button id="remoteB" class="tx" aria-label="Controlar desde el celular"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></button>
   <button id="fsB" class="tx" aria-label="Pantalla completa"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   <button id="prev" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -56,7 +57,7 @@ f.forEach(function (n) { document.write('<link rel="stylesheet" href="css/' + n 
 
 <script src="../js/vendor/gsap.min.js"></script>
 <script src="js/qr.js"></script>
-<script src="../js/data.js?v=1798490000"></script>
-<script type="module" src="js/app.js?v=1798490000"></script>
+<script src="../js/data.js?v=1798500000"></script>
+<script type="module" src="js/app.js?v=1798500000"></script>
 </body>
 </html>

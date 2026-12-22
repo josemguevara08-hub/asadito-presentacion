@@ -26,13 +26,17 @@ SLIDES.forEach((s, si) => (s.steps || [{}]).forEach((st, k) => BEATS.push({ slid
 let cur = -1, mounted = null, busy = Promise.resolve(), mode = '2d';
 const paper = $('#paper');
 
+/* escenario con costo de operación (junta.js): textos propios solo cuando está encendido */
+const opTxt = (b, q) => CALLE && window.__op ? window.__op.txt(b.slide, b.k, q) : undefined;
 function chrome(b) {
   $('#chName').textContent = b.slide.ch;
   const pi = PARTS.indexOf(b.slide.part); $('#chTrack').innerHTML = PARTS.map((c, i) => `<i title="${c}" class="${i === pi ? 'on' : i < pi ? 'done' : ''}"></i>`).join('');
   $('#pos').textContent = `${b.si + 1} de ${SLIDES.length}${ANEXO ? ' (anexo)' : ''}`;
   const d = b.data || b.slide.data, a = $('#data');
   if (d) { a.href = link(...[].concat(d)); a.hidden = false; } else a.hidden = true;
-  const src = $('#src'), txt = b.src ?? b.slide.src ?? '';
+  const ob = $('#opB'); if (ob) { ob.hidden = !(CALLE && window.__op && window.__op.puede(b.slide)); ob.classList.toggle('on', !!(window.__op && window.__op.on())); }
+  if (CALLE && window.__op) window.__op.lamina(b.slide);
+  const src = $('#src'), txt = opTxt(b, 'src') ?? b.src ?? b.slide.src ?? '';
   if (src.textContent !== txt) { gsap.to(src, { opacity: 0, duration: .2, onComplete: () => { src.textContent = txt; gsap.to(src, { opacity: 1, duration: .5 }); } }); }
   history.replaceState && history.replaceState(null, '', location.search + '#m' + (cur + 1));
 }
@@ -74,6 +78,8 @@ function mountCalle(b, dir, instant) {
   if (dur) gsap.fromTo(api.el, { x: dir * innerWidth * 1.05 }, { x: 0, duration: dur, ease: 'power3.inOut', clearProps: 'transform' });
   api.enter && api.enter(b.k, dir);
 }
+
+window.__remount = () => { const b = BEATS[cur], o = mounted; if (!CALLE || !o) return; o.api.leave && o.api.leave(); gsap.killTweensOf(o.api.el); o.api.el.remove(); mounted = null; chrome(b); broadcast(); mountCalle(b, 1, true); };
 
 async function mount2d(b, dir, fromMode) {
   const s = b.slide;
@@ -148,7 +154,7 @@ function remoteOpen() {
 function broadcast() {
   if (PRESENTER) return;
   const b = BEATS[cur], n = BEATS[cur + 1]; if (!b) return;
-  const msg = { t: 'state', i: cur, total: BEATS.length, ref: b.ref || b.slide.n, pos: `${b.si + 1} de ${SLIDES.length}`, title: b.title || b.slide.title, note: b.note || '', ch: b.slide.ch, next: n ? (n.title || n.slide.title) : 'Fin' };
+  const msg = { t: 'state', i: cur, total: BEATS.length, ref: b.ref || b.slide.n, pos: `${b.si + 1} de ${SLIDES.length}`, title: b.title || b.slide.title, note: opTxt(b, 'note') ?? b.note ?? '', ch: b.slide.ch, next: n ? (n.title || n.slide.title) : 'Fin' };
   if (rws && rws.readyState === 1) rws.send(JSON.stringify(msg));
   if (!bc) return;
   bc.postMessage(msg);
@@ -176,6 +182,7 @@ else {
     if (e.target.closest && e.target.closest('#paper input, #paper button, #paper select')) return; // los controles de la calculadora usan sus propias teclas
     if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); next(); }
     else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
+    else if ((e.key === 'o' || e.key === 'O') && window.__op && window.__op.puede(BEATS[cur].slide)) window.__op.cambia();
     else if (e.key === 'f' || e.key === 'F') $('#fsB').click();
     else if (e.key === 'p' || e.key === 'P') window.open(location.pathname + '?presenter', 'hibrido-presentador', 'width=1200,height=780');
   });
@@ -191,7 +198,7 @@ else {
   $('#next').onclick = next; $('#prev').onclick = prev; window.__next = next; window.__prev = prev; window.__flashNext = () => go(cur + 1);
   // pantalla completa: solo la visual; se sigue avanzando con teclado, clicker o el celular
   const fs = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
-  $('#fsB').onclick = fs;
+  $('#fsB').onclick = fs; if ($('#opB')) $('#opB').onclick = () => { window.__op.cambia(); $('#opB').blur(); };
   document.addEventListener('fullscreenchange', () => { document.body.classList.toggle('fs', !!document.fullscreenElement); dispatchEvent(new Event('resize')); });
   $('#remoteB').onclick = remoteOpen; $('.rm-x').onclick = () => $('#remoteM').hidden = true; $('#remoteM').onclick = e => { if (e.target.id === 'remoteM') $('#remoteM').hidden = true; };
   if (rcode) remoteConnect();

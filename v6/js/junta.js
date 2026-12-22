@@ -33,10 +33,13 @@ const F = {
     esp: { dia: [3, 11, 22, 28, 31, 34, 37, 39, 43, 45, 48], ac: [65, 213, 470, 621, 706, 764, 808, 844, 878, 910, 942] },
     pes: { dia: [3, 9.02, 17.29, 21.51, 21.76, 23.0, 24.0, 25.0, 26.0, 27.0, 29.0], ac: [49.13, 160.99, 355.23, 458.02, 510.17, 543.43, 566.86, 585, 601.63, 616.74, 631.86] } },
 };
+/* escenario con costo de operación: apagado de inicio (ver el final del archivo) */
+const OP = { on: false, act: false, v: { re: true, tk: true, ge: false } };
+const INVJ0 = Math.round(4e5 / 1.16); let INVJ = INVJ0;
 /* una sola función para la gráfica, las fechas y el respaldo */
 const serie = (k, c) => {
   if (k !== 'ju') { const s = S[k], f = F[k][c]; return { n: s.n, dia: f.dia, din: f.ac.map(v => v * s.deja), inv: s.invS, meta: s.meta }; }
-  const a = serie('sj', c), b = serie('sa', c); return { n: 'Las dos juntas', dia: a.dia.map((v, i) => v + b.dia[i]), din: a.din.map((v, i) => v + b.din[i]), inv: Math.round(4e5 / 1.16), meta: a.meta + b.meta };
+  const a = serie('sj', c), b = serie('sa', c); return { n: 'Las dos juntas', dia: a.dia.map((v, i) => v + b.dia[i]), din: a.din.map((v, i) => v + b.din[i]), inv: INVJ, meta: a.meta + b.meta };
 };
 const llega = (k, c) => { const s = serie(k, c); return s.dia.findIndex(v => v >= s.meta); };
 const paga = (k, c) => { const s = serie(k, c); return s.din.findIndex(v => v >= s.inv); };
@@ -415,9 +418,10 @@ const j12 = {
       <div class="y-b">
         <div class="mo"><div class="iv"><div>${pts(16, () => '')}</div><p>La mesa paga <b>$116</b><br><b>$16</b> son IVA, para el SAT</p></div><div class="co">${pts(100, () => '')}</div></div>
         <div class="tx">
-          <p class="ac">De acuerdo con nuestras consultas de datos con ustedes, acordamos calcular el margen de contribución <b>solo con el porcentaje del costo de los alimentos</b>. Esto es lo que nos da:</p>
+          <p class="ac">${OP.act ? 'Este escenario suma el <b>costo de operación</b>: nómina, renta, luz y gas. Usa el supuesto de trabajo de la junta del 15 de diciembre, igual en las dos sucursales:' : 'De acuerdo con nuestras consultas de datos con ustedes, acordamos calcular el margen de contribución <b>solo con el porcentaje del costo de los alimentos</b>. Esto es lo que nos da:'}</p>
           <div class="it on" data-k="0"><b>$100</b><span>es lo nuestro, ya sin IVA</span></div>
-          <div class="it f" data-k="1"><b data-f></b><span>alimentos, bebidas y materia prima</span></div>
+          <div class="it f" data-k="1"><b data-f></b><span>alimentos, bebidas y materia prima</span></div>${OP.act ? `
+          <div class="it o" data-k="1"><b>−$${OPM.ope}</b><span>operación: nómina, renta, luz y gas</span></div>` : ''}
           <div class="it q" data-k="2"><b data-q></b><span>margen de contribución</span></div>
           <div class="re" data-k="2"><p><b data-ct></b>deja cada persona, de un ticket de <span data-tk></span></p><p><b data-nd></b>pagan su parte del plan: <span data-wk></span> por semana en 13 semanas</p></div>
         </div>
@@ -426,8 +430,8 @@ const j12 = {
       ${letrero('Cocina', 'Cocina puede ayudarnos a que este número sea exacto: actualizar en ElCheff el costo de cada receta cuando cambie un precio.', 'l')}`);
     const co = $$('.co i', p);
     const paint = (k, t, an) => {
-      const f = PCT(s); $('[data-f]', p).textContent = '−$' + f; $('[data-q]', p).textContent = '$' + (100 - f); $('[data-ct]', p).textContent = money(S[s].deja); $('[data-tk]', p).textContent = money(S[s].tk); $('[data-nd]', p).textContent = S[s].need + ' personas'; $('[data-wk]', p).textContent = 'unas ' + Math.round(S[s].need / 13);
-      const pv = co.map(c => c.className); co.forEach((c, i) => c.className = k >= 1 && i < f ? 'f' : k >= 2 ? 'q' : '');
+      const f = PCT(s); $('[data-f]', p).textContent = '−$' + (OP.act ? OPM.com : f); $('[data-q]', p).textContent = '$' + (100 - f); $('[data-ct]', p).textContent = money(S[s].deja); $('[data-tk]', p).textContent = money(S[s].tk); $('[data-nd]', p).textContent = fmt(S[s].need) + ' personas'; $('[data-wk]', p).textContent = 'unas ' + Math.round(S[s].need / 13);
+      const pv = co.map(c => c.className); co.forEach((c, i) => c.className = k >= 1 && i < f ? (OP.act && i >= OPM.com ? 'f o' : 'f') : k >= 2 ? 'q' : '');
       $$('.tx [data-k]', p).forEach(e => { const on = +e.dataset.k <= k, was = e.classList.contains('on'); e.classList.toggle('on', on); if (on && !was && an) sale(e, t); });
       $('.iv', p).classList.toggle('no', k >= 1); if (an && !REDUCE) gsap.fromTo(co.filter((c, i) => c.className && c.className !== pv[i]), { scale: .2 }, { scale: 1, duration: .5, delay: t, stagger: .012, ease: 'back.out(2)' });
     };
@@ -448,7 +452,7 @@ const j13 = {
   build() {
     const p = sec('roi', `<h1>¿Ganamos con la campaña?</h1>
       <div class="y-b"><p class="me"><span>En abril, al terminar la campaña</span><span>En diciembre, con la gente que vuelve</span></p>
-        <div class="tb"><div class="r th"><span></span><span>Pusimos</span><span class="ra">Vendimos<em>ROAS</em></span><span>Se fue en comida</span><span>Nos quedó</span><span class="ro">¿Ganamos?<em>ROI</em></span></div>
+        <div class="tb"><div class="r th"><span></span><span>Pusimos</span><span class="ra">Vendimos<em>ROAS</em></span><span>${OP.act ? 'Comida y operación' : 'Se fue en comida'}</span><span>Nos quedó</span><span class="ro">¿Ganamos?<em>ROI</em></span></div>
           ${['sj', 'sa'].map(k => `<div class="r fi ${k}"><h2>${S[k].n}</h2>${[0, 1, 2, 3].map(j => `<div class="c"><b></b>${j === 1 ? '<small></small>' : ''}<div class="mo"></div></div>`).join('')}<div class="g"><b></b><p></p></div></div>`).join('')}</div>
         <p class="le"><i></i>Cada moneda son $10</p></div>
       <p class="y-iv">Cifras sin IVA</p>
@@ -471,6 +475,9 @@ const j13 = {
 /* ============ 14. Los tres escenarios ============ */
 const MESDE = (k, c, f) => { const m = f(k, c); return m < 0 ? null : MESL[m]; };
 const may = t => t.charAt(0).toUpperCase() + t.slice(1);
+/* si no se paga en 2027 (solo pasa con costo de operación), dice cuánto falta */
+const cuando = (s, k) => { const m = MESDE(s, k, paga); if (m) return `<b>${may(m)}</b>`; const z = serie(s, k); return `<b class="no">Falta ${Math.max(1, Math.round((1 - z.din[10] / z.inv) * 100))}%</b>`; };
+const opFrase = () => { const si = ESC.filter(([k]) => paga('sj', k) >= 0 && paga('sa', k) >= 0).map(e => 'el ' + e[1].toLowerCase()), n = `con ${fmt(S.sj.need + S.sa.need)} personas extra`; return si.length === 3 ? `<b>En los tres el plan se paga en 2027</b>, ${n}.` : si.length ? `<b>El plan se paga en 2027 en ${si.join(' y en ')}</b>, ${n}, ya con comida y operación.` : `<b>Así, el plan no se paga en 2027.</b> Hacen falta ${fmt(S.sj.need + S.sa.need)} personas extra.`; };
 const ESC = [['pes', 'Pesimista', 8, '7 u 8'], ['esp', 'Esperado', 12, '12'], ['opt', 'Optimista', 15, '15']];
 const j14 = {
   ch: CH.f, title: 'Los tres escenarios', w: cam(13, { cielo: 'oro' }),
@@ -479,9 +486,9 @@ const j14 = {
   build() {
     const p = sec('dos', `<h1>Los tres escenarios</h1>
       <div class="y-b">
-        <p class="ig">${ic('coin')}<span><b>En los tres el plan se paga en 2027</b>, con ${fmt(NEED)} personas extra. Lo que cambia es cuándo.</span></p>
-        <div class="es">${ESC.map(([k, n, g, t]) => { const f = s => { const m = MESDE(s, k, llega); return m ? `<b>${may(m)}</b>` : `<b class="no">Faltan ${S[s].meta - Math.round(F[s][k].dia[10])}</b>`; }; return `<article class="${k}"><h2>${n}</h2><div class="pp">${gente(g)}</div><p>Vuelven ${t} de cada 100 y la campaña trae ${fmt(TRAE[k])} personas</p><div class="re"><span class="th"><i></i><em>San Jerónimo</em><em>Satélite</em></span><span><i>Se paga</i><b>${may(MESDE('sj', k, paga))}</b><b>${may(MESDE('sa', k, paga))}</b></span><span><i>3,000 al mes</i>${f('sj')}${f('sa')}</span></div></article>`; }).join('')}</div>
-        <p class="sn">${ic('clock')}Faltan: personas al día en diciembre. Sin cambio de horario y ofertas, no llegamos en 2027.</p>
+        <p class="ig">${ic('coin')}<span>${OP.act ? opFrase() : `<b>En los tres el plan se paga en 2027</b>, con ${fmt(NEED)} personas extra. Lo que cambia es cuándo.`}</span></p>
+        <div class="es">${ESC.map(([k, n, g, t]) => { const f = s => { const m = MESDE(s, k, llega); return m ? `<b>${may(m)}</b>` : `<b class="no">Faltan ${S[s].meta - Math.round(F[s][k].dia[10])}</b>`; }; return `<article class="${k}"><h2>${n}</h2><div class="pp">${gente(g)}</div><p>Vuelven ${t} de cada 100 y la campaña trae ${fmt(OP.act && OP.v.ge ? Math.round(TRAE[k] * 1.1) : TRAE[k])} personas</p><div class="re"><span class="th"><i></i><em>San Jerónimo</em><em>Satélite</em></span><span><i>Se paga</i>${cuando('sj', k)}${cuando('sa', k)}</span><span><i>3,000 al mes</i>${f('sj')}${f('sa')}</span></div></article>`; }).join('')}</div>
+        <p class="sn">${ic('clock')}${OP.act ? 'A diciembre: Faltan, personas al día; Falta %, del plan.' : 'Faltan: personas al día en diciembre.'} Sin cambio de horario y ofertas, no llegamos en 2027.</p>
       </div>
       ${letrero('Finanzas', 'Finanzas puede ayudarnos a revisar el ticket de cada mes.', 'l')}`);
     return simple(p, t => { sale($('.ig', p), t); sale($$('.es article', p), t + .5, { st: .25 }); $$('.es article', p).forEach((e, i) => brota($$('.yp', e), t + .8 + i * .25, { st: .03 })); sale($('.sn', p), t + 1.6); });
@@ -514,8 +521,8 @@ const j15 = {
       for (let v = 0; v <= top; v += st) { svg('line', { x1: pl, x2: W - pr, y1: Y(v), y2: Y(v), class: 'gl' }, V); t(pl - 12, Y(v) + 6, v ? '+' + v : '0', 'yl', 'end'); }
       MES.forEach((m, i) => { svg('line', { x1: X(i), x2: X(i), y1: m1, y2: m1 + 8, class: 'tk' }, V); t(X(i), m1 + 34, may(m), 'xl' + (Object.values(PG).includes(i) ? ' on' : '')); }); t(pl - 12, m1 + 34, '2027', 'xl', 'end');
       /* las dos rayas punteadas: 1 pasa por el mes en que cada línea paga el plan (se paga por acumulado, por eso no es un nivel fijo); 2, la meta de personas al día */
-      const pp = ['opt', 'esp', 'pes'].map(q => [X(PG[q]), Y(Q.find(z => z[0] === q)[1].dia[PG[q]])]);
-      const bd = svg('g', { class: 'pg' }, V); svg('path', { d: `M${pp[0][0]},30L${pp.map(z => z.join(',')).join('L')}L${pp[2][0]},${m1}`, class: 'inv' }, bd); num(pp[0][0], 16, '1', bd); t(pp[0][0] + 24, 23, 'Se paga el plan', 'invt', 'start', bd);
+      const pp = ['opt', 'esp', 'pes'].filter(q => PG[q] >= 0).map(q => [X(PG[q]), Y(Q.find(z => z[0] === q)[1].dia[PG[q]])]);
+      const bd = svg('g', { class: 'pg' }, V); if (pp.length) { svg('path', { d: `M${pp[0][0]},30L${pp.map(z => z.join(',')).join('L')}L${pp[pp.length - 1][0]},${m1}`, class: 'inv' }, bd); num(pp[0][0], 16, '1', bd); t(pp[0][0] + 24, 23, 'Se paga el plan', 'invt', 'start', bd); }
       svg('line', { x1: pl, x2: X(10), y1: Y(meta), y2: Y(meta), class: 'inv' }, V); num(pl + 16, Y(meta) - 22, '2', V); t(pl + 38, Y(meta) - 15, `Meta: +${meta} al día`, 'invt', 'start');
       const id = 'yc' + Math.round(performance.now()), rc = svg('rect', { x: 0, y: 0, width: W, height: H }, svg('clipPath', { id }, svg('defs', {}, V))), gr = svg('g', { 'clip-path': `url(#${id})` }, V), tops = [];
       Q.forEach(([q, s]) => svg('path', { d: 'M' + s.dia.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join('L'), class: 'li ' + q, stroke: COLE[q] }, gr));
@@ -529,10 +536,10 @@ const j15 = {
       [['opt', O], ['esp', E]].forEach(([q, s]) => { const m = llega(k, q); if (m < 0) return; const y = Y(s.dia[m]), g = svg('g', { class: 'cz' }, V); if (q === 'opt') svg('circle', { cx: X(m), cy: y, r: 9, fill: COLE[q] }, g); t(X(m) + (q === 'opt' ? 26 : 0), q === 'opt' ? Math.min(y, Y(E.dia[m]) - 4) - 42 : y + 46, may(MESL[m]), 'czt', q === 'opt' ? 'end' : 'middle', g).style.fill = q === 'opt' ? COLE.opt : '#FFD68A'; g._x = X(m); tops.push(g); });
       if (REDUCE) return;
       const D = 6, a = X(0), z = X(10), at = x => d0 + D * (x - a) / (z - a), o = { x: a }; tl = gsap.timeline(); rc.setAttribute('width', a);
-      tl.to(o, { x: z + 2, duration: D, ease: 'none', onUpdate: () => rc.setAttribute('width', o.x) }, d0).fromTo(bd, { opacity: 0 }, { opacity: 1, duration: .8 }, at(pp[0][0]));
+      tl.to(o, { x: z + 2, duration: D, ease: 'none', onUpdate: () => rc.setAttribute('width', o.x) }, d0).fromTo(bd, { opacity: 0 }, { opacity: 1, duration: .8 }, at(pp.length ? pp[0][0] : z));
       tops.forEach(g => tl.fromTo(g, { opacity: 0 }, { opacity: 1, duration: .5 }, at(g._x)));
     };
-    const lado = () => { $$('.y-ch.su button', p).forEach(b => b.classList.toggle('on', b.dataset.k === k)); ESC.forEach(([q]) => { const e = $('.ca .' + q, p), m = llega(k, q), s = serie(k, q); const v = mues(s.dia[10], s.meta), B = $$('b', e); $('small', e).textContent = `vuelven ${ESC.find(x => x[0] === q)[3].replace('cerca de', 'casi')} de 100`; $('.mt', e).textContent = `+${s.meta} al día`; B[0].textContent = may(parte(k, q)); B[1].textContent = m >= 0 ? may(MESL[m]) : v.includes('.') ? 'Casi, en dic' : `Faltan ${s.meta - v}`; B[1].className = m >= 0 ? '' : 'no'; }); };
+    const lado = () => { $$('.y-ch.su button', p).forEach(b => b.classList.toggle('on', b.dataset.k === k)); ESC.forEach(([q]) => { const e = $('.ca .' + q, p), m = llega(k, q), s = serie(k, q); const v = mues(s.dia[10], s.meta), B = $$('b', e); $('small', e).textContent = `vuelven ${ESC.find(x => x[0] === q)[3].replace('cerca de', 'casi')} de 100`; $('.mt', e).textContent = `+${s.meta} al día`; B[0].textContent = may(parte(k, q)); B[0].className = paga(k, q) < 0 ? 'no' : ''; B[1].textContent = m >= 0 ? may(MESL[m]) : v.includes('.') ? 'Casi, en dic' : `Faltan ${s.meta - v}`; B[1].className = m >= 0 ? '' : 'no'; }); };
     const pon = d => { lado(); draw(d); if (d < .5) sale($$('.ca article', p), d, { st: .1 }); };
     $$('.y-ch.su button', p).forEach(b => b.onclick = () => { k = b.dataset.k; pon(.2); });
     const paso = (i, d) => { k = ['sj', 'sa', 'ju'][i]; pon(d); };
@@ -666,4 +673,48 @@ const j19 = {
 export const JUNTA = [j1, j2, j3, j4, j5, j6, j7, j8, j9, j10, j11, j12, j13, j14, j15, j16, j17, j18, j19];
 JUNTA.forEach((s, i) => { s.n = i + 1; s.part = s.ch; s.mode = '2d'; });
 export const JUNTA_PARTS = [...new Set(JUNTA.map(s => s.ch))];
+
+/* ============ Escenario con costo de operación (solo si lo piden) ============
+   Un botón discreto en el pie de las láminas 12 a 15, o la tecla O. Arranca apagado y al apagarse deja los datos como estaban.
+   Margen: 35% en las dos sucursales, el supuesto de trabajo de la minuta del 15-dic (comida y bebidas 32%, operación 33%).
+   Variables que lo hacen viable: no gastar la reserva, $30 más de ticket sin IVA y 10% más de gente de la campaña. */
+const copia = x => JSON.parse(JSON.stringify(x));
+const S0 = copia(S), F0 = copia(F);
+const CAMPD = { sj: [2, 3, 6, 1, 0, 0, 0, 0, 0, 0, 0], sa: [2, 4, 7, 2, 1, 0, 0, 0, 0, 0, 0] }; // personas al día que trae la campaña (Excel por sucursal, filas 12 y 36)
+const mete = (dst, src) => Object.keys(src).forEach(k => { if (src[k] && typeof src[k] === 'object' && !Array.isArray(src[k])) mete(dst[k], src[k]); else dst[k] = Array.isArray(src[k]) ? src[k].slice() : src[k]; });
+const OPM = { m: .35, com: 32, ope: 33 };
+const aplica = si => {
+  mete(S, S0); mete(F, F0); INVJ = INVJ0; OP.act = si; if (!si) return;
+  const v = OP.v;
+  ['sj', 'sa'].forEach(k => { const s = S[k], s0 = S0[k]; s.tk = s0.tk + (v.tk ? 30 : 0); s.deja = s.tk * OPM.m; s.fc = 1 - OPM.m; s.inv = s0.inv - (v.re ? 24000 : 0); s.invS = Math.round(s.inv / 1.16); s.need = Math.round(s.inv / 1.16 / s.deja);
+    if (v.ge) ['pes', 'esp', 'opt'].forEach(c => { F[k][c].ac = F0[k][c].ac.map(x => x * 1.1); F[k][c].dia = F0[k][c].dia.map((x, i) => x + CAMPD[k][i] * .1 * TRAE[c] / 860); }); });
+  INVJ = Math.round((4e5 - (v.re ? 48000 : 0)) / 1.16);
+};
+const VAR = [['re', 'No gastar la reserva', '$48,000 menos'], ['tk', 'Subir el ticket', '$30 más, sin IVA'], ['ge', 'Más gente de la campaña', '10% más']];
+const opPanel = p => {
+  p.classList.add('op');
+  const e = document.createElement('div'); e.className = 'y-op';
+  e.innerHTML = `<p><b>Con costo de operación</b>De cada $100 quedan $35</p><div><span>Variables que lo hacen viable</span>${VAR.map(([k, n, d]) => `<button data-v="${k}" class="${OP.v[k] ? 'on' : ''}" aria-pressed="${OP.v[k]}"><i></i><span><b>${n}</b>${d}</span></button>`).join('')}</div>`;
+  $$('button', e).forEach(b => b.onclick = ev => { ev.stopPropagation(); OP.v[b.dataset.v] = !OP.v[b.dataset.v]; window.__remount && window.__remount(); b.blur(); });
+  p.appendChild(e);
+};
+const conOp = api => { if (OP.act) opPanel(api.el); return api; };
+[j12, j13, j14, j15].forEach(j => { const b = j.build; j.op = 1; j.build = (...a) => conOp(b(...a)); });
+/* textos del pie y notas del presentador en este escenario */
+const enMes = (k, c) => { const t = parte(k, c); return t === 'No en 2027' ? 'no se paga en 2027' : 'se paga a ' + t.replace(/^inicio/, 'inicios'); };
+const varTxt = () => { const l = VAR.filter(v => OP.v[v[0]]).map(v => ({ re: 'no se gasta la reserva de $48,000', tk: 'el ticket sube $30 por persona, sin IVA', ge: 'la campaña trae 10% más de gente' })[v[0]]); return l.length ? 'Variables encendidas: ' + l.join('; ') + '.' : 'Sin mover ninguna variable.'; };
+const SRCM = () => `Escenario con costo de operación: margen de contribución de 35% en las dos sucursales, supuesto de trabajo de la junta del 15 de diciembre (alimentos y bebidas 32%; operación 33%: nómina, renta, luz y gas). ${varTxt()} Es la cuenta más exigente: la nómina y la renta no suben por cada persona extra. Cifras sin IVA. Es una proyección.`;
+const NOTM = {
+  12: k => `Este es el escenario con costo de operación, solo si lo piden. De cada 100 pesos se van 32 en alimentos y bebidas y 33 en operación: nómina, renta, luz y gas. Quedan 35. Con las variables encendidas, cada persona deja ${money(S.sj.deja)} en San Jerónimo y ${money(S.sa.deja)} en Satélite, y pagan el plan ${fmt(S.sj.need)} y ${fmt(S.sa.need)} personas. Es la cuenta más exigente, porque la renta y la nómina ya se pagan aunque esa persona no venga.`,
+  13: k => { const m = k ? 10 : 2; return `La misma cuenta, ya con operación. ${k ? 'En diciembre' : 'En abril, al terminar la campaña'}, San Jerónimo lleva un ROAS de ${roas('sj', m)}% y un ROI de ${pc(roi('sj', m))}; Satélite, ${roas('sa', m)}% y ${pc(roi('sa', m))}. ${k ? '' : 'En abril todavía no se recupera: con operación, el plan tarda más en pagarse.'}`; },
+  14: () => `Los tres escenarios con costo de operación. En el esperado, San Jerónimo ${enMes('sj', 'esp')} y Satélite ${enMes('sa', 'esp')}. En el optimista, ${enMes('sj', 'opt')} y ${enMes('sa', 'opt')}. En el pesimista, ${enMes('sj', 'pes')} y ${enMes('sa', 'pes')}. Llegar a 3,000 al mes casi no se mueve, porque eso se cuenta en personas, no en margen. ${varTxt()} Se pueden prender y apagar abajo para ver qué cambia.`,
+  15: k => { const s = ['sj', 'sa', 'ju'][k]; return `${{ sj: 'San Jerónimo', sa: 'Satélite', ju: 'Las dos juntas' }[s]}, con costo de operación. En el esperado ${enMes(s, 'esp')}; en el optimista ${enMes(s, 'opt')}; en el pesimista ${enMes(s, 'pes')}. La meta de personas al día es la misma de siempre. ${varTxt()}`; },
+};
+window.__op = {
+  puede: s => !!s.op, on: () => OP.on,
+  lamina: s => aplica(OP.on && !!s.op),
+  txt: (s, k, q) => !(OP.on && s.op) ? undefined : q === 'src' ? SRCM() : NOTM[s.n](k),
+  cambia: () => { OP.on = !OP.on; window.__remount && window.__remount(); },
+};
+
 export const DATOS = { S, F, serie, llega, paga, roas, roi, NEED };
